@@ -1,0 +1,1935 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Suppliers — RiceMill ERP</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/lucide@latest/dist/umd/lucide.min.js"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+  :root {
+    --primary: #1a6b3a;
+    --primary-dark: #144f2b;
+    --primary-light: #e8f5ee;
+    --accent: #f59e0b;
+    --accent-light: #fef3c7;
+    --danger: #dc2626;
+    --danger-light: #fee2e2;
+    --info: #0ea5e9;
+    --info-light: #e0f2fe;
+    --text: #1e293b;
+    --text-muted: #64748b;
+    --border: #e2e8f0;
+    --bg: #f8fafc;
+    --white: #ffffff;
+    --shadow-sm: 0 1px 3px rgba(0,0,0,.08);
+    --shadow: 0 4px 16px rgba(0,0,0,.10);
+    --shadow-lg: 0 8px 32px rgba(0,0,0,.13);
+    --radius: 10px;
+    --radius-sm: 6px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  /* SIDEBAR */
+  .menu-group-title {
+    font-size: 10px; letter-spacing: .1em; text-transform: uppercase;
+    color: rgba(255,255,255,.35); font-weight: 600;
+  }
+  .menu-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 9px 18px;
+    font-size: 13px; color: rgba(255,255,255,.65); cursor: pointer;
+    transition: all .18s ease; text-decoration: none;
+    border-right: 3px solid transparent;
+  }
+  .menu-item:hover { background: rgba(255,255,255,.08); color: #fff; }
+  .menu-item.active-item {
+    background: rgba(255,255,255,.13); color: #fff;
+    border-right-color: #D9A441;
+  }
+  .menu-item i, .menu-item svg { width: 16px; height: 16px; flex-shrink: 0; }
+  .menu-item .badge {
+    margin-left: auto; background: #D9A441; color: #fff;
+    font-size: 10px; padding: 1px 6px; border-radius: 99px; font-weight: 600;
+  }
+  .new-pill-sb {
+    font-size: 9.5px; font-weight: 700; letter-spacing: .06em;
+    color: #F0CE89; background: rgba(240,206,137,.15); border-radius: 999px;
+    padding: 1px 8px; margin-left: 6px;
+  }
+
+  /* Location dropdown */
+  .loc-dropdown { position: relative; display: block; }
+  .loc-trigger {
+    display: flex; align-items: center; gap: 10px;
+    padding: 9px 16px 9px 14px; border-radius: 10px;
+    background: rgba(255,255,255,.10); border: 1px solid rgba(255,255,255,.18);
+    cursor: pointer; transition: .15s; justify-content: space-between;
+  }
+  .loc-trigger:hover { background: rgba(255,255,255,.16); }
+  .loc-trigger-left { display: flex; align-items: center; gap: 9px; }
+  .loc-trigger-dot { width: 8px; height: 8px; border-radius: 999px; background: #F0CE89; flex-shrink: 0; }
+  .loc-trigger-name { font-size: 13px; font-weight: 600; color: #fff; }
+  .loc-trigger-chevron { width: 14px; height: 14px; color: rgba(255,255,255,.55); transition: transform .2s; flex-shrink: 0; }
+  .loc-dropdown.open .loc-trigger-chevron { transform: rotate(180deg); }
+  .loc-menu {
+    position: absolute; top: calc(100% + 6px); left: 0; right: 0;
+    background: #fff; border-radius: 10px; border: 1px solid #E8E3D8;
+    box-shadow: 0 8px 24px rgba(0,0,0,.13);
+    padding: 6px; z-index: 999;
+    opacity: 0; pointer-events: none; transform: translateY(-6px);
+    transition: opacity .18s, transform .18s;
+  }
+  .loc-dropdown.open .loc-menu { opacity: 1; pointer-events: all; transform: translateY(0); }
+  .loc-option {
+    display: flex; align-items: center; gap: 10px;
+    padding: 9px 12px; border-radius: 7px; cursor: pointer;
+    font-size: 13px; font-weight: 500; color: #4A463E; transition: .13s;
+  }
+  .loc-option:hover { background: #EAF1E7; color: #2F5233; }
+  .loc-option.selected { background: #2F5233; color: #fff; font-weight: 600; }
+  .loc-option .opt-dot { width: 7px; height: 7px; border-radius: 999px; background: #C9C2AE; flex-shrink: 0; }
+  .loc-option.selected .opt-dot { background: #F0CE89; }
+  .loc-option .opt-check { margin-left: auto; width: 14px; height: 14px; opacity: 0; }
+  .loc-option.selected .opt-check { opacity: 1; }
+
+  /* Sidebar user + footer */
+  .sidebar-user {
+    padding: 14px 18px;
+    border-top: 1px solid rgba(255,255,255,.1);
+    display: flex; align-items: center; gap: 11px;
+  }
+  .sidebar-user-avatar {
+    width: 36px; height: 36px; border-radius: 50%;
+    background: rgba(255,255,255,.2);
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; color: #fff; font-size: 13px; flex-shrink: 0;
+  }
+  .sidebar-user-name { font-size: 13px; font-weight: 600; color: #fff; }
+  .sidebar-user-role { font-size: 11px; color: rgba(255,255,255,.45); margin-top: 1px; }
+  .sidebar-user-logout {
+    margin-left: auto; color: rgba(255,255,255,.35); flex-shrink: 0;
+    cursor: pointer; padding: 6px; border-radius: 6px; transition: background .15s, color .15s;
+  }
+  .sidebar-user-logout:hover { background: rgba(255,255,255,.1); color: #fff; }
+  .sidebar-user-logout svg { width: 16px; height: 16px; }
+  .sidebar-copyright {
+    padding: 10px 14px;
+    border-top: 1px solid rgba(255,255,255,.07);
+    background: rgba(0,0,0,.15);
+    text-align: center;
+  }
+  .sidebar-copyright p { font-size: 10px; color: rgba(255,255,255,.28); line-height: 1.7; }
+  .sidebar-copyright .dev-name { font-weight: 600; color: rgba(255,255,255,.55); }
+
+  #sup-nav-scroll::-webkit-scrollbar { width: 0; }
+
+  /* TOPBAR */
+  .topbar {
+    position: fixed; left: 300px; right: 0; top: 0; height: 58px;
+    background: var(--white); border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; padding: 0 24px; gap: 14px;
+    z-index: 90; box-shadow: var(--shadow-sm);
+  }
+  .topbar-breadcrumb { flex: 1; display: flex; align-items: center; gap: 6px; }
+  .topbar-breadcrumb span { color: var(--text-muted); font-size: 13px; }
+  .topbar-breadcrumb .current { color: var(--text); font-weight: 600; }
+  .topbar-quick { display: flex; gap: 8px; }
+  .btn-quick {
+    display: flex; align-items: center; gap: 6px;
+    padding: 7px 13px; border-radius: var(--radius-sm);
+    font-size: 12.5px; font-weight: 500; cursor: pointer;
+    border: 1px solid var(--border); background: var(--white);
+    color: var(--text-muted); transition: all .16s;
+  }
+  .btn-quick:hover { background: var(--bg); color: var(--text); }
+  .btn-quick.green { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .btn-quick.green:hover { background: var(--primary-dark); }
+  .topbar-user { display: flex; align-items: center; gap: 10px; cursor: pointer; }
+  .topbar-user .avatar {
+    width: 34px; height: 34px; border-radius: 50%;
+    background: var(--primary-light); display: flex; align-items: center;
+    justify-content: center; font-weight: 700; color: var(--primary); font-size: 13px;
+  }
+
+  /* MAIN */
+  .main { margin-left: 300px; padding-top: 58px; min-height: 100vh; }
+  .page-body { padding: 24px; }
+
+  /* STATS */
+  .stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 22px; }
+  .stat-card {
+    background: var(--white); border-radius: var(--radius);
+    padding: 18px 20px; box-shadow: var(--shadow-sm);
+    border: 1px solid var(--border);
+    display: flex; align-items: center; gap: 14px;
+  }
+  .stat-icon {
+    width: 44px; height: 44px; border-radius: var(--radius-sm);
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .stat-icon.green { background: var(--primary-light); }
+  .stat-icon.amber { background: var(--accent-light); }
+  .stat-icon.blue { background: var(--info-light); }
+  .stat-icon.red { background: var(--danger-light); }
+  .stat-icon svg { width: 22px; height: 22px; }
+  .stat-icon.green svg { color: var(--primary); }
+  .stat-icon.amber svg { color: var(--accent); }
+  .stat-icon.blue svg { color: var(--info); }
+  .stat-icon.red svg { color: var(--danger); }
+  .stat-val { font-size: 22px; font-weight: 700; color: var(--text); line-height: 1.1; }
+  .stat-lbl { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+
+  /* TOOLBAR */
+  .toolbar {
+    background: var(--white); border-radius: var(--radius);
+    padding: 14px 18px; box-shadow: var(--shadow-sm);
+    border: 1px solid var(--border); margin-bottom: 16px;
+    display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+  }
+  .search-box { position: relative; flex: 1; min-width: 220px; }
+  .search-box input {
+    width: 100%; padding: 8px 12px 8px 36px;
+    border: 1px solid var(--border); border-radius: var(--radius-sm);
+    font-size: 13.5px; outline: none; transition: border .16s;
+    background: var(--bg); font-family: 'Plus Jakarta Sans', sans-serif;
+  }
+  .search-box input:focus { border-color: var(--primary); background: #fff; }
+  .search-box svg {
+    position: absolute; left: 10px; top: 50%; transform: translateY(-50%);
+    width: 16px; height: 16px; color: var(--text-muted);
+  }
+  .filter-group { display: flex; gap: 8px; align-items: center; }
+  select {
+    padding: 8px 12px; border: 1px solid var(--border);
+    border-radius: var(--radius-sm); font-size: 13px;
+    outline: none; background: var(--bg); color: var(--text); cursor: pointer;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+  }
+  select:focus { border-color: var(--primary); }
+
+  /* Tabs */
+  .tabs-bar {
+    display: flex; gap: 4px; background: var(--bg);
+    border: 1px solid var(--border); border-radius: var(--radius-sm);
+    padding: 4px;
+  }
+  .tab-btn {
+    padding: 6px 14px; font-size: 12.5px; font-weight: 600;
+    border-radius: 5px; border: none; background: transparent;
+    cursor: pointer; color: var(--text-muted); transition: .15s;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+  }
+  .tab-btn.active { background: var(--primary); color: #fff; }
+  .tab-btn:not(.active):hover { background: var(--primary-light); color: var(--primary); }
+
+  .btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 8px 16px; border-radius: var(--radius-sm);
+    font-size: 13px; font-weight: 500; cursor: pointer;
+    border: none; transition: all .16s; white-space: nowrap;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+  }
+  .btn svg { width: 15px; height: 15px; }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-primary:hover { background: var(--primary-dark); }
+  .btn-outline { background: var(--white); color: var(--text); border: 1px solid var(--border); }
+  .btn-outline:hover { background: var(--bg); }
+  .btn-danger { background: var(--danger); color: #fff; }
+  .btn-danger:hover { background: #b91c1c; }
+  .btn-sm { padding: 5px 10px; font-size: 12px; }
+
+  /* TABLE CARD */
+  .card {
+    background: var(--white); border-radius: var(--radius);
+    box-shadow: var(--shadow-sm); border: 1px solid var(--border); overflow: hidden;
+  }
+  .card-header {
+    padding: 14px 20px; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .card-title { font-size: 14.5px; font-weight: 600; color: var(--text); }
+  .card-meta { font-size: 12.5px; color: var(--text-muted); }
+
+  table { width: 100%; border-collapse: collapse; }
+  thead th {
+    padding: 11px 14px; text-align: left;
+    background: var(--bg); font-size: 12px; font-weight: 600;
+    color: var(--text-muted); text-transform: uppercase; letter-spacing: .5px;
+    border-bottom: 1px solid var(--border); white-space: nowrap;
+  }
+  tbody td {
+    padding: 12px 14px; border-bottom: 1px solid var(--border);
+    font-size: 13.5px; vertical-align: middle;
+  }
+  tbody tr:last-child td { border-bottom: none; }
+  tbody tr:hover { background: #fafbfc; }
+
+  .sup-name { font-weight: 600; color: var(--text); }
+  .sup-sub { font-size: 11px; color: var(--text-muted); margin-top: 1px; }
+
+  .sup-group {
+    display: inline-block; padding: 2px 9px;
+    border-radius: 99px; font-size: 11.5px; font-weight: 500;
+  }
+  .group-paddy  { background: #dcfce7; color: #15803d; }
+  .group-bag    { background: #dbeafe; color: #1d4ed8; }
+  .group-spare  { background: #fef9c3; color: #a16207; }
+  .group-chem   { background: #fce7f3; color: #9d174d; }
+  .group-other  { background: #f1f5f9; color: #475569; }
+
+  .balance-payable  { color: #b45309; font-weight: 600; }
+  .balance-recv     { color: var(--primary); font-weight: 600; }
+  .balance-zero     { color: var(--text-muted); }
+
+  .status-badge {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 3px 10px; border-radius: 99px; font-size: 12px; font-weight: 500;
+  }
+  .status-active   { background: var(--primary-light); color: var(--primary); }
+  .status-inactive { background: #f1f5f9; color: var(--text-muted); }
+  .status-dot { width: 6px; height: 6px; border-radius: 50%; }
+  .status-active .status-dot   { background: var(--primary); }
+  .status-inactive .status-dot { background: #94a3b8; }
+
+  .action-btns { display: flex; gap: 6px; }
+  .icon-btn {
+    width: 30px; height: 30px; display: flex; align-items: center;
+    justify-content: center; border-radius: var(--radius-sm);
+    cursor: pointer; border: 1px solid var(--border); background: var(--white);
+    transition: all .16s;
+  }
+  .icon-btn svg { width: 14px; height: 14px; }
+  .icon-btn.view svg   { color: var(--info); }
+  .icon-btn.edit svg   { color: var(--accent); }
+  .icon-btn.delete svg { color: var(--danger); }
+  .icon-btn.view:hover   { background: var(--info-light);   border-color: var(--info); }
+  .icon-btn.edit:hover   { background: var(--accent-light); border-color: var(--accent); }
+  .icon-btn.delete:hover { background: var(--danger-light); border-color: var(--danger); }
+
+  /* BULK ACTIONS */
+  .bulk-bar {
+    display: none; align-items: center; gap: 10px;
+    background: var(--primary-light); border: 1px solid var(--primary);
+    border-radius: var(--radius-sm); padding: 8px 14px; margin-bottom: 10px;
+  }
+  .bulk-bar span { font-size: 13px; font-weight: 600; color: var(--primary); }
+
+  /* PAGINATION */
+  .pagination {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 20px; border-top: 1px solid var(--border);
+  }
+  .pagination-info { font-size: 13px; color: var(--text-muted); }
+  .pagination-btns { display: flex; gap: 4px; }
+  .pg-btn {
+    width: 32px; height: 32px; display: flex; align-items: center;
+    justify-content: center; border-radius: var(--radius-sm);
+    cursor: pointer; border: 1px solid var(--border); font-size: 13px;
+    background: var(--white); color: var(--text); transition: all .15s;
+  }
+  .pg-btn:hover  { background: var(--bg); }
+  .pg-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+  /* MODAL */
+  .modal-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,.45);
+    z-index: 200; display: flex; align-items: center; justify-content: center;
+    padding: 20px;
+    opacity: 0; pointer-events: none; transition: opacity .2s;
+  }
+  .modal-overlay.open { opacity: 1; pointer-events: all; }
+  .modal {
+    background: var(--white); border-radius: 12px;
+    width: 100%; max-width: 680px; max-height: 90vh;
+    display: flex; flex-direction: column;
+    box-shadow: var(--shadow-lg);
+    transform: scale(.96); transition: transform .2s;
+  }
+  .modal-overlay.open .modal { transform: scale(1); }
+  .modal-header {
+    padding: 18px 22px; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .modal-title { font-size: 16px; font-weight: 700; color: var(--text); }
+  .modal-close {
+    width: 32px; height: 32px; display: flex; align-items: center;
+    justify-content: center; border-radius: 50%; cursor: pointer;
+    border: none; background: var(--bg); transition: background .15s;
+  }
+  .modal-close:hover { background: var(--danger-light); }
+  .modal-close svg { width: 16px; height: 16px; color: var(--text-muted); }
+  .modal-body   { padding: 22px; overflow-y: auto; flex: 1; }
+  .modal-footer {
+    padding: 14px 22px; border-top: 1px solid var(--border);
+    display: flex; justify-content: flex-end; gap: 10px;
+  }
+
+  /* FORM */
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .form-group { display: flex; flex-direction: column; gap: 5px; }
+  .form-group.full { grid-column: 1 / -1; }
+  label { font-size: 12.5px; font-weight: 600; color: var(--text-muted); }
+  label .req { color: var(--danger); }
+  .form-control {
+    padding: 9px 12px; border: 1px solid var(--border);
+    border-radius: var(--radius-sm); font-size: 13.5px;
+    outline: none; transition: all .16s; background: var(--white);
+    color: var(--text); font-family: 'Plus Jakarta Sans', sans-serif;
+  }
+  .form-control:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(26,107,58,.1); }
+  .form-control.error { border-color: var(--danger); }
+  .form-hint  { font-size: 11.5px; color: var(--text-muted); }
+  .form-error { font-size: 11.5px; color: var(--danger); }
+  .form-hint  { font-size: 11px; color: var(--text-muted); margin-top: 3px; display: block; }
+  .form-section-title {
+    font-size: 13px; font-weight: 700; color: var(--primary);
+    margin: 6px 0 12px; padding-bottom: 8px;
+    border-bottom: 2px solid var(--primary-light);
+    grid-column: 1 / -1;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .form-section-title svg { width: 16px; height: 16px; }
+
+  /* DRAWER */
+  .drawer-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,.35);
+    z-index: 200; opacity: 0; pointer-events: none; transition: opacity .2s;
+  }
+  .drawer-overlay.open { opacity: 1; pointer-events: all; }
+  #viewDrawer {
+    position: fixed; right: 0; top: 0; bottom: 0; width: 460px;
+    background: var(--white); z-index: 201;
+    display: flex; flex-direction: column;
+    box-shadow: -8px 0 40px rgba(0,0,0,.15);
+    transform: translateX(100%); transition: transform .25s cubic-bezier(.4,0,.2,1);
+  }
+  .drawer-overlay.open #viewDrawer { transform: translateX(0); }
+  .drawer-header {
+    padding: 18px 20px; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .drawer-body   { flex: 1; overflow-y: auto; padding: 20px; }
+  .drawer-footer { padding: 14px 20px; border-top: 1px solid var(--border); display: flex; gap: 10px; }
+
+  /* Supplier profile in Drawer */
+  .sup-profile {
+    display: flex; align-items: center; gap: 16px;
+    padding: 18px; background: var(--primary-light);
+    border-radius: var(--radius); margin-bottom: 20px;
+  }
+  .sup-avatar {
+    width: 54px; height: 54px; border-radius: 50%;
+    background: var(--primary); display: flex; align-items: center;
+    justify-content: center; font-size: 18px; font-weight: 700; color: #fff;
+    flex-shrink: 0;
+  }
+  .sup-profile-name   { font-size: 16px; font-weight: 700; }
+  .sup-profile-id     { font-size: 12px; color: var(--text-muted); font-family: monospace; margin-top: 2px; }
+  .sup-profile-badges { display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
+
+  .info-section { margin-bottom: 20px; }
+  .info-section-title {
+    font-size: 12px; font-weight: 700; color: var(--text-muted);
+    text-transform: uppercase; letter-spacing: .6px; margin-bottom: 12px;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .info-row {
+    display: flex; align-items: flex-start; gap: 10px;
+    padding: 9px 0; border-bottom: 1px solid var(--border);
+    font-size: 13.5px;
+  }
+  .info-row:last-child { border-bottom: none; }
+  .info-label { color: var(--text-muted); min-width: 130px; flex-shrink: 0; }
+  .info-value { font-weight: 500; color: var(--text); }
+
+  .ledger-mini {
+    background: var(--bg); border-radius: var(--radius-sm);
+    padding: 14px; margin-top: 4px;
+  }
+  .ledger-row {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 6px 0; font-size: 13px;
+    border-bottom: 1px solid var(--border);
+  }
+  .ledger-row:last-child { border-bottom: none; }
+  .ledger-total {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 10px 0 0; font-size: 14px; font-weight: 700;
+    color: var(--primary);
+  }
+
+  /* DELETE CONFIRM */
+  .confirm-modal {
+    background: var(--white); border-radius: 12px;
+    width: 100%; max-width: 420px; padding: 28px;
+    box-shadow: var(--shadow-lg); text-align: center;
+    transform: scale(.94); transition: transform .2s;
+  }
+  .modal-overlay.open .confirm-modal { transform: scale(1); }
+  .confirm-icon {
+    width: 56px; height: 56px; border-radius: 50%;
+    background: var(--danger-light); margin: 0 auto 16px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .confirm-icon svg { width: 28px; height: 28px; color: var(--danger); }
+  .confirm-title { font-size: 17px; font-weight: 700; margin-bottom: 8px; }
+  .confirm-msg   { font-size: 13.5px; color: var(--text-muted); margin-bottom: 22px; line-height: 1.6; }
+  .confirm-btns  { display: flex; gap: 10px; justify-content: center; }
+
+  /* TOAST */
+  .toast-container { position: fixed; bottom: 24px; right: 24px; z-index: 999; display: flex; flex-direction: column; gap: 8px; }
+  .toast {
+    display: flex; align-items: center; gap: 12px;
+    padding: 13px 18px; border-radius: var(--radius);
+    background: var(--white); box-shadow: var(--shadow);
+    border: 1px solid var(--border); min-width: 280px;
+    animation: slideIn .3s ease-out;
+  }
+  @keyframes slideIn { from { transform: translateX(40px); opacity: 0; } to { transform: none; opacity: 1; } }
+  .toast.success { border-left: 4px solid var(--primary); }
+  .toast.error   { border-left: 4px solid var(--danger); }
+  .toast-icon svg { width: 18px; height: 18px; }
+  .toast.success .toast-icon svg { color: var(--primary); }
+  .toast.error   .toast-icon svg { color: var(--danger); }
+  .toast-text { font-size: 13.5px; font-weight: 500; flex: 1; }
+
+  /* Logout Modal */
+  .logout-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,.50);
+    z-index: 9999; display: flex; align-items: center; justify-content: center;
+    opacity: 0; pointer-events: none; transition: opacity .22s ease;
+  }
+  .logout-overlay.open { opacity: 1; pointer-events: all; }
+  .logout-modal {
+    background: #fff; border-radius: 20px; width: 100%; max-width: 400px;
+    padding: 36px 32px 28px;
+    box-shadow: 0 24px 60px rgba(0,0,0,.20);
+    transform: scale(.92) translateY(12px);
+    transition: transform .25s cubic-bezier(.34,1.56,.64,1), opacity .22s ease;
+    opacity: 0; text-align: center; font-family: 'Plus Jakarta Sans', sans-serif;
+  }
+  .logout-overlay.open .logout-modal { transform: scale(1) translateY(0); opacity: 1; }
+  .logout-modal-icon {
+    width: 64px; height: 64px; border-radius: 50%;
+    background: linear-gradient(135deg,#fee2e2,#fecaca);
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 20px; flex-shrink: 0;
+  }
+  .logout-modal-icon svg { width: 30px; height: 30px; color: #dc2626; }
+  .logout-modal h3 { font-size: 20px; font-weight: 700; color: var(--text); margin-bottom: 8px; }
+  .logout-modal p  { font-size: 13.5px; color: var(--text-muted); line-height: 1.6; margin-bottom: 28px; }
+  .logout-modal-btns { display: flex; gap: 10px; }
+  .logout-btn-cancel {
+    flex: 1; padding: 11px 0; border-radius: 10px;
+    border: 1.5px solid var(--border); background: #fff;
+    font-size: 13.5px; font-weight: 600; color: var(--text);
+    cursor: pointer; transition: .16s; font-family: 'Plus Jakarta Sans', sans-serif;
+  }
+  .logout-btn-cancel:hover { background: var(--primary-light); border-color: var(--primary); color: var(--primary); }
+  .logout-btn-confirm {
+    flex: 1; padding: 11px 0; border-radius: 10px;
+    border: none; background: #dc2626; color: #fff;
+    font-size: 13.5px; font-weight: 600; cursor: pointer; transition: .16s;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    display: flex; align-items: center; justify-content: center; gap: 7px;
+  }
+  .logout-btn-confirm:hover { background: #b91c1c; }
+  .logout-btn-confirm svg { width: 15px; height: 15px; }
+
+  /* Empty state */
+  .empty-state { text-align: center; padding: 60px 20px; }
+  .empty-state svg { width: 48px; height: 48px; color: var(--text-muted); margin: 0 auto 16px; }
+  .empty-state p { font-size: 14px; font-weight: 600; color: var(--text); }
+  .empty-state small { font-size: 13px; color: var(--text-muted); }
+
+  /* ── COMPLAINT FLOATING BTN ── */
+  #complaintFab {
+    position: fixed; bottom: 28px; right: 28px; z-index: 8000;
+    width: 52px; height: 52px; border-radius: 50%;
+    background: var(--primary); color: #fff; border: none; cursor: pointer;
+    box-shadow: 0 6px 24px rgba(26,107,58,.35);
+    display: flex; align-items: center; justify-content: center;
+    transition: all .2s; font-family: 'Plus Jakarta Sans', sans-serif;
+  }
+  #complaintFab:hover { background: var(--primary-dark); transform: scale(1.1); }
+  #complaintFab svg { width: 22px; height: 22px; }
+  #fabTooltip {
+    position: fixed; bottom: 90px; right: 28px; z-index: 8001;
+    background: var(--text); color: #fff; font-size: 12px; font-weight: 600;
+    padding: 5px 12px; border-radius: 8px; white-space: nowrap;
+    opacity: 0; pointer-events: none; transition: opacity .2s;
+  }
+  #complaintFab:hover + #fabTooltip,
+  #fabTooltip:hover { opacity: 1; }
+
+  /* ── COMPLAINT OVERLAY ── */
+  .cm-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,.48);
+    backdrop-filter: blur(3px); z-index: 9000;
+    display: flex; align-items: center; justify-content: center; padding: 20px;
+    opacity: 0; pointer-events: none; transition: opacity .22s;
+  }
+  .cm-overlay.open { opacity: 1; pointer-events: all; }
+  .cm-box {
+    background: #fff; border-radius: 18px; width: 100%; max-width: 540px;
+    max-height: 92vh; display: flex; flex-direction: column;
+    box-shadow: 0 24px 60px rgba(0,0,0,.20);
+    transform: scale(.94) translateY(10px);
+    transition: transform .26s cubic-bezier(.34,1.56,.64,1), opacity .22s;
+    opacity: 0;
+  }
+  .cm-overlay.open .cm-box { transform: scale(1) translateY(0); opacity: 1; }
+  .cm-head {
+    padding: 18px 22px 16px; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .cm-head-left { display: flex; align-items: center; gap: 11px; }
+  .cm-head-icon {
+    width: 36px; height: 36px; border-radius: 10px;
+    background: var(--primary-light); display: flex; align-items: center; justify-content: center;
+  }
+  .cm-head-icon svg { width: 18px; height: 18px; color: var(--primary); }
+  .cm-head-title { font-size: 15px; font-weight: 700; color: var(--text); }
+  .cm-head-sub { font-size: 11.5px; color: var(--text-muted); margin-top: 1px; }
+  .cm-close {
+    width: 30px; height: 30px; border-radius: 50%; border: none;
+    background: var(--bg); cursor: pointer; display: flex; align-items: center; justify-content: center;
+    transition: background .15s;
+  }
+  .cm-close:hover { background: var(--danger-light); }
+  .cm-close svg { width: 14px; height: 14px; color: var(--text-muted); }
+  .cm-body { padding: 20px 22px; overflow-y: auto; flex: 1; }
+  .cm-foot {
+    padding: 14px 22px; border-top: 1px solid var(--border);
+    display: flex; justify-content: flex-end; gap: 10px;
+  }
+  .cm-btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 9px 18px; border-radius: 9px;
+    font-size: 13px; font-weight: 600; cursor: pointer;
+    border: none; transition: all .16s;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+  }
+  .cm-btn svg { width: 14px; height: 14px; }
+  .cm-btn-cancel { background: var(--bg); color: var(--text); border: 1px solid var(--border); }
+  .cm-btn-cancel:hover { background: var(--border); }
+  .cm-btn-submit { background: var(--primary); color: #fff; box-shadow: 0 4px 14px rgba(26,107,58,.22); }
+  .cm-btn-submit:hover { background: var(--primary-dark); }
+  .cm-fg { display: flex; flex-direction: column; gap: 5px; margin-bottom: 14px; }
+  .cm-label { font-size: 12px; font-weight: 600; color: var(--text-muted); }
+  .cm-label .req { color: var(--danger); }
+  .cm-input, .cm-select, .cm-textarea {
+    padding: 9px 12px; border: 1.5px solid var(--border); border-radius: 9px;
+    font-size: 13.5px; outline: none; transition: all .15s;
+    background: #fff; color: var(--text); font-family: 'Plus Jakarta Sans', sans-serif; width: 100%;
+  }
+  .cm-input:focus, .cm-select:focus, .cm-textarea:focus {
+    border-color: var(--primary); box-shadow: 0 0 0 3px rgba(26,107,58,.10);
+  }
+  .cm-input.err, .cm-select.err, .cm-textarea.err { border-color: var(--danger); }
+  .cm-textarea { resize: vertical; min-height: 90px; }
+  .cm-err { font-size: 11.5px; color: var(--danger); display: none; margin-top: 3px; }
+  .cm-err.show { display: block; }
+  .cm-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .cm-full { grid-column: 1 / -1; }
+  .cm-priority-row { display: flex; gap: 8px; }
+  .cm-prio {
+    flex: 1; display: flex; align-items: center; gap: 6px;
+    padding: 8px 12px; border-radius: 9px; border: 1.5px solid var(--border);
+    cursor: pointer; font-size: 12.5px; font-weight: 500; transition: all .15s;
+  }
+  .cm-prio.sel { border-color: var(--primary); background: var(--primary-light); }
+  .cm-prio.sel-red { border-color: var(--danger); background: var(--danger-light); }
+  .cm-char { font-size: 11px; color: var(--text-muted); text-align: right; }
+
+  /* success */
+  .cm-success { text-align: center; padding: 10px 0 4px; }
+  .cm-success-ring {
+    width: 72px; height: 72px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--primary), #4C7A52);
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 18px; box-shadow: 0 10px 30px rgba(26,107,58,.28);
+  }
+  @keyframes cmPop { 0%{transform:scale(.4);opacity:0} 70%{transform:scale(1.08)} 100%{transform:scale(1);opacity:1} }
+  .cm-success-ring { animation: cmPop .45s cubic-bezier(.34,1.56,.64,1); }
+  .cm-success-ring svg { width: 32px; height: 32px; color: #fff; }
+  .cm-ticket-box {
+    background: var(--primary-light); border-radius: 10px;
+    padding: 14px 16px; text-align: left; margin: 16px 0;
+  }
+  .cm-ticket-row { display: flex; justify-content: space-between; font-size: 12.5px; padding: 4px 0; }
+  .cm-ticket-label { color: var(--text-muted); }
+  .cm-ticket-val { font-weight: 600; color: var(--text); }
+
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside style="width:300px;flex-shrink:0;display:flex;flex-direction:column;height:100vh;position:fixed;top:0;left:0;background:#1F3A2C;box-shadow:4px 0 20px rgba(0,0,0,.18);z-index:100;">
+
+  <!-- Brand -->
+  <div style="padding:28px 24px 20px;border-bottom:1px solid rgba(255,255,255,.1)">
+    <div style="display:flex;align-items:center;gap:12px">
+      <div style="width:44px;height:44px;border-radius:16px;overflow:hidden;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.15);flex-shrink:0;">
+        <img src="logo.png" alt="Logo" style="width:44px;height:44px;object-fit:cover;"
+             onerror="this.style.display='none';document.getElementById('sup-logo-fb').style.display='flex';">
+        <span id="sup-logo-fb" style="display:none;width:100%;height:100%;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:15px;font-family:'Plus Jakarta Sans',sans-serif">SF</span>
+      </div>
+      <div>
+        <p style="font-family:'Fraunces',serif;font-size:16px;font-weight:600;color:#fff;line-height:1.2">Soha Food <span style="color:#F0CE89">Industries</span></p>
+        <p style="font-size:11px;color:rgba(255,255,255,.5);margin-top:2px;letter-spacing:.03em">Rice Mill Management</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mill switcher -->
+  <div style="padding:12px 16px;border-bottom:1px solid rgba(255,255,255,.08)">
+    <div class="loc-dropdown" id="supLocDropdown">
+      <div class="loc-trigger" onclick="toggleSupLocDD()">
+        <div class="loc-trigger-left">
+          <span class="loc-trigger-dot"></span>
+          <span class="loc-trigger-name" id="supLocName">Head Office</span>
+        </div>
+        <svg class="loc-trigger-chevron" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+      </div>
+      <div class="loc-menu" id="supLocMenu">
+        <div class="loc-option selected" onclick="selectSupLoc(this,'Head Office')">
+          <span class="opt-dot"></span> Head Office
+          <svg class="opt-check" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+        </div>
+        <div class="loc-option" onclick="selectSupLoc(this,'Soha Auto Unit 1')">
+          <span class="opt-dot"></span> Soha Auto Unit 1
+          <svg class="opt-check" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+        </div>
+        <div class="loc-option" onclick="selectSupLoc(this,'Soha Auto Unit 2')">
+          <span class="opt-dot"></span> Soha Auto Unit 2
+          <svg class="opt-check" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+        </div>
+        <div class="loc-option" onclick="selectSupLoc(this,'Vai Vai Auto')">
+          <span class="opt-dot"></span> Vai Vai Auto
+          <svg class="opt-check" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Nav -->
+  <nav style="flex:1;overflow-y:auto;padding:16px 0;" id="sup-nav-scroll">
+    <a href="dashboard.html" class="menu-item"><i data-lucide="layout-dashboard"></i> Dashboard</a>
+
+    <p class="menu-group-title" style="padding:20px 18px 4px">Contacts</p>
+    <a href="customer-module.html" class="menu-item"><i data-lucide="users"></i> Customers <span class="badge">248</span></a>
+    <a href="suppliers.html" class="menu-item active-item"><i data-lucide="truck"></i> Suppliers</a>
+    <a href="contact-groups.html" class="menu-item"><i data-lucide="folder-tree"></i> Contact Groups</a>
+
+    <p class="menu-group-title" style="padding:20px 18px 4px">Inventory</p>
+    <a href="item-categories.html" class="menu-item"><i data-lucide="tags"></i> Item Categories</a>
+    <a href="items-module.html" class="menu-item"><i data-lucide="package"></i> Items</a>
+    <a href="units-module.html" class="menu-item"><i data-lucide="ruler"></i> Units</a>
+    <a href="godowns-module.html" class="menu-item"><i data-lucide="warehouse"></i> Godowns</a>
+    <a href="stock-transfer.html" class="menu-item"><i data-lucide="arrow-left-right"></i> Stock Transfer</a>
+    <a href="damage-entry.html" class="menu-item"><i data-lucide="alert-triangle"></i> Damage Entry</a>
+    <a href="stock-adjustment.html" class="menu-item"><i data-lucide="sliders-horizontal"></i> Stock Adjustment</a>
+
+    <p class="menu-group-title" style="padding:20px 18px 4px">Transactions</p>
+    <a href="purchase-module.html" class="menu-item"><i data-lucide="shopping-cart"></i> Purchase</a>
+    <a href="purchase-return.html" class="menu-item"><i data-lucide="undo-2"></i> Purchase Return</a>
+    <a href="sales-module.html" class="menu-item"><i data-lucide="receipt"></i> Sales</a>
+    <a href="sales-orders-module.html" class="menu-item"><i data-lucide="clipboard-list"></i> Sales Orders</a>
+    <a href="sales-return.html" class="menu-item"><i data-lucide="corner-up-left"></i> Sales Return</a>
+    <a href="pos-module.html" class="menu-item"><i data-lucide="store"></i> POS</a>
+    <a href="payments-received-module.html" class="menu-item"><i data-lucide="arrow-down-circle"></i> Payments Received</a>
+    <a href="payments-sent.html" class="menu-item"><i data-lucide="arrow-up-circle"></i> Payments Sent</a>
+    <a href="contra-entry.html" class="menu-item"><i data-lucide="repeat"></i> Contra Entry</a>
+    <a href="journal-entry.html" class="menu-item"><i data-lucide="book-open"></i> Journal Entry</a>
+
+    <p class="menu-group-title" style="padding:20px 18px 4px">Production</p>
+    <a href="working-orders.html" class="menu-item"><i data-lucide="settings-2"></i> Working Orders</a>
+    <a href="finished-product.html" class="menu-item"><i data-lucide="package-check"></i> Finished Products</a>
+    <a href="production-report.html" class="menu-item"><i data-lucide="bar-chart-3"></i> Production Report</a>
+
+    <p class="menu-group-title" style="padding:20px 18px 4px">Rent Milling</p>
+    <a href="rent-purchase.html" class="menu-item"><i data-lucide="log-in"></i> Rent Purchase</a>
+    <a href="rent-sale.html" class="menu-item"><i data-lucide="log-out"></i> Rent Sale</a>
+    <a href="rent-adjustment.html" class="menu-item"><i data-lucide="sliders-horizontal"></i> Rent Adjustment</a>
+    <a href="rent-voucher.html" class="menu-item"><i data-lucide="file-text"></i> Rent Voucher</a>
+    <a href="rent-report.html" class="menu-item"><i data-lucide="bar-chart-2"></i> Rent Report</a>
+
+    <p class="menu-group-title" style="padding:20px 18px 4px">Spare Parts</p>
+    <a href="parts-catalog-module.html" class="menu-item"><i data-lucide="wrench"></i> Parts Catalog</a>
+    <a href="issue-purchase.html" class="menu-item"><i data-lucide="package-plus"></i> Issue / Purchase</a>
+    <a href="maintenance-log.html" class="menu-item"><i data-lucide="wrench"></i> Maintenance Log</a>
+
+    <p class="menu-group-title" style="padding:20px 18px 4px;display:flex;align-items:center">Gate Pass <span class="new-pill-sb">NEW</span></p>
+    <a href="vehicle-entry.html" class="menu-item"><i data-lucide="truck"></i> Vehicle Entry</a>
+    <a href="vehicle-exit.html" class="menu-item"><i data-lucide="log-out"></i> Vehicle Exit</a>
+    <a href="weighbridge.html" class="menu-item"><i data-lucide="scale"></i> Weighbridge</a>
+    <a href="gate-pass-history.html" class="menu-item"><i data-lucide="history"></i> Gate Pass History</a>
+
+    <p class="menu-group-title" style="padding:20px 18px 4px;display:flex;align-items:center">Attendance <span class="new-pill-sb">NEW</span></p>
+    <a href="device-sync.html" class="menu-item"><i data-lucide="fingerprint"></i> Device Sync</a>
+    <a href="daily-attendance-module.html" class="menu-item"><i data-lucide="calendar-check"></i> Daily Attendance</a>
+    <a href="roster.html" class="menu-item"><i data-lucide="calendar-days"></i> Roster</a>
+    <a href="timesheet.html" class="menu-item"><i data-lucide="clock"></i> Timesheet</a>
+
+    <p class="menu-group-title" style="padding:20px 18px 4px">Payroll &amp; HR</p>
+    <a href="departments.html" class="menu-item"><i data-lucide="building-2"></i> Departments</a>
+    <a href="designations.html" class="menu-item"><i data-lucide="id-card"></i> Designations</a>
+    <a href="shifts.html" class="menu-item"><i data-lucide="sun"></i> Shifts</a>
+    <a href="employees.html" class="menu-item"><i data-lucide="user-round"></i> Employees</a>
+    <a href="advance-bonus.html" class="menu-item"><i data-lucide="hand-coins"></i> Advance &amp; Bonus</a>
+    <a href="salary-generation-module.html" class="menu-item"><i data-lucide="wallet"></i> Salary Generation</a>
+    <a href="labour-bills.html" class="menu-item"><i data-lucide="hard-hat"></i> Labour Bills</a>
+
+    <p class="menu-group-title" style="padding:20px 18px 4px">Accounts</p>
+    <a href="chart-of-accounts.html" class="menu-item"><i data-lucide="layers"></i> Chart of Accounts</a>
+    <a href="ledgers.html" class="menu-item"><i data-lucide="book"></i> Ledgers</a>
+    <a href="daybook-module.html" class="menu-item"><i data-lucide="calendar"></i> Day Book</a>
+    <a href="trial-balance.html" class="menu-item"><i data-lucide="scale-3d"></i> Trial Balance</a>
+    <a href="detail-trial-balance.html" class="menu-item"><i data-lucide="file-spreadsheet"></i> Detail Trial Balance</a>
+    <a href="balance-sheet.html" class="menu-item"><i data-lucide="landmark"></i> Balance Sheet</a>
+    <a href="profit-loss-module.html" class="menu-item"><i data-lucide="trending-up"></i> Profit &amp; Loss</a>
+
+    <p class="menu-group-title" style="padding:20px 18px 4px">Reports</p>
+    <a href="stock-report-module.html" class="menu-item"><i data-lucide="boxes"></i> Stock Report</a>
+    <a href="sales-purchase-module.html" class="menu-item"><i data-lucide="line-chart"></i> Sales &amp; Purchase</a>
+    <a href="payroll-report.html" class="menu-item"><i data-lucide="file-bar-chart"></i> Payroll Report</a>
+
+    <p class="menu-group-title" style="padding:20px 18px 4px">Communication</p>
+    <a href="sms-settings.html" class="menu-item"><i data-lucide="message-square"></i> SMS Settings</a>
+    <a href="notifications-module.html" class="menu-item"><i data-lucide="bell"></i> Notifications <span class="badge">12</span></a>
+    <a href="complaint-module.html" class="menu-item"><i data-lucide="ticket"></i> Complaints / Support <span class="badge" id="sidebarOpenCount">3</span></a>
+
+    <p class="menu-group-title" style="padding:20px 18px 4px">Administration</p>
+    <a href="users-roles.html" class="menu-item"><i data-lucide="shield-check"></i> Users &amp; Roles</a>
+    <a href="mills-branches.html" class="menu-item"><i data-lucide="map-pin"></i> Mills &amp; Branches</a>
+    <a href="activity-log.html" class="menu-item"><i data-lucide="activity"></i> Activity Log</a>
+    <a href="system-settings.html" class="menu-item"><i data-lucide="settings"></i> System Settings</a>
+
+    <div style="height:24px"></div>
+  </nav>
+
+  <!-- User -->
+  <div class="sidebar-user">
+    <div class="sidebar-user-avatar">SF</div>
+    <div>
+      <div class="sidebar-user-name">Soha Food Industries</div>
+      <div class="sidebar-user-role">Super Admin</div>
+    </div>
+    <div class="sidebar-user-logout" onclick="openLogoutModal()">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+    </div>
+  </div>
+
+  <!-- Copyright -->
+  <div class="sidebar-copyright">
+    <p>Developed by <span class="dev-name">Tanjim Patwary</span><br>
+    Software Version <strong style="color:rgba(255,255,255,.45)">1.0.0</strong> &nbsp;·&nbsp; &copy; <span id="sup-copy-year"></span> All rights reserved</p>
+  </div>
+
+</aside>
+
+<!-- TOPBAR -->
+<header class="topbar">
+  <nav class="topbar-breadcrumb">
+    <span>People</span>
+    <span>›</span>
+    <span class="current">Suppliers</span>
+  </nav>
+  <div class="topbar-quick">
+    <button class="btn-quick" onclick="exportExcel()">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" style="width:14px;height:14px"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+      Export Excel
+    </button>
+    <button class="btn-quick" onclick="exportPDF()">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" style="width:14px;height:14px"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+      Export PDF
+    </button>
+    <button class="btn-quick green" onclick="openAddModal()">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" style="width:14px;height:14px"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+      Add Supplier
+    </button>
+  </div>
+  <div class="topbar-user">
+    <div class="avatar">SA</div>
+    <div style="display:flex;flex-direction:column">
+      <span style="font-size:13px;font-weight:600">Super Admin</span>
+      <span style="font-size:11px;color:var(--text-muted)">Soha Auto Mill</span>
+    </div>
+  </div>
+</header>
+
+<!-- MAIN -->
+<main class="main">
+<div class="page-body">
+
+  <!-- Stats -->
+  <div class="stats-row">
+    <div class="stat-card">
+      <div class="stat-icon green">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
+      </div>
+      <div>
+        <div class="stat-val" id="stat-total">12</div>
+        <div class="stat-lbl">Total Suppliers</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon green">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+      </div>
+      <div>
+        <div class="stat-val" id="stat-active">10</div>
+        <div class="stat-lbl">Active Suppliers</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon amber">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+      </div>
+      <div>
+        <div class="stat-val" id="stat-payable">৳ 0</div>
+        <div class="stat-lbl">Total Payable</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon blue">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
+      </div>
+      <div>
+        <div class="stat-val">4</div>
+        <div class="stat-lbl">Contact Groups</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toolbar -->
+  <div class="toolbar">
+    <div class="tabs-bar">
+      <button class="tab-btn active" id="tab-all"      onclick="setTab('all')">All Suppliers</button>
+      <button class="tab-btn"        id="tab-active"   onclick="setTab('active')">Active</button>
+      <button class="tab-btn"        id="tab-inactive" onclick="setTab('inactive')">Inactive</button>
+      <button class="tab-btn"        id="tab-payable"  onclick="setTab('payable')">Has Payable</button>
+    </div>
+    <div class="search-box">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+      <input type="text" id="searchInput" placeholder="Search by name, phone, area…" oninput="filterTable()">
+    </div>
+    <div class="filter-group">
+      <select id="groupFilter" onchange="filterTable()">
+        <option value="">All Groups</option>
+        <option>Paddy Suppliers</option>
+        <option>Bag Suppliers</option>
+        <option>Spare Parts</option>
+        <option>Chemicals</option>
+      </select>
+      <select id="millFilter" onchange="filterTable()">
+        <option value="">All Mills</option>
+        <option value="Soha Auto Unit 1">Soha Auto Unit 1</option>
+        <option value="Soha Auto Unit 2">Soha Auto Unit 2</option>
+        <option value="Vai Vai Auto">Vai Vai Auto</option>
+      </select>
+      <select id="areaFilter" onchange="filterTable()">
+        <option value="">All Areas</option>
+        <option>Dinajpur</option>
+        <option>Bogura</option>
+        <option>Naogaon</option>
+        <option>Dhaka</option>
+        <option>Rajshahi</option>
+      </select>
+      <button class="btn btn-outline" onclick="window.print()">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+        Print
+      </button>
+    </div>
+  </div>
+
+  <!-- Bulk actions -->
+  <div class="bulk-bar" id="bulkActions">
+    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" style="width:16px;height:16px;color:var(--primary)"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+    <span id="selectedCount">0 selected</span>
+    <button class="btn btn-danger btn-sm" onclick="bulkDelete()">Delete Selected</button>
+    <button class="btn btn-outline btn-sm" style="margin-left:auto" onclick="document.getElementById('checkAll').checked=false;updateBulk()">Clear</button>
+  </div>
+
+  <!-- Table card -->
+  <div class="card">
+    <div class="card-header">
+      <span class="card-title">Supplier List</span>
+      <span class="card-meta" id="tableCount"></span>
+    </div>
+    <div style="overflow-x:auto">
+      <table>
+        <thead>
+          <tr>
+            <th style="width:40px"><input type="checkbox" id="checkAll" onchange="toggleAll(this)" style="cursor:pointer;accent-color:var(--primary)"></th>
+            <th>Supplier</th>
+            <th>Phone</th>
+            <th>Area / District</th>
+            <th>Group</th>
+            <th>Mill</th>
+            <th>Opening Balance</th>
+            <th>Payable / Receivable</th>
+            <th>Status</th>
+            <th style="width:110px">Actions</th>
+          </tr>
+        </thead>
+        <tbody id="supplierTbody"></tbody>
+      </table>
+    </div>
+    <!-- Empty state -->
+    <div id="emptyState" style="display:none" class="empty-state">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
+      <p>No suppliers found</p>
+      <small>Try adjusting your filters or add a new supplier.</small>
+    </div>
+    <!-- Pagination -->
+    <div class="pagination">
+      <span class="pagination-info" id="paginationInfo"></span>
+      <div class="pagination-btns" id="paginationBtns"></div>
+    </div>
+  </div>
+
+</div>
+</main>
+
+<!-- ══ ADD/EDIT SUPPLIER MODAL ══ -->
+<div class="modal-overlay" id="supplierModal">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title" id="modalTitle">Add New Supplier</span>
+      <button class="modal-close" onclick="closeModal('supplierModal')">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-section-title">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+          Basic Information
+        </div>
+        <div class="form-group full">
+          <label>Supplier / Company Name <span class="req">*</span></label>
+          <input class="form-control" type="text" id="f_name" placeholder="e.g. Karim Trading House">
+          <span class="form-error" id="err_name" style="display:none">Name is required</span>
+        </div>
+        <div class="form-group">
+          <label>Phone Number <span class="req">*</span></label>
+          <input class="form-control" type="tel" id="f_phone" placeholder="01XXXXXXXXX">
+          <span class="form-error" id="err_phone" style="display:none">Valid phone required</span>
+        </div>
+        <div class="form-group">
+          <label>Alt Phone</label>
+          <input class="form-control" type="tel" id="f_phone2" placeholder="01XXXXXXXXX (optional)">
+        </div>
+        <div class="form-group full">
+          <label>Address</label>
+          <input class="form-control" type="text" id="f_address" placeholder="Village / Road, Thana">
+        </div>
+        <div class="form-group">
+          <label>District / Area</label>
+          <select class="form-control" id="f_area">
+            <option value="">Select district</option>
+            <option>Dinajpur</option><option>Bogura</option><option>Naogaon</option>
+            <option>Chapainawabganj</option><option>Rajshahi</option>
+            <option>Dhaka</option><option>Chattogram</option><option>Other</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Contact Group</label>
+          <select class="form-control" id="f_group">
+            <option value="">Select group</option>
+            <option>Paddy Suppliers</option><option>Bag Suppliers</option>
+            <option>Spare Parts</option><option>Chemicals</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>NID / Trade License</label>
+          <input class="form-control" type="text" id="f_nid" placeholder="NID or Trade License No">
+        </div>
+        <div class="form-section-title" style="margin-top:4px">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/></svg>
+          Financial Details
+        </div>
+        <div class="form-group">
+          <label>Opening Balance (৳)</label>
+          <input class="form-control" type="number" id="f_opening" placeholder="0.00" min="0" value="0">
+        </div>
+        <div class="form-group">
+          <label>Balance Type</label>
+          <select class="form-control" id="f_bal_type">
+            <option value="payable">Payable</option>
+            <option value="receivable">Receivable</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Status</label>
+          <select class="form-control" id="f_status">
+            <option value="active">Active</option>
+            <option value="inactive">Inactive</option>
+          </select>
+        </div>
+        <div class="form-group full">
+          <label>Notes / Remarks</label>
+          <textarea class="form-control" id="f_notes" rows="2" placeholder="Any remarks about this supplier…" style="resize:vertical"></textarea>
+        </div>
+
+        <!-- ── Mill & Other Settings ── -->
+        <div class="form-section-title" style="margin-top:4px">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-2 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
+          Mill &amp; Other Settings
+        </div>
+
+        <div class="form-group">
+          <label>Supplier Code / ID</label>
+          <input type="text" class="form-control" id="f_sup_code"
+                 placeholder="Select a mill first"
+                 style="background:#f1f5f9;color:#64748b;cursor:not-allowed" readonly>
+          <span class="form-hint">Auto-generated based on mill prefix</span>
+        </div>
+
+        <div class="form-group">
+          <label>Assigned Mill <span class="req">*</span></label>
+          <select class="form-control" id="f_mill" onchange="onSupMillChange()">
+            <option value="">Select Mill</option>
+            <option value="Soha Auto Unit 1">Soha Auto Unit 1</option>
+            <option value="Soha Auto Unit 2">Soha Auto Unit 2</option>
+            <option value="Vai Vai Auto">Vai Vai Auto</option>
+          </select>
+          <span class="form-error" id="e_mill" style="display:none">Please select a mill</span>
+        </div>
+
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('supplierModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveSupplier()">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" style="width:15px;height:15px"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+        <span id="saveBtnText">Save Supplier</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ DELETE CONFIRM MODAL ══ -->
+<div class="modal-overlay" id="deleteModal">
+  <div class="confirm-modal">
+    <div class="confirm-icon">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+    </div>
+    <div class="confirm-title">Delete Supplier?</div>
+    <div class="confirm-msg" id="deleteMsg">This supplier will be permanently deleted.</div>
+    <div class="confirm-btns">
+      <button class="btn btn-outline" onclick="closeModal('deleteModal')">Cancel</button>
+      <button class="btn btn-danger"  onclick="confirmDelete()">Delete</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ VIEW DRAWER ══ -->
+<div class="drawer-overlay" id="drawerOverlay" onclick="closeDrawer()"></div>
+<div id="viewDrawer">
+  <div class="drawer-header">
+    <div>
+      <div style="font-size:15px;font-weight:700;color:var(--text)">Supplier Details</div>
+      <div style="font-size:12px;color:var(--text-muted)" id="drawerSubtitle">Profile &amp; Ledger</div>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center">
+      <button class="icon-btn edit" id="editFromDrawer">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+      </button>
+      <button class="icon-btn" onclick="closeDrawer()" style="border-color:var(--border)">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+    </div>
+  </div>
+  <div class="drawer-body" id="drawerContent"></div>
+</div>
+
+<!-- ══ TOAST ══ -->
+<div class="toast-container" id="toastContainer"></div>
+
+<script>
+// ── Data ──────────────────────────────────────────────────────────
+let suppliers = [
+  { id:1,  name:'Karim Trading House',   phone:'01711-234567', phone2:'01922-111222', address:'Birganj, Dinajpur',     area:'Dinajpur', group:'Paddy Suppliers', nid:'8819204211',  opening:50000,  bal_type:'payable',    balance:184000, status:'active',   mill:'Soha Auto Unit 1', sup_id:'SA1-0001', notes:'Main paddy supplier for Unit 1.' },
+  { id:2,  name:'Rahman Agro Firm',       phone:'01812-345678', phone2:'',            address:'Shibganj, Bogura',      area:'Bogura',   group:'Paddy Suppliers', nid:'',            opening:0,      bal_type:'payable',    balance:95000,  status:'active',   mill:'Soha Auto Unit 1', sup_id:'SA1-0002', notes:'' },
+  { id:3,  name:'Hasan Packaging Ltd.',   phone:'01911-456789', phone2:'',            address:'Tejgaon, Dhaka',        area:'Dhaka',    group:'Bag Suppliers',   nid:'TRADE-00123', opening:20000,  bal_type:'receivable', balance:12000,  status:'active',   mill:'Soha Auto Unit 2', sup_id:'SA2-0001', notes:'Delivers woven bags monthly.' },
+  { id:4,  name:'Molla Spare Parts',      phone:'01612-567890', phone2:'01712-000111',address:'Sadar, Dinajpur',       area:'Dinajpur', group:'Spare Parts',     nid:'',            opening:0,      bal_type:'payable',    balance:44000,  status:'active',   mill:'Vai Vai Auto',     sup_id:'VV-0001',  notes:'Husking roller & belt supplier.' },
+  { id:5,  name:'Begum Traders',          phone:'01515-678901', phone2:'',            address:'Manda, Naogaon',        area:'Naogaon',  group:'Paddy Suppliers', nid:'',            opening:10000,  bal_type:'payable',    balance:28000,  status:'inactive', mill:'Soha Auto Unit 1', sup_id:'SA1-0003', notes:'Seasonal paddy seller.' },
+  { id:6,  name:'Islam Chemical Depot',   phone:'01712-789012', phone2:'',            address:'Bogura Sadar, Bogura',  area:'Bogura',   group:'Chemicals',       nid:'',            opening:0,      bal_type:'payable',    balance:6500,   status:'active',   mill:'Vai Vai Auto',     sup_id:'VV-0002',  notes:'' },
+  { id:7,  name:'Akter Rice Depot',       phone:'01612-890123', phone2:'',            address:'Pulhat, Dinajpur',      area:'Dinajpur', group:'Paddy Suppliers', nid:'',            opening:0,      bal_type:'receivable', balance:0,      status:'active',   mill:'Soha Auto Unit 2', sup_id:'SA2-0002', notes:'' },
+  { id:8,  name:'Chowdhury Agro',         phone:'01311-901234', phone2:'',            address:'Rajshahi Sadar',        area:'Rajshahi', group:'Paddy Suppliers', nid:'',            opening:5000,   bal_type:'payable',    balance:35000,  status:'active',   mill:'Soha Auto Unit 1', sup_id:'SA1-0004', notes:'' },
+  { id:9,  name:'Bari Bag House',         phone:'01911-012345', phone2:'',            address:'Tejgaon, Dhaka',        area:'Dhaka',    group:'Bag Suppliers',   nid:'',            opening:0,      bal_type:'payable',    balance:17000,  status:'active',   mill:'Soha Auto Unit 2', sup_id:'SA2-0003', notes:'Jute bag supplier.' },
+  { id:10, name:'Rahim Auto Parts',       phone:'01755-123456', phone2:'',            address:'Sadar, Dinajpur',       area:'Dinajpur', group:'Spare Parts',     nid:'',            opening:0,      bal_type:'payable',    balance:8200,   status:'active',   mill:'Vai Vai Auto',     sup_id:'VV-0003',  notes:'' },
+  { id:11, name:'Sumon Traders',          phone:'01611-234567', phone2:'',            address:'Shibganj, Bogura',      area:'Bogura',   group:'Paddy Suppliers', nid:'',            opening:0,      bal_type:'payable',    balance:62000,  status:'active',   mill:'Soha Auto Unit 1', sup_id:'SA1-0005', notes:'' },
+  { id:12, name:'Nipa Agro Enterprise',   phone:'01821-345678', phone2:'',            address:'Sadar, Naogaon',        area:'Naogaon',  group:'Paddy Suppliers', nid:'',            opening:15000,  bal_type:'payable',    balance:41000,  status:'inactive', mill:'Soha Auto Unit 2', sup_id:'SA2-0004', notes:'On hold – pending audit.' },
+];
+let nextId = 13, editingId = null, deletingId = null;
+let currentTab = 'all', currentPage = 1;
+const PER_PAGE = 10;
+
+// ── Filter & Render ───────────────────────────────────────────────
+function getFiltered() {
+  const q    = document.getElementById('searchInput').value.toLowerCase();
+  const grp  = document.getElementById('groupFilter').value;
+  const area = document.getElementById('areaFilter').value;
+  return suppliers.filter(s => {
+    const matchTab = currentTab==='all'
+      || (currentTab==='active'   && s.status==='active')
+      || (currentTab==='inactive' && s.status==='inactive')
+      || (currentTab==='payable'  && s.balance>0 && s.bal_type==='payable');
+    const matchQ    = !q    || s.name.toLowerCase().includes(q) || s.phone.includes(q) || (s.area||'').toLowerCase().includes(q);
+    const matchGrp  = !grp  || s.group===grp;
+    const matchArea = !area || s.area===area;
+    const millF     = document.getElementById('millFilter').value;
+    const matchMill = !millF || s.mill===millF;
+    return matchTab && matchQ && matchGrp && matchArea && matchMill;
+  });
+}
+
+function renderTable() {
+  const data  = getFiltered();
+  const tbody = document.getElementById('supplierTbody');
+  const empty = document.getElementById('emptyState');
+  const start = (currentPage - 1) * PER_PAGE;
+  const page  = data.slice(start, start + PER_PAGE);
+
+  document.getElementById('tableCount').textContent = `${data.length} supplier${data.length!==1?'s':''}`;
+  document.getElementById('paginationInfo').textContent = data.length===0 ? 'No results' : `Showing ${start+1}–${Math.min(start+PER_PAGE,data.length)} of ${data.length}`;
+
+  if (data.length === 0) {
+    tbody.innerHTML = '';
+    empty.style.display = 'block';
+    renderPagination(0);
+    return;
+  }
+  empty.style.display = 'none';
+
+  const groupClass = g => ({'Paddy Suppliers':'group-paddy','Bag Suppliers':'group-bag','Spare Parts':'group-spare','Chemicals':'group-chem'}[g]||'group-other');
+
+  tbody.innerHTML = page.map(s => {
+    const initials = s.name.split(' ').map(w=>w[0]).slice(0,2).join('').toUpperCase();
+    const groupBadge = s.group ? `<span class="sup-group ${groupClass(s.group)}">${s.group}</span>` : '<span style="color:var(--text-muted)">—</span>';
+    const balHtml = s.balance===0
+      ? '<span class="balance-zero">—</span>'
+      : s.bal_type==='payable'
+        ? `<span class="balance-payable">৳ ${(s.balance/1000).toFixed(1)}K <span class="sup-group group-spare" style="font-size:10px">Pay</span></span>`
+        : `<span class="balance-recv">৳ ${(s.balance/1000).toFixed(1)}K <span class="sup-group group-paddy" style="font-size:10px">Rec</span></span>`;
+    return `<tr>
+      <td><input type="checkbox" class="rowCheck" style="cursor:pointer;accent-color:var(--primary)" onchange="updateBulk()"></td>
+      <td>
+        <div style="display:flex;align-items:center;gap:10px">
+          <div style="width:36px;height:36px;border-radius:10px;background:var(--primary-light);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:var(--primary);flex-shrink:0">${initials}</div>
+          <div>
+            <div class="sup-name">${s.name}</div>
+            <div class="sup-sub">${s.address||'—'}</div>
+          </div>
+        </div>
+      </td>
+      <td><a href="tel:${s.phone}" style="color:var(--primary);font-weight:600;text-decoration:none;font-size:13px">${s.phone}</a></td>
+      <td style="font-size:13px;color:var(--text-muted)">${s.area||'—'}</td>
+      <td>${groupBadge}</td>
+      <td>
+        ${s.mill
+          ? `<span style="display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:600;padding:3px 9px;border-radius:20px;background:var(--primary-light);color:var(--primary)">${s.mill}</span>`
+          : '<span style="color:#94a3b8;font-size:12px">—</span>'}
+      </td>
+      <td style="font-size:13px">${s.opening>0?'৳ '+(s.opening/1000).toFixed(1)+'K':'—'}</td>
+      <td>${balHtml}</td>
+      <td>
+        <span class="status-badge ${s.status==='active'?'status-active':'status-inactive'}">
+          <span class="status-dot"></span>${s.status==='active'?'Active':'Inactive'}
+        </span>
+      </td>
+      <td>
+        <div class="action-btns">
+          <button class="icon-btn view"   onclick="viewSupplier(${s.id})"   title="View">
+            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+          </button>
+          <button class="icon-btn edit"   onclick="openEditModal(${s.id})"  title="Edit">
+            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+          </button>
+          <button class="icon-btn delete" onclick="deleteSupplier(${s.id})" title="Delete">
+            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+          </button>
+        </div>
+      </td>
+    </tr>`;
+  }).join('');
+
+  renderPagination(data.length);
+  updateStats();
+}
+
+function renderPagination(total) {
+  const pages = Math.ceil(total / PER_PAGE);
+  const cont  = document.getElementById('paginationBtns');
+  if (pages <= 1) { cont.innerHTML = ''; return; }
+  const chevL = `<svg fill="none" viewBox="0 0 24 24" stroke="currentColor" style="width:14px;height:14px"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>`;
+  const chevR = `<svg fill="none" viewBox="0 0 24 24" stroke="currentColor" style="width:14px;height:14px"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>`;
+  let html = `<button class="pg-btn" onclick="goPage(${currentPage-1})" ${currentPage===1?'disabled style="opacity:.4;cursor:default"':''}>${chevL}</button>`;
+  for (let i=1; i<=pages; i++) {
+    if (i===1||i===pages||Math.abs(i-currentPage)<=1) html+=`<button class="pg-btn ${i===currentPage?'active':''}" onclick="goPage(${i})">${i}</button>`;
+    else if (Math.abs(i-currentPage)===2) html+=`<button class="pg-btn" style="cursor:default;pointer-events:none;opacity:.4">…</button>`;
+  }
+  html += `<button class="pg-btn" onclick="goPage(${currentPage+1})" ${currentPage===pages?'disabled style="opacity:.4;cursor:default"':''}>${chevR}</button>`;
+  cont.innerHTML = html;
+}
+
+function goPage(p) {
+  const pages = Math.ceil(getFiltered().length / PER_PAGE);
+  if (p < 1 || p > pages) return;
+  currentPage = p; renderTable();
+}
+
+function updateStats() {
+  document.getElementById('stat-total').textContent  = suppliers.length;
+  document.getElementById('stat-active').textContent = suppliers.filter(s=>s.status==='active').length;
+  const totalPay = suppliers.filter(s=>s.bal_type==='payable').reduce((a,s)=>a+s.balance,0);
+  document.getElementById('stat-payable').textContent = '৳ '+(totalPay/100000).toFixed(1)+' L';
+}
+
+function setTab(tab) {
+  currentTab = tab; currentPage = 1;
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tab-'+tab).classList.add('active');
+  renderTable();
+}
+function filterTable() { currentPage = 1; renderTable(); }
+
+// ── Mill prefix map for Supplier Code ─────────────────────────────
+const supMillPrefixMap = {
+  'Soha Auto Unit 1': 'SA1',
+  'Soha Auto Unit 2': 'SA2',
+  'Vai Vai Auto':     'VV',
+};
+const supMillCounters = {};
+
+function generateSupplierCode(millVal) {
+  if (!millVal) return '';
+  const prefix  = supMillPrefixMap[millVal] || 'SP';
+  const existing = suppliers.filter(s => s.mill === millVal).length;
+  const nextNum  = (supMillCounters[millVal] != null ? supMillCounters[millVal] : existing + 1);
+  return `${prefix}-${String(nextNum).padStart(4, '0')}`;
+}
+
+function onSupMillChange() {
+  const millVal  = document.getElementById('f_mill').value;
+  const codeField = document.getElementById('f_sup_code');
+  if (millVal) {
+    codeField.value = generateSupplierCode(millVal);
+    codeField.placeholder = '';
+  } else {
+    codeField.value = '';
+    codeField.placeholder = 'Select a mill first';
+  }
+  if (millVal) document.getElementById('e_mill').style.display = 'none';
+}
+
+// ── Add / Edit Modal ──────────────────────────────────────────────
+function openAddModal() {
+  editingId = null;
+  document.getElementById('modalTitle').textContent = 'Add New Supplier';
+  document.getElementById('saveBtnText').textContent = 'Save Supplier';
+  ['f_name','f_phone','f_phone2','f_address','f_nid','f_notes'].forEach(id=>document.getElementById(id).value='');
+  ['f_area','f_group'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('f_opening').value = '0';
+  document.getElementById('f_bal_type').value = 'payable';
+  document.getElementById('f_status').value = 'active';
+  document.getElementById('f_mill').value = '';
+  document.getElementById('f_sup_code').value = '';
+  document.getElementById('f_sup_code').placeholder = 'Select a mill first';
+  document.getElementById('e_mill').style.display = 'none';
+  ['err_name','err_phone'].forEach(id=>document.getElementById(id).style.display='none');
+  openModal('supplierModal');
+}
+
+function openEditModal(id) {
+  const s = suppliers.find(x=>x.id===id);
+  if (!s) return;
+  editingId = id;
+  document.getElementById('modalTitle').textContent = 'Edit Supplier';
+  document.getElementById('saveBtnText').textContent = 'Update Supplier';
+  document.getElementById('f_name').value    = s.name;
+  document.getElementById('f_phone').value   = s.phone;
+  document.getElementById('f_phone2').value  = s.phone2||'';
+  document.getElementById('f_address').value = s.address||'';
+  document.getElementById('f_area').value    = s.area||'';
+  document.getElementById('f_group').value   = s.group||'';
+  document.getElementById('f_nid').value     = s.nid||'';
+  document.getElementById('f_opening').value = s.opening||0;
+  document.getElementById('f_bal_type').value= s.bal_type||'payable';
+  document.getElementById('f_status').value  = s.status;
+  document.getElementById('f_notes').value   = s.notes||'';
+  document.getElementById('f_mill').value    = s.mill||'';
+  document.getElementById('f_sup_code').value= s.sup_id||'';
+  document.getElementById('e_mill').style.display = 'none';
+  ['err_name','err_phone'].forEach(id=>document.getElementById(id).style.display='none');
+  openModal('supplierModal');
+}
+
+function saveSupplier() {
+  const name  = document.getElementById('f_name').value.trim();
+  const phone = document.getElementById('f_phone').value.trim();
+  const mill  = document.getElementById('f_mill').value;
+  let valid = true;
+  if (!name)  { document.getElementById('err_name').style.display='block';  valid=false; } else document.getElementById('err_name').style.display='none';
+  if (!phone) { document.getElementById('err_phone').style.display='block'; valid=false; } else document.getElementById('err_phone').style.display='none';
+  if (!mill)  { document.getElementById('e_mill').style.display='block';    valid=false; } else document.getElementById('e_mill').style.display='none';
+  if (!valid) return;
+
+  // Generate & lock code for new entries
+  if (!editingId) {
+    const prefix = supMillPrefixMap[mill] || 'SP';
+    const existing = suppliers.filter(s => s.mill === mill).length;
+    if (!supMillCounters[mill]) supMillCounters[mill] = existing + 1;
+    else supMillCounters[mill]++;
+  }
+
+  const data = {
+    name, phone,
+    phone2:   document.getElementById('f_phone2').value.trim(),
+    address:  document.getElementById('f_address').value.trim(),
+    area:     document.getElementById('f_area').value,
+    group:    document.getElementById('f_group').value,
+    nid:      document.getElementById('f_nid').value.trim(),
+    opening:  parseFloat(document.getElementById('f_opening').value)||0,
+    bal_type: document.getElementById('f_bal_type').value,
+    status:   document.getElementById('f_status').value,
+    notes:    document.getElementById('f_notes').value.trim(),
+    mill,
+    sup_id:   document.getElementById('f_sup_code').value || generateSupplierCode(mill),
+  };
+  if (editingId) {
+    const idx = suppliers.findIndex(s=>s.id===editingId);
+    suppliers[idx] = {...suppliers[idx], ...data};
+    showToast('Supplier updated successfully!', 'success');
+  } else {
+    data.id = nextId++; data.balance = data.opening;
+    suppliers.push(data);
+    showToast('Supplier added successfully!', 'success');
+  }
+  closeModal('supplierModal'); renderTable();
+}
+
+// ── View Drawer ───────────────────────────────────────────────────
+function viewSupplier(id) {
+  const s = suppliers.find(x=>x.id===id);
+  if (!s) return;
+  document.getElementById('drawerSubtitle').textContent = s.name;
+  document.getElementById('editFromDrawer').onclick = () => { closeDrawer(); setTimeout(()=>openEditModal(s.id),200); };
+  const initials  = s.name.split(' ').map(w=>w[0]).slice(0,2).join('').toUpperCase();
+  const groupClass= {'Paddy Suppliers':'group-paddy','Bag Suppliers':'group-bag','Spare Parts':'group-spare','Chemicals':'group-chem'}[s.group]||'group-other';
+  const balColor  = s.bal_type==='payable' ? '#b45309' : 'var(--primary)';
+  const balLabel  = s.bal_type==='payable' ? 'Payable (দেব)' : 'Receivable (পাব)';
+
+  document.getElementById('drawerContent').innerHTML = `
+    <div class="sup-profile">
+      <div class="sup-avatar">${initials}</div>
+      <div>
+        <div class="sup-profile-name">${s.name}</div>
+        <div class="sup-profile-id">SUP-${String(s.id).padStart(4,'0')}</div>
+        <div class="sup-profile-badges">
+          ${s.group ? `<span class="sup-group ${groupClass}">${s.group}</span>` : ''}
+          <span class="status-badge ${s.status==='active'?'status-active':'status-inactive'}">
+            <span class="status-dot"></span>${s.status==='active'?'Active':'Inactive'}
+          </span>
+        </div>
+      </div>
+    </div>
+    <div class="info-section">
+      <div class="info-section-title">Contact Information</div>
+      <div class="info-row"><span class="info-label">Phone</span><span class="info-value">${s.phone}${s.phone2?'<br><small style="color:var(--text-muted)">'+s.phone2+'</small>':''}</span></div>
+      <div class="info-row"><span class="info-label">Address</span><span class="info-value">${s.address||'—'}</span></div>
+      ${s.area  ? `<div class="info-row"><span class="info-label">District</span><span class="info-value">${s.area}</span></div>` : ''}
+      ${s.nid   ? `<div class="info-row"><span class="info-label">NID / Trade Lic</span><span class="info-value">${s.nid}</span></div>` : ''}
+    </div>
+    <div class="info-section">
+      <div class="info-section-title">Financial Summary</div>
+      <div class="ledger-mini">
+        <div class="ledger-row"><span>Opening Balance</span><span style="font-weight:600">৳ ${(s.opening||0).toLocaleString()}</span></div>
+        <div class="ledger-row"><span>Balance Type</span><span style="color:${balColor};font-weight:600">${balLabel}</span></div>
+        <div class="ledger-total"><span>Current Balance</span><span style="color:${balColor}">৳ ${s.balance.toLocaleString()}</span></div>
+      </div>
+    </div>
+    ${s.notes ? `<div class="info-section"><div class="info-section-title">Notes</div><div style="background:var(--accent-light);border:1px solid #fde68a;border-radius:var(--radius-sm);padding:12px 14px;font-size:13px;color:#78350f">${s.notes}</div></div>` : ''}
+    <div style="display:flex;gap:8px;margin-top:8px">
+      <button class="btn btn-outline btn-sm" style="flex:1" onclick="showToast('Transaction history coming soon','success')">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" style="width:13px;height:13px"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        Transaction History
+      </button>
+      <button class="btn btn-outline btn-sm" style="flex:1" onclick="showToast('SMS sent successfully','success')">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" style="width:13px;height:13px"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/></svg>
+        Send SMS
+      </button>
+    </div>`;
+
+  document.getElementById('drawerOverlay').classList.add('open');
+}
+
+function closeDrawer() {
+  document.getElementById('drawerOverlay').classList.remove('open');
+  document.getElementById('viewDrawer').style.transform = 'translateX(100%)';
+  document.getElementById('viewDrawer').style.transition = 'transform .25s cubic-bezier(.4,0,.2,1)';
+}
+
+// Override drawer open via overlay
+document.getElementById('drawerOverlay').addEventListener('click', closeDrawer);
+// Patch: open drawer by toggling transform via overlay class
+const _origView = viewSupplier;
+// (already handled above with classList.add('open') on overlay which triggers CSS)
+// Fix the CSS: drawer needs overlay open class too
+document.addEventListener('DOMContentLoaded', () => {});
+
+// ── Delete ────────────────────────────────────────────────────────
+function deleteSupplier(id) {
+  const s = suppliers.find(x=>x.id===id);
+  deletingId = id;
+  document.getElementById('deleteMsg').textContent = `"${s.name}" — all data will be permanently deleted and cannot be undone.`;
+  openModal('deleteModal');
+}
+function confirmDelete() {
+  if (!deletingId) return;
+  const s = suppliers.find(x=>x.id===deletingId);
+  suppliers = suppliers.filter(x=>x.id!==deletingId);
+  closeModal('deleteModal');
+  showToast(`"${s.name}" has been deleted`, 'error');
+  deletingId = null;
+  renderTable();
+}
+
+// ── Bulk ──────────────────────────────────────────────────────────
+function toggleAll(cb) { document.querySelectorAll('.rowCheck').forEach(c=>c.checked=cb.checked); updateBulk(); }
+function updateBulk() {
+  const checked = document.querySelectorAll('.rowCheck:checked').length;
+  const bulkDiv = document.getElementById('bulkActions');
+  bulkDiv.style.display = checked > 0 ? 'flex' : 'none';
+  if (checked > 0) document.getElementById('selectedCount').textContent = `${checked} selected`;
+}
+function bulkDelete() { showToast('Selected suppliers deleted', 'error'); }
+
+// ── Utilities ─────────────────────────────────────────────────────
+function openModal(id)  { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+function exportExcel() { showToast('Excel export started…', 'success'); }
+function exportPDF()   { showToast('PDF export started…',   'success'); }
+
+function showToast(msg, type='success') {
+  const container = document.getElementById('toastContainer');
+  const toast = document.createElement('div');
+  toast.className = `toast ${type}`;
+  const icon = type==='success'
+    ? `<svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>`
+    : `<svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>`;
+  toast.innerHTML = `<div class="toast-icon">${icon}</div><div class="toast-text">${msg}</div>`;
+  container.appendChild(toast);
+  setTimeout(()=>toast.remove(), 3500);
+}
+
+// Modal overlay click to close
+document.querySelectorAll('.modal-overlay').forEach(o=>o.addEventListener('click',e=>{if(e.target===o)o.classList.remove('open');}));
+
+// Sidebar location dropdown
+function toggleSupLocDD() { document.getElementById('supLocDropdown').classList.toggle('open'); }
+function selectSupLoc(el, name) {
+  document.querySelectorAll('#supLocMenu .loc-option').forEach(o=>o.classList.remove('selected'));
+  el.classList.add('selected');
+  document.getElementById('supLocName').textContent = name;
+  document.getElementById('supLocDropdown').classList.remove('open');
+}
+document.addEventListener('click', e=>{
+  const dd = document.getElementById('supLocDropdown');
+  if (dd && !dd.contains(e.target)) dd.classList.remove('open');
+});
+
+// Logout
+function openLogoutModal()  { document.getElementById('logoutOverlay').classList.add('open'); }
+function closeLogoutModal() { document.getElementById('logoutOverlay').classList.remove('open'); }
+function handleLogoutOverlayClick(e) { if(e.target===document.getElementById('logoutOverlay')) closeLogoutModal(); }
+function confirmLogout() { closeLogoutModal(); showToast('Signed out successfully.','success'); }
+document.addEventListener('keydown', e=>{
+  if (e.key==='Escape') { closeLogoutModal(); closeModal('supplierModal'); closeModal('deleteModal'); closeDrawer(); }
+});
+
+// Copyright year
+document.getElementById('sup-copy-year').textContent = new Date().getFullYear();
+
+// Fix drawer: tie transform to overlay class
+const drawerOverlay = document.getElementById('drawerOverlay');
+const viewDrawerEl  = document.getElementById('viewDrawer');
+const obs = new MutationObserver(()=>{
+  viewDrawerEl.style.transform = drawerOverlay.classList.contains('open') ? 'translateX(0)' : 'translateX(100%)';
+});
+obs.observe(drawerOverlay, {attributes:true, attributeFilter:['class']});
+
+lucide.createIcons();
+renderTable();
+
+/* ── Complaint Modal ───────────────────────────────── */
+const CM_ISSUE_LABELS = {
+  login:'Can\'t Login / Password', access:'Permission Denied',
+  account:'Account Locked', '2fa':'2FA Issue',
+  data:'Data / Report Error', module:'Module Not Working',
+  bug:'Software Bug', other:'Other'
+};
+const CM_PRIO_LABELS = { low:'🟢 Low', normal:'🟡 Normal', high:'🔴 Urgent' };
+let cmCurrentPrio = 'normal';
+
+function openCM() {
+  // reset form
+  ['cm_name','cm_empid','cm_email','cm_phone','cm_msg'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) { el.value = ''; el.classList.remove('err'); }
+  });
+  const sel = document.getElementById('cm_type');
+  if (sel) { sel.value = ''; sel.classList.remove('err'); }
+  document.querySelectorAll('.cm-err').forEach(e => e.classList.remove('show'));
+  document.getElementById('cmCharVal').textContent = '0';
+  setCmPrio('normal');
+  document.getElementById('cmFormBody').style.display = 'block';
+  document.getElementById('cmSuccessBody').style.display = 'none';
+  document.getElementById('cmFoot').innerHTML = `
+    <button class="cm-btn cm-btn-cancel" onclick="closeCM()">Cancel</button>
+    <button class="cm-btn cm-btn-submit" onclick="submitCM()">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" style="width:14px;height:14px"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>
+      Send to Admin
+    </button>`;
+  document.getElementById('cmOverlay').classList.add('open');
+}
+
+function closeCM() {
+  document.getElementById('cmOverlay').classList.remove('open');
+}
+
+function setCmPrio(p) {
+  cmCurrentPrio = p;
+  document.getElementById('cmPLow').className = 'cm-prio' + (p === 'low' ? ' sel' : '');
+  document.getElementById('cmPNormal').className = 'cm-prio' + (p === 'normal' ? ' sel' : '');
+  document.getElementById('cmPHigh').className = 'cm-prio' + (p === 'high' ? ' sel-red' : '');
+}
+
+function cmCharCount() {
+  const v = document.getElementById('cm_msg').value;
+  if (v.length > 500) document.getElementById('cm_msg').value = v.slice(0, 500);
+  document.getElementById('cmCharVal').textContent = document.getElementById('cm_msg').value.length;
+}
+
+function submitCM() {
+  const name = document.getElementById('cm_name').value.trim();
+  const email = document.getElementById('cm_email').value.trim();
+  const type = document.getElementById('cm_type').value;
+  const msg = document.getElementById('cm_msg').value.trim();
+  let ok = true;
+
+  ['cme_name','cme_email','cme_type','cme_msg'].forEach(id => document.getElementById(id).classList.remove('show'));
+  ['cm_name','cm_email','cm_type','cm_msg'].forEach(id => document.getElementById(id).classList.remove('err'));
+
+  if (!name) { document.getElementById('cme_name').classList.add('show'); document.getElementById('cm_name').classList.add('err'); ok = false; }
+  if (!email || !email.includes('@')) { document.getElementById('cme_email').classList.add('show'); document.getElementById('cm_email').classList.add('err'); ok = false; }
+  if (!type) { document.getElementById('cme_type').classList.add('show'); document.getElementById('cm_type').classList.add('err'); ok = false; }
+  if (!msg || msg.length < 10) { document.getElementById('cme_msg').classList.add('show'); document.getElementById('cm_msg').classList.add('err'); ok = false; }
+  if (!ok) return;
+
+  const ticketId = 'TKT-' + new Date().getFullYear() + String(Math.floor(Math.random()*9000)+1000);
+  const now = new Date().toLocaleString('en-BD', { dateStyle:'medium', timeStyle:'short' });
+
+  document.getElementById('cmTicketId').textContent = ticketId;
+  document.getElementById('cmSumType').textContent = CM_ISSUE_LABELS[type] || type;
+  document.getElementById('cmSumPrio').textContent = CM_PRIO_LABELS[cmCurrentPrio];
+  document.getElementById('cmSumTime').textContent = now;
+
+  document.getElementById('cmFormBody').style.display = 'none';
+  document.getElementById('cmSuccessBody').style.display = 'block';
+  document.getElementById('cmFoot').innerHTML =
+    '<button class="cm-btn cm-btn-submit" onclick="closeCM()"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" style="width:14px;height:14px"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg> Done</button>';
+}
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeCM();
+});
+/* ─────────────────────────────────────────────────── */
+
+</script>
+
+<!-- ══ LOGOUT CONFIRMATION MODAL ══ -->
+<div class="logout-overlay" id="logoutOverlay" onclick="handleLogoutOverlayClick(event)">
+  <div class="logout-modal" id="logoutModal">
+    <div class="logout-modal-icon">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+          d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
+      </svg>
+    </div>
+    <h3>Sign Out?</h3>
+    <p>Are you sure you want to sign out?<br>Your current session will be ended.</p>
+    <div class="logout-modal-btns">
+      <button class="logout-btn-cancel" onclick="closeLogoutModal()">Cancel</button>
+      <button class="logout-btn-confirm" onclick="confirmLogout()">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+            d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
+        </svg>
+        Sign Out
+      </button>
+    </div>
+  </div>
+</div>
+
+
+<!-- ══ COMPLAINT FAB ══ -->
+<button id="complaintFab" onclick="openCM()" title="Submit a Complaint">
+  <svg fill="none" viewBox="0 0 24 24" stroke="currentColor">
+    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+      d="M18.364 5.636l-3.536 3.536m0 5.656l3.536 3.536M9.172 9.172L5.636 5.636m3.536 9.192l-3.536 3.536M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-5 0a4 4 0 11-8 0 4 4 0 018 0z"/>
+  </svg>
+</button>
+<div id="fabTooltip">Submit a Complaint</div>
+
+<!-- ══ COMPLAINT MODAL ══ -->
+<div class="cm-overlay" id="cmOverlay" onclick="if(event.target===this)closeCM()">
+  <div class="cm-box">
+    <div class="cm-head">
+      <div class="cm-head-left">
+        <div class="cm-head-icon">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M18.364 5.636l-3.536 3.536m0 5.656l3.536 3.536M9.172 9.172L5.636 5.636m3.536 9.192l-3.536 3.536M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-5 0a4 4 0 11-8 0 4 4 0 018 0z"/>
+          </svg>
+        </div>
+        <div>
+          <div class="cm-head-title">Complaints &amp; Support</div>
+          <div class="cm-head-sub">Your message goes directly to the Super Admin</div>
+        </div>
+      </div>
+      <button class="cm-close" onclick="closeCM()">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+        </svg>
+      </button>
+    </div>
+
+    <!-- FORM BODY -->
+    <div class="cm-body" id="cmFormBody">
+      <div class="cm-grid2">
+
+        <div class="cm-fg">
+          <label class="cm-label">Full Name <span class="req">*</span></label>
+          <input type="text" class="cm-input" id="cm_name" placeholder="Your full name">
+          <span class="cm-err" id="cme_name">Name is required</span>
+        </div>
+
+        <div class="cm-fg">
+          <label class="cm-label">Employee / User ID</label>
+          <input type="text" class="cm-input" id="cm_empid" placeholder="EMP-1042 or USR-005">
+        </div>
+
+        <div class="cm-fg">
+          <label class="cm-label">Email <span class="req">*</span></label>
+          <input type="email" class="cm-input" id="cm_email" placeholder="you@sohafood.com">
+          <span class="cm-err" id="cme_email">Valid email required</span>
+        </div>
+
+        <div class="cm-fg">
+          <label class="cm-label">Phone</label>
+          <input type="text" class="cm-input" id="cm_phone" placeholder="01XXXXXXXXX">
+        </div>
+
+        <div class="cm-fg cm-full">
+          <label class="cm-label">Issue Type <span class="req">*</span></label>
+          <select class="cm-select" id="cm_type">
+            <option value="">— Select issue type —</option>
+            <option value="login">Can't Login / Password Problem</option>
+            <option value="access">Permission / Access Denied</option>
+            <option value="account">Account Locked / Inactive</option>
+            <option value="2fa">Two-Factor Authentication Issue</option>
+            <option value="data">Data Entry or Report Error</option>
+            <option value="module">Module / Feature Not Working</option>
+            <option value="bug">Software Bug / System Error</option>
+            <option value="other">Other</option>
+          </select>
+          <span class="cm-err" id="cme_type">Please select an issue type</span>
+        </div>
+
+        <div class="cm-fg cm-full">
+          <label class="cm-label">Priority</label>
+          <div class="cm-priority-row">
+            <div class="cm-prio" id="cmPLow" onclick="setCmPrio('low')">🟢 Low</div>
+            <div class="cm-prio sel" id="cmPNormal" onclick="setCmPrio('normal')">🟡 Normal</div>
+            <div class="cm-prio" id="cmPHigh" onclick="setCmPrio('high')">🔴 Urgent</div>
+          </div>
+        </div>
+
+        <div class="cm-fg cm-full">
+          <label class="cm-label">Message / Details <span class="req">*</span></label>
+          <textarea class="cm-textarea" id="cm_msg" placeholder="Describe the issue in detail — what happened, what page, and when…" oninput="cmCharCount()"></textarea>
+          <div class="cm-char"><span id="cmCharVal">0</span>/500 characters</div>
+          <span class="cm-err" id="cme_msg">Please describe the issue (min 10 chars)</span>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- SUCCESS BODY -->
+    <div class="cm-body cm-success" id="cmSuccessBody" style="display:none">
+      <div class="cm-success-ring">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+      </div>
+      <h3 style="font-size:19px;font-weight:700;color:var(--text);margin-bottom:6px">Complaint Submitted!</h3>
+      <p style="font-size:13px;color:var(--text-muted);line-height:1.7;margin-bottom:16px">
+        Your message has been delivered to the <strong style="color:var(--text)">Super Admin</strong>.<br>
+        Expected response within <strong style="color:var(--primary)">24 hours</strong> via email.
+      </p>
+      <div class="cm-ticket-box">
+        <p style="font-size:11.5px;font-weight:700;color:var(--primary);margin-bottom:8px;text-transform:uppercase;letter-spacing:.05em">Ticket Summary</p>
+        <div class="cm-ticket-row"><span class="cm-ticket-label">Ticket ID</span><span class="cm-ticket-val" id="cmTicketId" style="font-family:monospace;color:var(--primary)">—</span></div>
+        <div class="cm-ticket-row"><span class="cm-ticket-label">Issue</span><span class="cm-ticket-val" id="cmSumType">—</span></div>
+        <div class="cm-ticket-row"><span class="cm-ticket-label">Priority</span><span class="cm-ticket-val" id="cmSumPrio">—</span></div>
+        <div class="cm-ticket-row"><span class="cm-ticket-label">Submitted</span><span class="cm-ticket-val" id="cmSumTime">—</span></div>
+      </div>
+      <p style="font-size:12px;color:var(--text-muted)">
+        Need urgent help?<br>
+        <strong style="color:var(--primary)">admin@sohafood.com</strong>
+      </p>
+    </div>
+
+    <div class="cm-foot" id="cmFoot">
+      <button class="cm-btn cm-btn-cancel" onclick="closeCM()">Cancel</button>
+      <button class="cm-btn cm-btn-submit" onclick="submitCM()">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>
+        Send to Admin
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ===== Global Branch/Unit Filter Engine (SARM) =====
+   Keeps the Head Office / Soha Auto Unit 1 / Soha Auto Unit 2 / Vai Vai Auto
+   selection in sync across every page of the app, and (where a page already
+   has its own mill/branch filter) drives that filter automatically. */
+(function () {
+  var STORAGE_KEY = 'sarmSelectedBranch';
+  var CANON = ['Head Office', 'Soha Auto Unit 1', 'Soha Auto Unit 2', 'Vai Vai Auto'];
+  var ALIASES = {
+    'Head Office': ['head office', 'all', 'all mills', 'all mills (consolidated)', ''],
+    'Soha Auto Unit 1': ['soha auto unit 1', 'soha auto', 'soha auto rice mill'],
+    'Soha Auto Unit 2': ['soha auto unit 2', 'soha atob', 'soha auto atob unit', 'dinajpur', 'dinajpur ind.'],
+    'Vai Vai Auto': ['vai vai auto', 'vai vai']
+  };
+
+  function getSavedBranch() {
+    try {
+      var v = localStorage.getItem(STORAGE_KEY);
+      if (v && CANON.indexOf(v) !== -1) return v;
+    } catch (e) {}
+    return 'Head Office';
+  }
+
+  function saveBranch(name) {
+    try { localStorage.setItem(STORAGE_KEY, name); } catch (e) {}
+  }
+
+  // Sync any existing page-level mill/branch filter dropdown (millFilter) with the
+  // globally chosen branch, by matching aliases, then firing its change handler.
+  function applyMillFilterSelect(branch) {
+    var sel = document.getElementById('millFilter');
+    if (!sel) return;
+    var candidates = (ALIASES[branch] || [branch.toLowerCase()]);
+    var matchedOption = null;
+    for (var i = 0; i < sel.options.length; i++) {
+      var opt = sel.options[i];
+      var val = (opt.value || '').trim().toLowerCase();
+      var label = (opt.textContent || '').trim().toLowerCase();
+      if (candidates.indexOf(val) !== -1 || candidates.indexOf(label) !== -1) {
+        matchedOption = opt;
+        break;
+      }
+    }
+    if (matchedOption && sel.value !== matchedOption.value) {
+      sel.value = matchedOption.value;
+      sel.dispatchEvent(new Event('change', { bubbles: true }));
+      sel.dispatchEvent(new Event('input', { bubbles: true }));
+    } else if (matchedOption) {
+      // Already correct, but make sure dependent views are in sync on first load.
+      sel.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+  }
+
+  // Generic show/hide for any element explicitly tagged data-branch="...".
+  // Supports comma separated lists, e.g. data-branch="Soha Auto Unit 1,Vai Vai Auto"
+  function applyDataBranchTags(branch) {
+    var nodes = document.querySelectorAll('[data-branch]');
+    nodes.forEach(function (el) {
+      if (branch === 'Head Office') {
+        el.style.display = '';
+        return;
+      }
+      var tags = el.getAttribute('data-branch').split(',').map(function (s) { return s.trim(); });
+      el.style.display = (tags.indexOf(branch) !== -1) ? '' : 'none';
+    });
+  }
+
+  // Restore the visual state of THIS page's own dropdown (each page uses its
+  // own uniquely-named click handler, so we just reuse it by clicking the
+  // matching option programmatically).
+  function syncDropdownVisual(branch) {
+    var options = document.querySelectorAll('.loc-option');
+    for (var i = 0; i < options.length; i++) {
+      var text = options[i].textContent.replace(/\s+/g, ' ').trim();
+      if (text === branch) {
+        if (!options[i].classList.contains('selected')) {
+          options[i].click();
+        }
+        return;
+      }
+    }
+  }
+
+  window.applyGlobalBranch = function (branch, opts) {
+    opts = opts || {};
+    if (CANON.indexOf(branch) === -1) branch = 'Head Office';
+    saveBranch(branch);
+    if (!opts.skipVisualSync) syncDropdownVisual(branch);
+    applyMillFilterSelect(branch);
+    applyDataBranchTags(branch);
+    document.dispatchEvent(new CustomEvent('branchchange', { detail: { branch: branch } }));
+  };
+
+  // Wire up every loc-option so a real click also persists + filters
+  // (in addition to whatever the page's own onclick already does).
+  document.addEventListener('click', function (e) {
+    var opt = e.target.closest ? e.target.closest('.loc-option') : null;
+    if (!opt) return;
+    var branch = opt.textContent.replace(/\s+/g, ' ').trim();
+    if (CANON.indexOf(branch) === -1) return;
+    saveBranch(branch);
+    applyMillFilterSelect(branch);
+    applyDataBranchTags(branch);
+    document.dispatchEvent(new CustomEvent('branchchange', { detail: { branch: branch } }));
+  });
+
+  // This script runs right before the closing body tag, so the DOM (including any
+  // page-specific renderTable() calls already triggered above it) is ready.
+  // Restore whatever branch was selected elsewhere in the app.
+  window.applyGlobalBranch(getSavedBranch());
+})();
+</script>
+</body>
+</html>

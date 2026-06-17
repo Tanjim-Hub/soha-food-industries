@@ -1,0 +1,1503 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Detail Trial Balance — RiceMill ERP</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/lucide@latest/dist/umd/lucide.min.js"></script>
+<style>
+  :root {
+    --primary:#1a6b3a; --primary-dark:#144f2b; --primary-light:#e8f5ee;
+    --accent:#f59e0b; --accent-light:#fef3c7;
+    --danger:#dc2626; --danger-light:#fee2e2;
+    --info:#0ea5e9; --info-light:#e0f2fe;
+    --purple:#7c3aed; --purple-light:#ede9fe;
+    --text:#1e293b; --text-muted:#64748b;
+    --border:#e2e8f0; --bg:#f8fafc; --white:#ffffff;
+    --shadow-sm:0 1px 3px rgba(0,0,0,.08);
+    --shadow:0 4px 16px rgba(0,0,0,.10);
+    --shadow-lg:0 8px 32px rgba(0,0,0,.13);
+    --radius:10px; --radius-sm:6px;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(--text);font-size:14px;line-height:1.6;}
+
+  /* ── SIDEBAR ─────────────────────────────── */
+  .menu-group-title{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.35);font-weight:600;}
+  .menu-item{display:flex;align-items:center;gap:10px;padding:9px 18px;font-size:13px;color:rgba(255,255,255,.65);cursor:pointer;transition:all .18s ease;text-decoration:none;border-right:3px solid transparent;}
+  .menu-item:hover{background:rgba(255,255,255,.08);color:#fff;}
+  .menu-item.active-item{background:rgba(255,255,255,.13);color:#fff;border-right-color:#D9A441;}
+  .menu-item i,.menu-item svg{width:16px;height:16px;flex-shrink:0;}
+  .menu-item .badge{margin-left:auto;background:#D9A441;color:#fff;font-size:10px;padding:1px 6px;border-radius:99px;font-weight:600;}
+  .new-pill-sb{font-size:9.5px;font-weight:700;letter-spacing:.06em;color:#F0CE89;background:rgba(240,206,137,.15);border-radius:999px;padding:1px 8px;margin-left:6px;}
+  /* loc dropdown */
+  .loc-dropdown{position:relative;display:block;}
+  .loc-trigger{display:flex;align-items:center;gap:10px;padding:9px 16px 9px 14px;border-radius:10px;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.18);cursor:pointer;transition:.15s;justify-content:space-between;}
+  .loc-trigger:hover{background:rgba(255,255,255,.16);}
+  .loc-trigger-left{display:flex;align-items:center;gap:9px;}
+  .loc-trigger-dot{width:8px;height:8px;border-radius:999px;background:#F0CE89;flex-shrink:0;}
+  .loc-trigger-name{font-size:13px;font-weight:600;color:#fff;}
+  .loc-trigger-chevron{width:14px;height:14px;color:rgba(255,255,255,.55);transition:transform .2s;flex-shrink:0;}
+  .loc-dropdown.open .loc-trigger-chevron{transform:rotate(180deg);}
+  .loc-menu{position:absolute;top:calc(100% + 6px);left:0;right:0;background:#fff;border-radius:10px;border:1px solid #E8E3D8;box-shadow:0 8px 24px rgba(0,0,0,.13);padding:6px;z-index:999;opacity:0;pointer-events:none;transform:translateY(-6px);transition:opacity .18s,transform .18s;}
+  .loc-dropdown.open .loc-menu{opacity:1;pointer-events:all;transform:translateY(0);}
+  .loc-option{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:7px;cursor:pointer;font-size:13px;font-weight:500;color:#4A463E;transition:.13s;}
+  .loc-option:hover{background:#EAF1E7;color:#2F5233;}
+  .loc-option.selected{background:#2F5233;color:#fff;font-weight:600;}
+  .loc-option .opt-dot{width:7px;height:7px;border-radius:999px;background:#C9C2AE;flex-shrink:0;}
+  .loc-option.selected .opt-dot{background:#F0CE89;}
+  .loc-option .opt-check{margin-left:auto;width:14px;height:14px;opacity:0;}
+  .loc-option.selected .opt-check{opacity:1;}
+  /* sidebar user */
+  .sidebar-user{padding:14px 18px;border-top:1px solid rgba(255,255,255,.1);display:flex;align-items:center;gap:11px;}
+  .sidebar-user-avatar{width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;font-weight:700;color:#fff;font-size:13px;flex-shrink:0;}
+  .sidebar-user-name{font-size:13px;font-weight:600;color:#fff;}
+  .sidebar-user-role{font-size:11px;color:rgba(255,255,255,.45);margin-top:1px;}
+  .sidebar-user-logout{margin-left:auto;color:rgba(255,255,255,.35);flex-shrink:0;cursor:pointer;padding:6px;border-radius:6px;transition:background .15s,color .15s;}
+  .sidebar-user-logout:hover{background:rgba(255,255,255,.1);color:#fff;}
+  .sidebar-user-logout svg{width:16px;height:16px;}
+  .sidebar-copyright{padding:10px 14px;border-top:1px solid rgba(255,255,255,.07);background:rgba(0,0,0,.15);text-align:center;}
+  .sidebar-copyright p{font-size:10px;color:rgba(255,255,255,.28);line-height:1.7;}
+  .sidebar-copyright .dev-name{font-weight:600;color:rgba(255,255,255,.55);}
+  #dtb-nav::-webkit-scrollbar{width:0;}
+
+  /* ── TOPBAR ──────────────────────────────── */
+  .topbar{position:fixed;left:300px;right:0;top:0;height:58px;background:var(--white);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 24px;gap:14px;z-index:90;box-shadow:var(--shadow-sm);}
+  .topbar-breadcrumb{flex:1;display:flex;align-items:center;gap:6px;}
+  .topbar-breadcrumb span{color:var(--text-muted);font-size:13px;}
+  .topbar-breadcrumb .current{color:var(--text);font-weight:600;}
+  .topbar-quick{display:flex;gap:8px;}
+  .btn-quick{display:flex;align-items:center;gap:6px;padding:7px 13px;border-radius:var(--radius-sm);font-size:12.5px;font-weight:500;cursor:pointer;border:1px solid var(--border);background:var(--white);color:var(--text-muted);transition:all .16s;font-family:'Plus Jakarta Sans',sans-serif;}
+  .btn-quick:hover{background:var(--bg);color:var(--text);}
+  .btn-quick.primary{background:var(--primary);color:#fff;border-color:var(--primary);}
+  .btn-quick.primary:hover{background:var(--primary-dark);}
+  .btn-quick.green{background:#16a34a;color:#fff;border-color:#16a34a;}
+  .btn-quick.green:hover{background:#15803d;}
+  .topbar-user{display:flex;align-items:center;gap:10px;cursor:pointer;}
+  .topbar-user .avatar{width:34px;height:34px;border-radius:50%;background:var(--primary-light);display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--primary);font-size:13px;}
+
+  /* ── MAIN ────────────────────────────────── */
+  .main{margin-left:300px;padding-top:58px;min-height:100vh;}
+  .page-body{padding:24px;}
+
+  /* ── STAT CARDS ──────────────────────────── */
+  .stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:22px;}
+  .stat-card{background:var(--white);border-radius:var(--radius);padding:18px 20px;box-shadow:var(--shadow-sm);border:1px solid var(--border);display:flex;align-items:center;gap:14px;}
+  .stat-icon{width:44px;height:44px;border-radius:var(--radius-sm);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+  .stat-icon.green{background:var(--primary-light);}
+  .stat-icon.amber{background:var(--accent-light);}
+  .stat-icon.blue{background:var(--info-light);}
+  .stat-icon.purple{background:var(--purple-light);}
+  .stat-icon svg{width:22px;height:22px;}
+  .stat-icon.green svg{color:var(--primary);}
+  .stat-icon.amber svg{color:var(--accent);}
+  .stat-icon.blue svg{color:var(--info);}
+  .stat-icon.purple svg{color:var(--purple);}
+  .stat-val{font-size:19px;font-weight:700;color:var(--text);line-height:1.1;}
+  .stat-lbl{font-size:12px;color:var(--text-muted);margin-top:2px;}
+  .stat-sub{font-size:11px;margin-top:3px;font-weight:600;}
+  .stat-sub.up{color:var(--primary);}
+  .stat-sub.down{color:var(--danger);}
+
+  /* ── FILTER TOOLBAR ─────────────────────── */
+  .filter-card{background:var(--white);border-radius:var(--radius);padding:18px 20px;box-shadow:var(--shadow-sm);border:1px solid var(--border);margin-bottom:16px;}
+  .filter-row{display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap;}
+  .fg{display:flex;flex-direction:column;gap:5px;}
+  .fg label{font-size:12px;font-weight:600;color:var(--text-muted);}
+  .fg input[type="date"],.fg select,.fg input[type="text"]{
+    padding:8px 12px;border:1.5px solid var(--border);border-radius:var(--radius-sm);
+    font-size:13px;outline:none;background:var(--bg);color:var(--text);
+    font-family:'Plus Jakarta Sans',sans-serif;transition:border .15s;
+  }
+  .fg input:focus,.fg select:focus{border-color:var(--primary);background:#fff;}
+  .btn{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:var(--radius-sm);font-size:13px;font-weight:600;cursor:pointer;border:none;transition:all .16s;white-space:nowrap;font-family:'Plus Jakarta Sans',sans-serif;}
+  .btn svg{width:15px;height:15px;}
+  .btn-primary{background:var(--primary);color:#fff;}
+  .btn-primary:hover{background:var(--primary-dark);}
+  .btn-outline{background:var(--white);color:var(--text);border:1.5px solid var(--border);}
+  .btn-outline:hover{background:var(--bg);}
+  .btn-green{background:#16a34a;color:#fff;}
+  .btn-green:hover{background:#15803d;}
+  .btn-purple{background:var(--purple);color:#fff;}
+  .btn-purple:hover{background:#6d28d9;}
+  .btn-sm{padding:7px 12px;font-size:12.5px;}
+
+  /* view-options dropdown */
+  .view-opts-wrap{position:relative;}
+  .view-opts-menu{
+    position:absolute;top:calc(100% + 6px);right:0;background:#fff;border:1px solid var(--border);
+    border-radius:var(--radius);box-shadow:var(--shadow);min-width:200px;padding:6px;z-index:200;
+    opacity:0;pointer-events:none;transform:translateY(-6px);transition:opacity .18s,transform .18s;
+  }
+  .view-opts-wrap.open .view-opts-menu{opacity:1;pointer-events:all;transform:translateY(0);}
+  .vo-item{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:7px;cursor:pointer;font-size:13px;font-weight:500;color:var(--text);transition:.13s;}
+  .vo-item:hover{background:var(--bg);}
+  .vo-item svg{width:15px;height:15px;color:var(--text-muted);}
+  .vo-check{width:16px;height:16px;border:1.5px solid var(--border);border-radius:4px;flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:.13s;}
+  .vo-check.on{background:var(--primary);border-color:var(--primary);}
+  .vo-check.on::after{content:'✓';color:#fff;font-size:10px;font-weight:700;}
+  .vo-divider{height:1px;background:var(--border);margin:4px 0;}
+
+  /* ── REPORT CARD ─────────────────────────── */
+  .card{background:var(--white);border-radius:var(--radius);box-shadow:var(--shadow-sm);border:1px solid var(--border);overflow:hidden;}
+  .card-header{padding:14px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;}
+  .card-title{font-size:14.5px;font-weight:700;color:var(--text);}
+  .card-meta{font-size:12px;color:var(--text-muted);margin-top:2px;}
+
+  /* Search in card */
+  .search-inline{position:relative;}
+  .search-inline input{padding:7px 12px 7px 34px;border:1.5px solid var(--border);border-radius:var(--radius-sm);font-size:13px;outline:none;background:var(--bg);width:220px;font-family:'Plus Jakarta Sans',sans-serif;transition:border .15s;}
+  .search-inline input:focus{border-color:var(--primary);background:#fff;width:260px;}
+  .search-inline svg{position:absolute;left:10px;top:50%;transform:translateY(-50%);width:15px;height:15px;color:var(--text-muted);}
+
+  /* ── PRINT HEADER (hidden on screen, visible on print) ── */
+  .print-header{display:none;text-align:center;margin-bottom:20px;}
+  .print-header h2{font-size:18px;font-weight:700;}
+  .print-header p{font-size:13px;color:#555;margin-top:2px;}
+  .print-header .period{font-size:13px;font-weight:600;margin-top:6px;}
+  .print-sep{border:none;border-top:2px solid #333;margin:10px 0;}
+
+  /* ── TRIAL BALANCE TABLE ─────────────────── */
+  .tb-wrap{overflow-x:auto;}
+  table{width:100%;border-collapse:collapse;font-size:13px;}
+
+  /* column widths */
+  table colgroup col.col-sl   {width:46px;}
+  table colgroup col.col-name {width:auto;}
+  table colgroup col.col-num  {width:130px;}
+
+  thead tr.th-group th{
+    padding:10px 14px;text-align:center;background:#1F3A2C;color:#fff;
+    font-size:11px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;
+    border:1px solid rgba(255,255,255,.15);
+  }
+  thead tr.th-group th.th-left{text-align:left;}
+  thead tr.th-sub th{
+    padding:9px 14px;text-align:right;background:#2d5a3d;color:rgba(255,255,255,.85);
+    font-size:10.5px;font-weight:600;letter-spacing:.4px;text-transform:uppercase;
+    border:1px solid rgba(255,255,255,.12);
+  }
+  thead tr.th-sub th.th-left{text-align:left;}
+
+  tbody td{padding:9px 14px;border-bottom:1px solid var(--border);vertical-align:middle;}
+  tbody td.td-right{text-align:right;font-family:'Courier New',monospace;font-size:12.5px;}
+  tbody td.td-sl{color:var(--text-muted);font-size:12px;text-align:center;}
+
+  /* group rows */
+  tr.group-row td{
+    background:#f0f9f4;font-weight:700;color:var(--primary);
+    font-size:13px;border-top:2px solid #c6e8d4;border-bottom:1px solid #c6e8d4;
+    padding:10px 14px;
+  }
+  tr.group-row td.td-right{font-family:'Courier New',monospace;font-size:12.5px;}
+  tr.group-row:hover td{background:#e8f5ee;}
+
+  /* child rows */
+  tr.child-row td{background:var(--white);}
+  tr.child-row:hover td{background:#fafbfc;}
+  tr.child-row td.account-name{padding-left:28px;}
+
+  /* Grand total row */
+  tr.grand-total td{
+    background:#1F3A2C;color:#fff;font-weight:700;font-size:13px;
+    padding:12px 14px;border-top:2px solid #1a5c30;
+  }
+  tr.grand-total td.td-right{font-family:'Courier New',monospace;font-size:12.5px;}
+
+  /* Difference row */
+  tr.diff-row td{
+    background:#fef3c7;color:#92400e;font-weight:600;font-size:12.5px;
+    padding:9px 14px;border-top:2px solid #fcd34d;
+  }
+  tr.diff-row td.td-right{font-family:'Courier New',monospace;}
+
+  /* amount styling */
+  .amt-debit{color:#1e293b;}
+  .amt-credit{color:#1e293b;}
+  .amt-dash{color:#cbd5e1;}
+  .amt-neg{color:var(--danger);}
+  .amt-pos{color:var(--primary);}
+
+  /* group toggle icon */
+  .group-toggle{cursor:pointer;display:inline-flex;align-items:center;gap:6px;}
+  .group-toggle svg{width:13px;height:13px;transition:transform .18s;flex-shrink:0;}
+  .group-toggle.collapsed svg{transform:rotate(-90deg);}
+
+  /* ── PAGINATION ──────────────────────────── */
+  .pagination{display:flex;align-items:center;justify-content:space-between;padding:14px 20px;border-top:1px solid var(--border);}
+  .pagination-info{font-size:13px;color:var(--text-muted);}
+  .pagination-btns{display:flex;gap:4px;}
+  .pg-btn{width:32px;height:32px;display:flex;align-items:center;justify-content:center;border-radius:var(--radius-sm);cursor:pointer;border:1px solid var(--border);font-size:13px;background:var(--white);color:var(--text);transition:all .15s;font-family:'Plus Jakarta Sans',sans-serif;}
+  .pg-btn:hover{background:var(--bg);}
+  .pg-btn.active{background:var(--primary);color:#fff;border-color:var(--primary);}
+  .pg-btn:disabled{opacity:.4;cursor:not-allowed;}
+
+  /* ── ACCOUNT LEDGER DRAWER ───────────────── */
+  .drawer-overlay{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:200;opacity:0;pointer-events:none;transition:opacity .2s;}
+  .drawer-overlay.open{opacity:1;pointer-events:all;}
+  .drawer{position:fixed;right:0;top:0;bottom:0;width:480px;background:var(--white);z-index:201;display:flex;flex-direction:column;box-shadow:-8px 0 40px rgba(0,0,0,.15);transform:translateX(100%);transition:transform .25s cubic-bezier(.4,0,.2,1);}
+  .drawer-overlay.open .drawer{transform:translateX(0);}
+  .drawer-header{padding:18px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+  .drawer-body{flex:1;overflow-y:auto;padding:20px;}
+  .drawer-footer{padding:14px 20px;border-top:1px solid var(--border);display:flex;gap:10px;}
+  .acct-profile{display:flex;align-items:center;gap:14px;padding:16px;background:var(--primary-light);border-radius:var(--radius);margin-bottom:18px;}
+  .acct-avatar{width:46px;height:46px;border-radius:10px;background:var(--primary);display:flex;align-items:center;justify-content:center;font-weight:700;color:#fff;font-size:16px;flex-shrink:0;}
+  .info-section{margin-bottom:18px;}
+  .info-section-title{font-size:11px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:.6px;margin-bottom:10px;}
+  .info-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border);font-size:13px;}
+  .info-row:last-child{border-bottom:none;}
+  .info-label{color:var(--text-muted);}
+  .info-value{font-weight:600;color:var(--text);font-family:'Courier New',monospace;font-size:12.5px;}
+  .mini-ledger{background:var(--bg);border-radius:var(--radius-sm);overflow:hidden;border:1px solid var(--border);}
+  .mini-ledger-row{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;font-size:12.5px;border-bottom:1px solid var(--border);}
+  .mini-ledger-row:last-child{border-bottom:none;}
+  .mini-ledger-footer{padding:10px 12px;background:var(--primary-light);display:flex;justify-content:space-between;font-weight:700;font-size:13px;color:var(--primary);}
+
+  /* ── TOAST ───────────────────────────────── */
+  .toast-container{position:fixed;bottom:24px;right:24px;z-index:999;display:flex;flex-direction:column;gap:8px;}
+  .toast{display:flex;align-items:center;gap:12px;padding:13px 18px;border-radius:var(--radius);background:var(--white);box-shadow:var(--shadow);border:1px solid var(--border);min-width:280px;animation:slideIn .3s ease-out;}
+  @keyframes slideIn{from{transform:translateX(40px);opacity:0}to{transform:none;opacity:1}}
+  .toast.success{border-left:4px solid var(--primary);}
+  .toast.error{border-left:4px solid var(--danger);}
+  .toast.info{border-left:4px solid var(--info);}
+  .toast-icon svg{width:18px;height:18px;}
+  .toast.success .toast-icon svg{color:var(--primary);}
+  .toast.error .toast-icon svg{color:var(--danger);}
+  .toast.info .toast-icon svg{color:var(--info);}
+  .toast-text{font-size:13.5px;font-weight:500;flex:1;}
+
+  /* ── LOGOUT MODAL ────────────────────────── */
+  .logout-overlay{position:fixed;inset:0;background:rgba(0,0,0,.50);z-index:9999;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .22s ease;}
+  .logout-overlay.open{opacity:1;pointer-events:all;}
+  .logout-modal{background:#fff;border-radius:20px;width:100%;max-width:400px;padding:36px 32px 28px;box-shadow:0 24px 60px rgba(0,0,0,.20);transform:scale(.92) translateY(12px);transition:transform .25s cubic-bezier(.34,1.56,.64,1),opacity .22s ease;opacity:0;text-align:center;font-family:'Plus Jakarta Sans',sans-serif;}
+  .logout-overlay.open .logout-modal{transform:scale(1) translateY(0);opacity:1;}
+  .logout-modal-icon{width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,#fee2e2,#fecaca);display:flex;align-items:center;justify-content:center;margin:0 auto 20px;flex-shrink:0;}
+  .logout-modal-icon svg{width:30px;height:30px;color:#dc2626;}
+  .logout-modal h3{font-size:20px;font-weight:700;color:var(--text);margin-bottom:8px;}
+  .logout-modal p{font-size:13.5px;color:var(--text-muted);line-height:1.6;margin-bottom:28px;}
+  .logout-modal-btns{display:flex;gap:10px;}
+  .logout-btn-cancel{flex:1;padding:11px 0;border-radius:10px;border:1.5px solid var(--border);background:#fff;font-size:13.5px;font-weight:600;color:var(--text);cursor:pointer;transition:.16s;font-family:'Plus Jakarta Sans',sans-serif;}
+  .logout-btn-cancel:hover{background:var(--primary-light);border-color:var(--primary);color:var(--primary);}
+  .logout-btn-confirm{flex:1;padding:11px 0;border-radius:10px;border:none;background:#dc2626;color:#fff;font-size:13.5px;font-weight:600;cursor:pointer;transition:.16s;font-family:'Plus Jakarta Sans',sans-serif;display:flex;align-items:center;justify-content:center;gap:7px;}
+  .logout-btn-confirm:hover{background:#b91c1c;}
+  .logout-btn-confirm svg{width:15px;height:15px;}
+
+  /* ── PRINT ───────────────────────────────── */
+  @media print{
+    aside,.topbar,.filter-card,.pagination,.drawer-overlay,.toast-container,
+    .logout-overlay,.card-header .btn,.card-header .search-inline{display:none!important;}
+    .main{margin-left:0;padding-top:0;}
+    .page-body{padding:0;}
+    .print-header{display:block!important;}
+    .card{border:none;box-shadow:none;}
+    table{font-size:11px;}
+    thead tr.th-group th,thead tr.th-sub th{background:#333!important;-webkit-print-color-adjust:exact;}
+    tr.group-row td{background:#e8f5ee!important;-webkit-print-color-adjust:exact;}
+    tr.grand-total td{background:#1F3A2C!important;-webkit-print-color-adjust:exact;}
+  }
+</style>
+</head>
+<body>
+
+<!-- ══════════════════ SIDEBAR ══════════════════ -->
+<aside style="width:300px;flex-shrink:0;display:flex;flex-direction:column;height:100vh;position:fixed;top:0;left:0;background:#1F3A2C;box-shadow:4px 0 20px rgba(0,0,0,.18);z-index:100;">
+
+  <!-- Brand -->
+  <div style="padding:28px 24px 20px;border-bottom:1px solid rgba(255,255,255,.1)">
+    <div style="display:flex;align-items:center;gap:12px">
+      <div style="width:44px;height:44px;border-radius:16px;overflow:hidden;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.15);flex-shrink:0;">
+        <img src="logo.png" alt="" style="width:44px;height:44px;object-fit:cover;" onerror="this.style.display='none';document.getElementById('dtb-logo-fb').style.display='flex';">
+        <span id="dtb-logo-fb" style="display:none;width:100%;height:100%;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:15px;">SF</span>
+      </div>
+      <div>
+        <p style="font-family:'Fraunces',serif;font-size:16px;font-weight:600;color:#fff;line-height:1.2">Soha Food <span style="color:#F0CE89">Industries</span></p>
+        <p style="font-size:11px;color:rgba(255,255,255,.5);margin-top:2px;letter-spacing:.03em">Rice Mill Management</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mill Switcher -->
+  <div style="padding:12px 16px;border-bottom:1px solid rgba(255,255,255,.08)">
+    <div class="loc-dropdown" id="dtbLocDD">
+      <div class="loc-trigger" onclick="toggleLocDD()">
+        <div class="loc-trigger-left"><span class="loc-trigger-dot"></span><span class="loc-trigger-name" id="dtbLocName">Head Office</span></div>
+        <svg class="loc-trigger-chevron" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+      </div>
+      <div class="loc-menu" id="dtbLocMenu">
+        <div class="loc-option selected" onclick="selectLoc(this,'Head Office')"><span class="opt-dot"></span>Head Office<svg class="opt-check" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg></div>
+        <div class="loc-option" onclick="selectLoc(this,'Soha Auto Unit 1')"><span class="opt-dot"></span>Soha Auto Unit 1<svg class="opt-check" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg></div>
+        <div class="loc-option" onclick="selectLoc(this,'Soha Auto Unit 2')"><span class="opt-dot"></span>Soha Auto Unit 2<svg class="opt-check" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg></div>
+        <div class="loc-option" onclick="selectLoc(this,'Vai Vai Auto')"><span class="opt-dot"></span>Vai Vai Auto<svg class="opt-check" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg></div>
+</div>
+    </div>
+  </div>
+
+  <!-- Nav -->
+  <nav style="flex:1;overflow-y:auto;padding:16px 0;" id="dtb-nav">
+    <a href="dashboard.html" class="menu-item"><i data-lucide="layout-dashboard"></i> Dashboard</a>
+
+    <p class="menu-group-title" style="padding:20px 18px 4px">Contacts</p>
+    <a href="customer-module.html" class="menu-item"><i data-lucide="users"></i> Customers <span class="badge">248</span></a>
+    <a href="suppliers.html" class="menu-item"><i data-lucide="truck"></i> Suppliers</a>
+    <a href="contact-groups.html" class="menu-item"><i data-lucide="folder-tree"></i> Contact Groups</a>
+
+    <p class="menu-group-title" style="padding:20px 18px 4px">Inventory</p>
+    <a href="item-categories.html" class="menu-item"><i data-lucide="tags"></i> Item Categories</a>
+    <a href="items-module.html" class="menu-item"><i data-lucide="package"></i> Items</a>
+    <a href="units-module.html" class="menu-item"><i data-lucide="ruler"></i> Units</a>
+    <a href="godowns-module.html" class="menu-item"><i data-lucide="warehouse"></i> Godowns</a>
+    <a href="stock-transfer.html" class="menu-item"><i data-lucide="arrow-left-right"></i> Stock Transfer</a>
+    <a href="damage-entry.html" class="menu-item"><i data-lucide="alert-triangle"></i> Damage Entry</a>
+    <a href="stock-adjustment.html" class="menu-item"><i data-lucide="sliders-horizontal"></i> Stock Adjustment</a>
+
+    <p class="menu-group-title" style="padding:20px 18px 4px">Transactions</p>
+    <a href="purchase-module.html" class="menu-item"><i data-lucide="shopping-cart"></i> Purchase</a>
+    <a href="purchase-return.html" class="menu-item"><i data-lucide="undo-2"></i> Purchase Return</a>
+    <a href="sales-module.html" class="menu-item"><i data-lucide="receipt"></i> Sales</a>
+    <a href="sales-orders-module.html" class="menu-item"><i data-lucide="clipboard-list"></i> Sales Orders</a>
+    <a href="sales-return.html" class="menu-item"><i data-lucide="corner-up-left"></i> Sales Return</a>
+    <a href="pos-module.html" class="menu-item"><i data-lucide="store"></i> POS</a>
+    <a href="payments-received-module.html" class="menu-item"><i data-lucide="arrow-down-circle"></i> Payments Received</a>
+    <a href="payments-sent.html" class="menu-item"><i data-lucide="arrow-up-circle"></i> Payments Sent</a>
+    <a href="contra-entry.html" class="menu-item"><i data-lucide="repeat"></i> Contra Entry</a>
+    <a href="journal-entry.html" class="menu-item"><i data-lucide="book-open"></i> Journal Entry</a>
+
+    <p class="menu-group-title" style="padding:20px 18px 4px">Production</p>
+    <a href="working-orders.html" class="menu-item"><i data-lucide="settings-2"></i> Working Orders</a>
+    <a href="finished-product.html" class="menu-item"><i data-lucide="package-check"></i> Finished Products</a>
+    <a href="production-report.html" class="menu-item"><i data-lucide="bar-chart-3"></i> Production Report</a>
+
+    <p class="menu-group-title" style="padding:20px 18px 4px">Rent Milling</p>
+    <a href="rent-purchase.html" class="menu-item"><i data-lucide="log-in"></i> Rent Purchase</a>
+    <a href="rent-sale.html" class="menu-item"><i data-lucide="log-out"></i> Rent Sale</a>
+    <a href="rent-adjustment.html" class="menu-item"><i data-lucide="sliders-horizontal"></i> Rent Adjustment</a>
+    <a href="rent-voucher.html" class="menu-item"><i data-lucide="file-text"></i> Rent Voucher</a>
+    <a href="rent-report.html" class="menu-item"><i data-lucide="bar-chart-2"></i> Rent Report</a>
+
+    <p class="menu-group-title" style="padding:20px 18px 4px">Spare Parts</p>
+    <a href="parts-catalog-module.html" class="menu-item"><i data-lucide="wrench"></i> Parts Catalog</a>
+    <a href="issue-purchase.html" class="menu-item"><i data-lucide="package-plus"></i> Issue / Purchase</a>
+    <a href="maintenance-log.html" class="menu-item"><i data-lucide="wrench"></i> Maintenance Log</a>
+
+    <p class="menu-group-title" style="padding:20px 18px 4px;display:flex;align-items:center">Gate Pass <span class="new-pill-sb">NEW</span></p>
+    <a href="vehicle-entry.html" class="menu-item"><i data-lucide="truck"></i> Vehicle Entry</a>
+    <a href="vehicle-exit.html" class="menu-item"><i data-lucide="log-out"></i> Vehicle Exit</a>
+    <a href="weighbridge.html" class="menu-item"><i data-lucide="scale"></i> Weighbridge</a>
+    <a href="gate-pass-history.html" class="menu-item"><i data-lucide="history"></i> Gate Pass History</a>
+
+    <p class="menu-group-title" style="padding:20px 18px 4px;display:flex;align-items:center">Attendance <span class="new-pill-sb">NEW</span></p>
+    <a href="device-sync.html" class="menu-item"><i data-lucide="fingerprint"></i> Device Sync</a>
+    <a href="daily-attendance-module.html" class="menu-item"><i data-lucide="calendar-check"></i> Daily Attendance</a>
+    <a href="roster.html" class="menu-item"><i data-lucide="calendar-days"></i> Roster</a>
+    <a href="timesheet.html" class="menu-item"><i data-lucide="clock"></i> Timesheet</a>
+
+    <p class="menu-group-title" style="padding:20px 18px 4px">Payroll &amp; HR</p>
+    <a href="departments.html" class="menu-item"><i data-lucide="building-2"></i> Departments</a>
+    <a href="designations.html" class="menu-item"><i data-lucide="id-card"></i> Designations</a>
+    <a href="shifts.html" class="menu-item"><i data-lucide="sun"></i> Shifts</a>
+    <a href="employees.html" class="menu-item"><i data-lucide="user-round"></i> Employees</a>
+    <a href="advance-bonus.html" class="menu-item"><i data-lucide="hand-coins"></i> Advance &amp; Bonus</a>
+    <a href="salary-generation-module.html" class="menu-item"><i data-lucide="wallet"></i> Salary Generation</a>
+    <a href="labour-bills.html" class="menu-item"><i data-lucide="hard-hat"></i> Labour Bills</a>
+
+    <p class="menu-group-title" style="padding:20px 18px 4px">Accounts</p>
+    <a href="chart-of-accounts.html" class="menu-item"><i data-lucide="layers"></i> Chart of Accounts</a>
+    <a href="ledgers.html" class="menu-item"><i data-lucide="book"></i> Ledgers</a>
+    <a href="daybook-module.html" class="menu-item"><i data-lucide="calendar"></i> Day Book</a>
+    <a href="trial-balance.html" class="menu-item"><i data-lucide="scale-3d"></i> Trial Balance</a>
+    <a href="detail-trial-balance.html" class="menu-item active-item"><i data-lucide="file-spreadsheet"></i> Detail Trial Balance</a>
+    <a href="balance-sheet.html" class="menu-item"><i data-lucide="landmark"></i> Balance Sheet</a>
+    <a href="profit-loss-module.html" class="menu-item"><i data-lucide="trending-up"></i> Profit &amp; Loss</a>
+
+    <p class="menu-group-title" style="padding:20px 18px 4px">Reports</p>
+    <a href="stock-report-module.html" class="menu-item"><i data-lucide="boxes"></i> Stock Report</a>
+    <a href="sales-purchase-module.html" class="menu-item"><i data-lucide="line-chart"></i> Sales &amp; Purchase</a>
+    <a href="payroll-report.html" class="menu-item"><i data-lucide="file-bar-chart"></i> Payroll Report</a>
+
+    <p class="menu-group-title" style="padding:20px 18px 4px">Communication</p>
+    <a href="sms-settings.html" class="menu-item"><i data-lucide="message-square"></i> SMS Settings</a>
+    <a href="notifications-module.html" class="menu-item"><i data-lucide="bell"></i> Notifications <span class="badge">12</span></a>
+    <a href="complaint-module.html" class="menu-item"><i data-lucide="ticket"></i> Complaints / Support <span class="badge" id="sidebarOpenCount">3</span></a>
+
+    <p class="menu-group-title" style="padding:20px 18px 4px">Administration</p>
+    <a href="users-roles.html" class="menu-item"><i data-lucide="shield-check"></i> Users &amp; Roles</a>
+    <a href="mills-branches.html" class="menu-item"><i data-lucide="map-pin"></i> Mills &amp; Branches</a>
+    <a href="activity-log.html" class="menu-item"><i data-lucide="activity"></i> Activity Log</a>
+    <a href="system-settings.html" class="menu-item"><i data-lucide="settings"></i> System Settings</a>
+
+    <div style="height:24px"></div>
+  </nav>
+
+  <!-- User -->
+  <div class="sidebar-user">
+    <div class="sidebar-user-avatar">SF</div>
+    <div>
+      <div class="sidebar-user-name">Soha Food Industries</div>
+      <div class="sidebar-user-role">Super Admin</div>
+    </div>
+    <div class="sidebar-user-logout" onclick="openLogoutModal()">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+    </div>
+  </div>
+
+  <!-- Copyright -->
+  <div class="sidebar-copyright">
+    <p>Developed by <span class="dev-name">Tanjim Patwary</span><br>
+    Software Version <strong style="color:rgba(255,255,255,.45)">1.0.0</strong> &nbsp;·&nbsp; &copy; <span id="dtb-year"></span> All rights reserved</p>
+  </div>
+</aside>
+
+<!-- ══════════════════ TOPBAR ══════════════════ -->
+<header class="topbar">
+  <nav class="topbar-breadcrumb">
+    <span>Accounts</span>
+    <span>›</span>
+    <span class="current">Detail Trial Balance</span>
+  </nav>
+  <div class="topbar-quick">
+    <button class="btn-quick" onclick="window.print()">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" style="width:14px;height:14px"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+      Print Report
+    </button>
+    <button class="btn-quick" onclick="exportExcel()">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" style="width:14px;height:14px"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+      Export Excel
+    </button>
+    <button class="btn-quick primary" onclick="exportPDF()">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" style="width:14px;height:14px"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+      Export PDF
+    </button>
+  </div>
+  <div class="topbar-user">
+    <div class="avatar">SA</div>
+    <div style="display:flex;flex-direction:column">
+      <span style="font-size:13px;font-weight:600">Super Admin</span>
+      <span style="font-size:11px;color:var(--text-muted)">Soha Auto Mill</span>
+    </div>
+  </div>
+</header>
+
+<!-- ══════════════════ MAIN ══════════════════ -->
+<main class="main">
+<div class="page-body">
+
+  <!-- STAT CARDS -->
+  <div class="stats-row">
+    <div class="stat-card">
+      <div class="stat-icon green">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 11h.01M12 11h.01M15 11h.01M4 19h16a2 2 0 002-2V7a2 2 0 00-2-2H4a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+      </div>
+      <div>
+        <div class="stat-val">244</div>
+        <div class="stat-lbl">Total Accounts</div>
+        <div class="stat-sub up">11 Account Groups</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon blue">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+      </div>
+      <div>
+        <div class="stat-val" style="font-size:16px">৳ 70,62,05,337</div>
+        <div class="stat-lbl">Total Debit (Closing)</div>
+        <div class="stat-sub up">Opening: ৳ 67,63,24,185</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon amber">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/></svg>
+      </div>
+      <div>
+        <div class="stat-val" style="font-size:16px">৳ 67,44,17,194</div>
+        <div class="stat-lbl">Total Credit (Closing)</div>
+        <div class="stat-sub up">Opening: ৳ 64,45,36,042</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon purple">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+      </div>
+      <div>
+        <div class="stat-val" style="font-size:16px">৳ 3,17,88,143</div>
+        <div class="stat-lbl">Difference</div>
+        <div class="stat-sub down">↑ Needs reconciliation</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FILTER CARD -->
+  <div class="filter-card">
+    <div class="filter-row">
+      <div class="fg">
+        <label>From Date:</label>
+        <input type="date" id="fromDate" value="2026-06-01">
+      </div>
+      <div class="fg">
+        <label>To Date:</label>
+        <input type="date" id="toDate" value="2026-06-15">
+      </div>
+      <div class="fg">
+        <label>Account Group:</label>
+        <select id="groupFilter">
+          <option value="">All Groups</option>
+          <option>Fixed Assets</option>
+          <option>Current Assets</option>
+          <option>Capital Account</option>
+          <option>Current Liabilities</option>
+          <option>Sundry Debtors</option>
+          <option>Sundry Creditors</option>
+          <option>Direct Expenses</option>
+          <option>Indirect Expenses</option>
+          <option>Indirect Income</option>
+          <option>Direct Income</option>
+          <option>Advance, Deposits &amp; Prepayments</option>
+          <option>Cash-in-Hand</option>
+          <option>Bank Account</option>
+          <option>Long Term Loan</option>
+          <option>Short Term Loan</option>
+          <option>Accumulated Depreciation</option>
+          <option>Bank Ledger</option>
+        </select>
+      </div>
+      <div class="fg">
+        <label>Mill / Branch:</label>
+        <select id="millFilter">
+          <option>Soha Auto Rice Mill</option>
+          <option>Vai Vai Auto</option>
+          <option>Soha Auto Unit 2</option>
+          <option>Dinajpur Ind.</option>
+          <option>All Mills (Consolidated)</option>
+        </select>
+      </div>
+      <div style="display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap;">
+        <button class="btn btn-purple" onclick="generateReport()">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+          Generate Report
+        </button>
+        <button class="btn btn-green" onclick="window.print()">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+          Print Report
+        </button>
+        <div class="view-opts-wrap" id="viewOptsWrap">
+          <button class="btn btn-outline" onclick="toggleViewOpts()">
+            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+            View Options
+            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" style="width:12px;height:12px"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+          </button>
+          <div class="view-opts-menu" id="viewOptsMenu">
+            <div class="vo-item" onclick="toggleVO('zero')"><div class="vo-check on" id="vo-zero"></div><span>Show Zero Balance Accounts</span></div>
+            <div class="vo-item" onclick="toggleVO('groups')"><div class="vo-check on" id="vo-groups"></div><span>Show Group Subtotals</span></div>
+            <div class="vo-item" onclick="toggleVO('opening')"><div class="vo-check on" id="vo-opening"></div><span>Show Opening Balance</span></div>
+            <div class="vo-item" onclick="toggleVO('period')"><div class="vo-check on" id="vo-period"></div><span>Show Period Transactions</span></div>
+            <div class="vo-divider"></div>
+            <div class="vo-item" onclick="collapseAll()"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg><span>Collapse All Groups</span></div>
+            <div class="vo-item" onclick="expandAll()"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7"/></svg><span>Expand All Groups</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- REPORT CARD -->
+  <div class="card">
+
+    <!-- Print Header (hidden on screen) -->
+    <div class="print-header">
+      <h2>SOHA AUTO RICE MILL</h2>
+      <p>Tarimpur, Pulhat, Dinajpur.</p>
+      <hr class="print-sep">
+      <h3 style="font-size:15px;margin:6px 0">DETAILED TRIAL BALANCE</h3>
+      <p class="period" id="print-period">Period: 01-Jun-2026 To 15-Jun-2026</p>
+      <p>Print Date: <span id="print-date"></span> &nbsp;|&nbsp; User: Super Admin</p>
+    </div>
+
+    <!-- Card Header -->
+    <div class="card-header">
+      <div>
+        <div class="card-title">Detailed Trial Balance Report</div>
+        <div class="card-meta" id="reportMeta">Period: 01 Jun 2026 – 15 Jun 2026 &nbsp;·&nbsp; Soha Auto Rice Mill &nbsp;·&nbsp; 244 accounts</div>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <div class="search-inline">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+          <input type="text" placeholder="Search account..." id="searchAcc" oninput="searchAccounts()">
+        </div>
+        <button class="btn btn-outline btn-sm" onclick="exportExcel()">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>Excel
+        </button>
+        <button class="btn btn-outline btn-sm" onclick="exportPDF()">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>PDF
+        </button>
+      </div>
+    </div>
+
+    <!-- TABLE -->
+    <div class="tb-wrap">
+      <table id="tbTable">
+        <colgroup>
+          <col class="col-sl" style="width:50px">
+          <col class="col-name">
+          <col class="col-num"><col class="col-num">
+          <col class="col-num"><col class="col-num">
+          <col class="col-num"><col class="col-num">
+          <col style="width:70px">
+        </colgroup>
+        <thead>
+          <tr class="th-group">
+            <th class="th-left" rowspan="2">SL</th>
+            <th class="th-left" rowspan="2">ACCOUNT DETAILS</th>
+            <th colspan="2">OPENING BALANCE</th>
+            <th colspan="2">PERIOD TRANSACTION</th>
+            <th colspan="2">CLOSING BALANCE</th>
+            <th rowspan="2">ACTION</th>
+          </tr>
+          <tr class="th-sub">
+            <th>DEBIT</th><th>CREDIT</th>
+            <th>DEBIT</th><th>CREDIT</th>
+            <th>DEBIT</th><th>CREDIT</th>
+          </tr>
+        </thead>
+        <tbody id="tbBody"></tbody>
+      </table>
+    </div>
+
+    <!-- Pagination -->
+    <div class="pagination">
+      <div class="pagination-info" id="pageInfo">Showing all 244 accounts</div>
+      <div class="pagination-btns" id="pageBtns"></div>
+    </div>
+  </div>
+
+</div><!-- /page-body -->
+</main>
+
+<!-- ══════════════════ ACCOUNT DRAWER ══════════════════ -->
+<div class="drawer-overlay" id="acctDrawer" onclick="handleDrawerClick(event)">
+  <div class="drawer">
+    <div class="drawer-header">
+      <div>
+        <div style="font-size:15px;font-weight:700" id="drawerTitle">Account Details</div>
+        <div style="font-size:12px;color:var(--text-muted);margin-top:1px" id="drawerGroup">—</div>
+      </div>
+      <button class="btn btn-outline btn-sm" onclick="closeDrawer()">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="drawer-body" id="drawerBody"></div>
+    <div class="drawer-footer">
+      <button class="btn btn-outline" style="flex:1" onclick="showToast('Opening Account Book...','info')">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+        View Account Book
+      </button>
+      <button class="btn btn-primary" style="flex:1" onclick="showToast('Printing ledger...','success')">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+        Print Ledger
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast-container" id="toastCont"></div>
+
+<!-- LOGOUT MODAL -->
+<div class="logout-overlay" id="logoutOverlay" onclick="if(event.target===this)closeLogoutModal()">
+  <div class="logout-modal">
+    <div class="logout-modal-icon"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg></div>
+    <h3>Sign Out?</h3>
+    <p>Are you sure you want to sign out?<br>Your current session will be ended.</p>
+    <div class="logout-modal-btns">
+      <button class="logout-btn-cancel" onclick="closeLogoutModal()">Cancel</button>
+      <button class="logout-btn-confirm" onclick="confirmLogout()">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+        Sign Out
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════════
+// DATA  — from PDF (all 244 accounts, grouped)
+// ═══════════════════════════════════════════════════════════
+const GROUPS = [
+  { id:'g1', name:'Fixed Assets',
+    ob_dr:4961097520, ob_cr:0, pt_dr:0, pt_cr:0, cb_dr:4961097520, cb_cr:0,
+    accounts:[
+      {sl:1,name:'Land',ob_dr:367601786,ob_cr:0,pt_dr:0,pt_cr:0,cb_dr:367601786,cb_cr:0},
+      {sl:2,name:'Building',ob_dr:59031500,ob_cr:0,pt_dr:0,pt_cr:0,cb_dr:59031500,cb_cr:0},
+      {sl:3,name:'Air Condition',ob_dr:97000,ob_cr:0,pt_dr:0,pt_cr:0,cb_dr:97000,cb_cr:0},
+      {sl:4,name:'Computer & Accessories',ob_dr:110000,ob_cr:0,pt_dr:0,pt_cr:0,cb_dr:110000,cb_cr:0},
+      {sl:5,name:'IT Equipment',ob_dr:93400,ob_cr:0,pt_dr:0,pt_cr:0,cb_dr:93400,cb_cr:0},
+      {sl:6,name:'Office Decoration',ob_dr:366900,ob_cr:0,pt_dr:0,pt_cr:0,cb_dr:366900,cb_cr:0},
+      {sl:7,name:'Office Equipment',ob_dr:9500,ob_cr:0,pt_dr:0,pt_cr:0,cb_dr:9500,cb_cr:0},
+      {sl:8,name:'Motor Vehicle (Truck)',ob_dr:10165263,ob_cr:0,pt_dr:0,pt_cr:0,cb_dr:10165263,cb_cr:0},
+      {sl:9,name:'Motor Vehicle (Car)',ob_dr:3674403,ob_cr:0,pt_dr:0,pt_cr:0,cb_dr:3674403,cb_cr:0},
+      {sl:10,name:'Machineries',ob_dr:54960000,ob_cr:0,pt_dr:0,pt_cr:0,cb_dr:54960000,cb_cr:0},
+    ]
+  },
+  { id:'g2', name:'Current Assets',
+    ob_dr:740780118, ob_cr:0, pt_dr:1751980, pt_cr:4328190, cb_dr:71520434, cb_cr:18633,
+    accounts:[
+      {sl:11,name:'Miftahul Enterprise',ob_dr:9010607,ob_cr:0,pt_dr:35000,pt_cr:2600000,cb_dr:6445607,cb_cr:0},
+      {sl:12,name:'Soha finance loan',ob_dr:765000,ob_cr:0,pt_dr:10000,pt_cr:0,cb_dr:775000,cb_cr:0},
+      {sl:13,name:'Rezaul Islam (CEO Sir)',ob_dr:44310,ob_cr:0,pt_dr:2580,pt_cr:0,cb_dr:46890,cb_cr:0},
+      {sl:14,name:'Babu (Forman Vai Vai Auto)',ob_dr:30000,ob_cr:0,pt_dr:0,pt_cr:0,cb_dr:30000,cb_cr:0},
+      {sl:15,name:'Eti Apu',ob_dr:47850,ob_cr:0,pt_dr:0,pt_cr:0,cb_dr:47850,cb_cr:0},
+      {sl:16,name:'Mominul Islam',ob_dr:572375,ob_cr:0,pt_dr:0,pt_cr:0,cb_dr:572375,cb_cr:0},
+      {sl:17,name:'Samsudduha Chowdhury',ob_dr:4877,ob_cr:0,pt_dr:0,pt_cr:0,cb_dr:4877,cb_cr:0},
+      {sl:18,name:'Asiya auto rice mill',ob_dr:34375,ob_cr:0,pt_dr:0,pt_cr:0,cb_dr:34375,cb_cr:0},
+      {sl:19,name:'Amina Hasking mill',ob_dr:200000,ob_cr:0,pt_dr:0,pt_cr:0,cb_dr:200000,cb_cr:0},
+      {sl:20,name:'Azaharul traders',ob_dr:39603,ob_cr:0,pt_dr:0,pt_cr:0,cb_dr:39603,cb_cr:0},
+      {sl:21,name:'Khan Rice Agency',ob_dr:600,ob_cr:0,pt_dr:0,pt_cr:0,cb_dr:600,cb_cr:0},
+      {sl:22,name:'Abdul Bari (Paddy netting)',ob_dr:11000,ob_cr:0,pt_dr:0,pt_cr:0,cb_dr:11000,cb_cr:0},
+      {sl:23,name:'Vai vai Rice storage',ob_dr:100,ob_cr:0,pt_dr:0,pt_cr:0,cb_dr:100,cb_cr:0},
+      {sl:24,name:'Salman auto rice mill',ob_dr:32964,ob_cr:0,pt_dr:0,pt_cr:0,cb_dr:32964,cb_cr:0},
+      {sl:25,name:'Abdul Alim (Labour leader)',ob_dr:112500,ob_cr:0,pt_dr:0,pt_cr:0,cb_dr:112500,cb_cr:0},
+      {sl:26,name:'Mahfuz Haque',ob_dr:1925,ob_cr:0,pt_dr:0,pt_cr:0,cb_dr:1925,cb_cr:0},
+      {sl:27,name:'Abdul Aziz',ob_dr:9000,ob_cr:0,pt_dr:0,pt_cr:0,cb_dr:9000,cb_cr:0},
+      {sl:28,name:'Bengor dighi',ob_dr:10761,ob_cr:0,pt_dr:0,pt_cr:0,cb_dr:10761,cb_cr:0},
+      {sl:29,name:'Rozina Rashid',ob_dr:16568,ob_cr:0,pt_dr:0,pt_cr:0,cb_dr:16568,cb_cr:0},
+      {sl:30,name:'Soha rice store',ob_dr:52628,ob_cr:0,pt_dr:0,pt_cr:0,cb_dr:52628,cb_cr:0},
+      {sl:31,name:'Al Tuba global Limited',ob_dr:7469267,ob_cr:0,pt_dr:0,pt_cr:0,cb_dr:7469267,cb_cr:0},
+      {sl:32,name:'Abu Shahin (Rice husk)',ob_dr:547901,ob_cr:0,pt_dr:0,pt_cr:0,cb_dr:547901,cb_cr:0},
+      {sl:33,name:'Lokman Hakim (Freedom fighter)',ob_dr:154055,ob_cr:0,pt_dr:0,pt_cr:0,cb_dr:154055,cb_cr:0},
+      {sl:34,name:'Saiful (Ostad)',ob_dr:18669400,ob_cr:0,pt_dr:0,pt_cr:0,cb_dr:18669400,cb_cr:0},
+      {sl:35,name:'Mostafizur Rahman Babu',ob_dr:12116,ob_cr:0,pt_dr:0,pt_cr:0,cb_dr:12116,cb_cr:0},
+      {sl:36,name:'Contractor account',ob_dr:735890,ob_cr:0,pt_dr:0,pt_cr:0,cb_dr:735890,cb_cr:0},
+      {sl:37,name:'Hasibur Rahman Himel',ob_dr:64800,ob_cr:0,pt_dr:0,pt_cr:0,cb_dr:64800,cb_cr:0},
+      {sl:38,name:'Food Department (Iri-2025)',ob_dr:48510,ob_cr:0,pt_dr:0,pt_cr:0,cb_dr:48510,cb_cr:0},
+      {sl:39,name:'Mostafa (Dryer technician)',ob_dr:4400,ob_cr:0,pt_dr:0,pt_cr:0,cb_dr:4400,cb_cr:0},
+      {sl:40,name:'Ma - Nur traders',ob_dr:2793,ob_cr:0,pt_dr:0,pt_cr:0,cb_dr:2793,cb_cr:0},
+      {sl:41,name:'Farid Bran (Abufa Traders)',ob_dr:9289,ob_cr:0,pt_dr:0,pt_cr:0,cb_dr:9289,cb_cr:0},
+      {sl:42,name:'Jewel Auto Rice Mill',ob_dr:413045,ob_cr:0,pt_dr:0,pt_cr:0,cb_dr:413045,cb_cr:0},
+      {sl:43,name:'Anisur Rahman (Uncle)',ob_dr:293,ob_cr:0,pt_dr:0,pt_cr:0,cb_dr:293,cb_cr:0},
+      {sl:44,name:'Saha Enterprise',ob_dr:600,ob_cr:0,pt_dr:714000,pt_cr:714000,cb_dr:600,cb_cr:0},
+      {sl:45,name:'Nasir Traders',ob_dr:2000,ob_cr:0,pt_dr:0,pt_cr:0,cb_dr:2000,cb_cr:0},
+      {sl:46,name:'Anil Sardar (Bhai Bhai Auto)',ob_dr:48000,ob_cr:0,pt_dr:0,pt_cr:0,cb_dr:48000,cb_cr:0},
+      {sl:47,name:'Sujon Paddy Netting (Bhai Bhai Auto)',ob_dr:7850,ob_cr:0,pt_dr:0,pt_cr:0,cb_dr:7850,cb_cr:0},
+      {sl:48,name:'Shahadat Store',ob_dr:350,ob_cr:0,pt_dr:0,pt_cr:0,cb_dr:350,cb_cr:0},
+      {sl:49,name:'Durgapur Rice Agency',ob_dr:500,ob_cr:0,pt_dr:714000,pt_cr:714000,cb_dr:500,cb_cr:0},
+      {sl:50,name:'Mizan Bhai',ob_dr:350,ob_cr:0,pt_dr:0,pt_cr:0,cb_dr:350,cb_cr:0},
+      {sl:51,name:'Mamun Rice Agency',ob_dr:200,ob_cr:0,pt_dr:0,pt_cr:0,cb_dr:200,cb_cr:0},
+      {sl:52,name:'Marium Enterprise',ob_dr:50,ob_cr:0,pt_dr:0,pt_cr:0,cb_dr:50,cb_cr:0},
+      {sl:53,name:'Bismillah Food Depot (Ratan)',ob_dr:57,ob_cr:0,pt_dr:274000,pt_cr:292690,cb_dr:0,cb_cr:18633},
+      {sl:54,name:'Gafur Rice Agency',ob_dr:530,ob_cr:0,pt_dr:0,pt_cr:0,cb_dr:530,cb_cr:0},
+      {sl:55,name:'Saiful Islam',ob_dr:9623,ob_cr:0,pt_dr:0,pt_cr:0,cb_dr:9623,cb_cr:0},
+      {sl:56,name:'Akramul (Paddy Drying Labor)',ob_dr:27000,ob_cr:0,pt_dr:0,pt_cr:0,cb_dr:27000,cb_cr:0},
+      {sl:57,name:'Mofazzal Hossain (Labor Leader Soha-2)',ob_dr:139400,ob_cr:0,pt_dr:0,pt_cr:7500,cb_dr:131900,cb_cr:0},
+      {sl:58,name:'Selim (Paddy Netting Labor)',ob_dr:7150,ob_cr:0,pt_dr:0,pt_cr:0,cb_dr:7150,cb_cr:0},
+      {sl:59,name:'Biplob Chandra (Paddy Netting vaivai)',ob_dr:6000,ob_cr:0,pt_dr:0,pt_cr:0,cb_dr:6000,cb_cr:0},
+      {sl:60,name:'Limon (Electrician Soha-2)',ob_dr:170600,ob_cr:0,pt_dr:0,pt_cr:0,cb_dr:170600,cb_cr:0},
+      {sl:61,name:'Samsul Uloom Hafezia Madrasa',ob_dr:50600,ob_cr:0,pt_dr:0,pt_cr:0,cb_dr:50600,cb_cr:0},
+      {sl:62,name:'Subah Dairy farm',ob_dr:387260,ob_cr:0,pt_dr:2400,pt_cr:0,cb_dr:389660,cb_cr:0},
+      {sl:63,name:'Rezaul Islam (Paddy netting)',ob_dr:9000,ob_cr:0,pt_dr:0,pt_cr:0,cb_dr:9000,cb_cr:0},
+      {sl:64,name:'Stock-In-Trade (Opening)',ob_dr:34082090,ob_cr:0,pt_dr:0,pt_cr:0,cb_dr:34082090,cb_cr:0},
+    ]
+  },
+  { id:'g3', name:'Capital Account',
+    ob_dr:0, ob_cr:1646336814, pt_dr:0, pt_cr:0, cb_dr:0, cb_cr:1646336814,
+    accounts:[
+      {sl:65,name:'Initial Capital',ob_dr:0,ob_cr:2500000,pt_dr:0,pt_cr:0,cb_dr:0,cb_cr:2500000},
+      {sl:66,name:'Opening Retained Earnings',ob_dr:0,ob_cr:1621336814,pt_dr:0,pt_cr:0,cb_dr:0,cb_cr:1621336814},
+    ]
+  },
+  { id:'g4', name:'Current Liabilities',
+    ob_dr:0, ob_cr:4283622, pt_dr:18640, pt_cr:2540, cb_dr:0, cb_cr:4267522,
+    accounts:[
+      {sl:67,name:'Mokter Hossain Traders',ob_dr:0,ob_cr:66000,pt_dr:0,pt_cr:1000,cb_dr:0,cb_cr:67000},
+      {sl:68,name:'Loan Recovery Account',ob_dr:0,ob_cr:819760,pt_dr:0,pt_cr:1540,cb_dr:0,cb_cr:821300},
+      {sl:69,name:'Bridge Scale',ob_dr:0,ob_cr:304981,pt_dr:1200,pt_cr:0,cb_dr:0,cb_cr:303781},
+      {sl:70,name:'Employee welfare fund',ob_dr:0,ob_cr:23520,pt_dr:0,pt_cr:0,cb_dr:0,cb_cr:23520},
+      {sl:71,name:'Naoaj Hasking mill',ob_dr:0,ob_cr:180456,pt_dr:0,pt_cr:0,cb_dr:0,cb_cr:180456},
+      {sl:72,name:'Ma Baba traders',ob_dr:0,ob_cr:8224,pt_dr:0,pt_cr:0,cb_dr:0,cb_cr:8224},
+      {sl:73,name:'Sayed Traders',ob_dr:0,ob_cr:31,pt_dr:0,pt_cr:0,cb_dr:0,cb_cr:31},
+      {sl:74,name:'Ma traders',ob_dr:0,ob_cr:7,pt_dr:0,pt_cr:0,cb_dr:0,cb_cr:7},
+      {sl:75,name:'Khan enterprise',ob_dr:0,ob_cr:15000,pt_dr:0,pt_cr:0,cb_dr:0,cb_cr:15000},
+      {sl:76,name:'Chacha Vatija traders',ob_dr:0,ob_cr:1094,pt_dr:0,pt_cr:0,cb_dr:0,cb_cr:1094},
+      {sl:77,name:'Bandhu traders (Bag)',ob_dr:0,ob_cr:47400,pt_dr:0,pt_cr:0,cb_dr:0,cb_cr:47400},
+      {sl:78,name:'Noyon traders',ob_dr:0,ob_cr:678175,pt_dr:17440,pt_cr:0,cb_dr:0,cb_cr:660735},
+      {sl:79,name:'Lima traders (Bag)',ob_dr:0,ob_cr:68800,pt_dr:0,pt_cr:0,cb_dr:0,cb_cr:68800},
+      {sl:80,name:'Basherhat (Land)',ob_dr:0,ob_cr:51980,pt_dr:0,pt_cr:0,cb_dr:0,cb_cr:51980},
+      {sl:81,name:'Utsob traders',ob_dr:0,ob_cr:75909,pt_dr:0,pt_cr:0,cb_dr:0,cb_cr:75909},
+      {sl:82,name:'Safiah Traders',ob_dr:0,ob_cr:210,pt_dr:0,pt_cr:0,cb_dr:0,cb_cr:210},
+      {sl:83,name:'Dui vai (Bran oil mill)',ob_dr:0,ob_cr:166,pt_dr:0,pt_cr:0,cb_dr:0,cb_cr:166},
+      {sl:84,name:'Pinky Traders (Old Ledger)',ob_dr:0,ob_cr:1440863,pt_dr:0,pt_cr:0,cb_dr:0,cb_cr:1440863},
+      {sl:85,name:'Auliapur Noorani Hafezia Madrasa',ob_dr:0,ob_cr:272400,pt_dr:0,pt_cr:0,cb_dr:0,cb_cr:272400},
+      {sl:86,name:'Nabila Rice Storage',ob_dr:0,ob_cr:500,pt_dr:0,pt_cr:0,cb_dr:0,cb_cr:500},
+      {sl:87,name:'Sajidul Bhai',ob_dr:0,ob_cr:5925,pt_dr:0,pt_cr:0,cb_dr:0,cb_cr:5925},
+      {sl:88,name:'Nazmul Vai (Broken rice)',ob_dr:0,ob_cr:1,pt_dr:0,pt_cr:0,cb_dr:0,cb_cr:1},
+      {sl:89,name:'Abu Bakkar Rice Agency',ob_dr:0,ob_cr:3000,pt_dr:0,pt_cr:0,cb_dr:0,cb_cr:3000},
+      {sl:90,name:'Messrs. Dui Bhai Traders',ob_dr:0,ob_cr:101778,pt_dr:0,pt_cr:0,cb_dr:0,cb_cr:101778},
+      {sl:91,name:'Outstanding Accounts Head (Unrealized)',ob_dr:0,ob_cr:117442,pt_dr:0,pt_cr:0,cb_dr:0,cb_cr:117442},
+    ]
+  },
+  { id:'g5', name:'Sundry Debtors',
+    ob_dr:4950643, ob_cr:7718724, pt_dr:42595390, pt_cr:38418726, cb_dr:9157008, cb_cr:7748426,
+    accounts:[
+      {sl:92,name:'Shakil food depot',ob_dr:412875,ob_cr:0,pt_dr:4818000,pt_cr:4414400,cb_dr:9275,cb_cr:0},
+      {sl:93,name:'Turjjo Enterprise',ob_dr:120,ob_cr:0,pt_dr:1000000,pt_cr:1000000,cb_dr:120,cb_cr:0},
+      {sl:94,name:'Vai Vai Traders',ob_dr:922885,ob_cr:0,pt_dr:2942500,pt_cr:2000000,cb_dr:19615,cb_cr:0},
+      {sl:95,name:'Zahirul Haque Traders',ob_dr:0,ob_cr:2164000,pt_dr:0,pt_cr:0,cb_dr:0,cb_cr:2164000},
+      {sl:96,name:'Dola Traders',ob_dr:28,ob_cr:0,pt_dr:905198,pt_cr:905200,cb_dr:27,cb_cr:0},
+      {sl:97,name:'Mahtab Traders',ob_dr:14155,ob_cr:0,pt_dr:0,pt_cr:0,cb_dr:14155,cb_cr:0},
+      {sl:98,name:'Nahid Store',ob_dr:19040,ob_cr:0,pt_dr:2156500,pt_cr:2170500,cb_dr:5040,cb_cr:0},
+      {sl:99,name:'Nitai Chandra Shah',ob_dr:114150,ob_cr:0,pt_dr:1111500,pt_cr:1611500,cb_dr:385850,cb_cr:0},
+      {sl:100,name:'Unidentified Customers',ob_dr:252913,ob_cr:0,pt_dr:0,pt_cr:0,cb_dr:252913,cb_cr:0},
+      {sl:101,name:'Arafat Varieties Store',ob_dr:1940,ob_cr:0,pt_dr:1961250,pt_cr:1961000,cb_dr:2190,cb_cr:0},
+      {sl:102,name:'Ashraf Molla',ob_dr:27000,ob_cr:0,pt_dr:0,pt_cr:0,cb_dr:27000,cb_cr:0},
+      {sl:103,name:'Shudip Dada',ob_dr:1,ob_cr:0,pt_dr:0,pt_cr:0,cb_dr:1,cb_cr:0},
+      {sl:104,name:'Bahram vai',ob_dr:117,ob_cr:0,pt_dr:0,pt_cr:0,cb_dr:117,cb_cr:0},
+      {sl:105,name:'Liakat',ob_dr:4780,ob_cr:0,pt_dr:0,pt_cr:0,cb_dr:4780,cb_cr:0},
+      {sl:106,name:'Rezaul Store',ob_dr:590,ob_cr:0,pt_dr:0,pt_cr:0,cb_dr:590,cb_cr:0},
+      {sl:107,name:'Jui Enterprise',ob_dr:2,ob_cr:0,pt_dr:0,pt_cr:0,cb_dr:2,cb_cr:0},
+      {sl:108,name:'Shofiqul Islam (Bran)',ob_dr:6,ob_cr:0,pt_dr:368682,pt_cr:200000,cb_dr:168688,cb_cr:0},
+      {sl:109,name:'Shifat Traders',ob_dr:0,ob_cr:912000,pt_dr:0,pt_cr:0,cb_dr:0,cb_cr:912000},
+      {sl:110,name:'Quality Feeds',ob_dr:2349235,ob_cr:0,pt_dr:587050,pt_cr:587050,cb_dr:2349235,cb_cr:0},
+      {sl:111,name:'Zahir Vai',ob_dr:3257,ob_cr:0,pt_dr:0,pt_cr:0,cb_dr:3257,cb_cr:0},
+      {sl:112,name:'Shofiqul Islam (Broken rice)',ob_dr:194622,ob_cr:0,pt_dr:1168631,pt_cr:1272550,cb_dr:298541,cb_cr:0},
+      {sl:113,name:'Bhola auto rice mill',ob_dr:4394331,ob_cr:0,pt_dr:10343249,pt_cr:6015913,cb_dr:66995,cb_cr:0},
+      {sl:114,name:'Food Department (Amon-2025)',ob_dr:18894,ob_cr:0,pt_dr:0,pt_cr:0,cb_dr:18894,cb_cr:0},
+      {sl:115,name:'Sayed Uncle / CSD',ob_dr:0,ob_cr:0,pt_dr:0,pt_cr:0,cb_dr:0,cb_cr:0},
+      {sl:116,name:'Nahar auto rice mill',ob_dr:248,ob_cr:0,pt_dr:0,pt_cr:0,cb_dr:248,cb_cr:0},
+      {sl:117,name:'Ma industries',ob_dr:2,ob_cr:0,pt_dr:0,pt_cr:0,cb_dr:2,cb_cr:0},
+      {sl:118,name:'Messrs Saad Traders',ob_dr:744127,ob_cr:0,pt_dr:396000,pt_cr:182400,cb_dr:957727,cb_cr:0},
+      {sl:119,name:'Khoyrat Hossain',ob_dr:36,ob_cr:0,pt_dr:0,pt_cr:0,cb_dr:36,cb_cr:0},
+      {sl:120,name:'Nahin (bran)',ob_dr:4,ob_cr:0,pt_dr:0,pt_cr:0,cb_dr:4,cb_cr:0},
+      {sl:121,name:'Barakah store',ob_dr:459000,ob_cr:0,pt_dr:0,pt_cr:0,cb_dr:459000,cb_cr:0},
+      {sl:122,name:'Alif Enterprise (Bran)',ob_dr:73,ob_cr:0,pt_dr:0,pt_cr:0,cb_dr:73,cb_cr:0},
+      {sl:123,name:'Mahi Agro Food',ob_dr:999000,ob_cr:0,pt_dr:0,pt_cr:200000,cb_dr:799000,cb_cr:0},
+      {sl:124,name:'Anower Hossain (Crushing party)',ob_dr:100000,ob_cr:0,pt_dr:0,pt_cr:97201,cb_dr:2799,cb_cr:0},
+      {sl:125,name:'Arian Store',ob_dr:654000,ob_cr:0,pt_dr:0,pt_cr:0,cb_dr:654000,cb_cr:0},
+      {sl:126,name:'Food Department (Iri-2026)',ob_dr:4130700,ob_cr:0,pt_dr:0,pt_cr:0,cb_dr:4130700,cb_cr:0},
+      {sl:127,name:'Mizanur Rahman',ob_dr:21600,ob_cr:0,pt_dr:0,pt_cr:9600,cb_dr:12000,cb_cr:0},
+      {sl:128,name:'Elegants Auto Rice Mill',ob_dr:60250,ob_cr:0,pt_dr:0,pt_cr:0,cb_dr:60250,cb_cr:0},
+      {sl:129,name:'Dorodi Auto Rice mill',ob_dr:700000,ob_cr:0,pt_dr:6549745,pt_cr:6191900,cb_dr:342155,cb_cr:0},
+      {sl:130,name:'Mokbul Store',ob_dr:260000,ob_cr:0,pt_dr:0,pt_cr:0,cb_dr:260000,cb_cr:0},
+      {sl:131,name:'Food Department (Iri-2026)',ob_dr:6570400,ob_cr:0,pt_dr:0,pt_cr:0,cb_dr:6570400,cb_cr:0},
+      {sl:132,name:'Nowshad traders (Crushing party)',ob_dr:1670,ob_cr:0,pt_dr:0,pt_cr:0,cb_dr:1670,cb_cr:0},
+    ]
+  },
+  { id:'g6', name:'Sundry Creditors',
+    ob_dr:535309, ob_cr:24369486, pt_dr:10223937, pt_cr:11263425, cb_dr:535309, cb_cr:25408973,
+    accounts:[
+      {sl:133,name:'Sayma Traders',ob_dr:0,ob_cr:1453161,pt_dr:1111250,pt_cr:661790,cb_dr:0,cb_cr:1003701},
+      {sl:134,name:'Mosharaf Traders',ob_dr:0,ob_cr:1934609,pt_dr:0,pt_cr:0,cb_dr:0,cb_cr:1934609},
+      {sl:135,name:'Lucky Enterprise',ob_dr:0,ob_cr:494795,pt_dr:0,pt_cr:0,cb_dr:0,cb_cr:494795},
+      {sl:136,name:'Towqir Traders',ob_dr:0,ob_cr:1711559,pt_dr:991250,pt_cr:1049343,cb_dr:0,cb_cr:1769651},
+      {sl:137,name:'Jakir Traders',ob_dr:0,ob_cr:2952326,pt_dr:1504500,pt_cr:1646350,cb_dr:0,cb_cr:3094176},
+      {sl:138,name:'Zahid Traders',ob_dr:0,ob_cr:901908,pt_dr:1770000,pt_cr:1431675,cb_dr:0,cb_cr:563583},
+      {sl:139,name:'Malakar Traders',ob_dr:0,ob_cr:1162530,pt_dr:0,pt_cr:0,cb_dr:0,cb_cr:1162530},
+      {sl:140,name:'Pinky Traders-2',ob_dr:0,ob_cr:2564277,pt_dr:1825000,pt_cr:2358665,cb_dr:0,cb_cr:3097942},
+      {sl:141,name:'Sumona Traders',ob_dr:0,ob_cr:3795220,pt_dr:24500,pt_cr:464370,cb_dr:0,cb_cr:4235090},
+      {sl:142,name:'Samiran Basak',ob_dr:0,ob_cr:766188,pt_dr:50000,pt_cr:0,cb_dr:0,cb_cr:716188},
+      {sl:143,name:'Pusti Mix',ob_dr:0,ob_cr:165150,pt_dr:0,pt_cr:0,cb_dr:0,cb_cr:165150},
+      {sl:144,name:'Karim Kader Traders',ob_dr:0,ob_cr:425666,pt_dr:0,pt_cr:0,cb_dr:0,cb_cr:425666},
+      {sl:145,name:'Nishat Enterprise',ob_dr:0,ob_cr:21,pt_dr:0,pt_cr:0,cb_dr:0,cb_cr:21},
+      {sl:146,name:'Rayhan Traders',ob_dr:0,ob_cr:3490021,pt_dr:2788385,pt_cr:3642180,cb_dr:0,cb_cr:4343816},
+      {sl:147,name:'Chowdhury Enterprise',ob_dr:0,ob_cr:824993,pt_dr:150000,pt_cr:0,cb_dr:0,cb_cr:674993},
+      {sl:148,name:'Khairul Basar Traders',ob_dr:0,ob_cr:3847,pt_dr:0,pt_cr:0,cb_dr:0,cb_cr:3847},
+      {sl:149,name:'M.K Traders',ob_dr:0,ob_cr:0,pt_dr:0,pt_cr:0,cb_dr:0,cb_cr:0},
+      {sl:150,name:'Etu Enterprise',ob_dr:0,ob_cr:2583,pt_dr:0,pt_cr:0,cb_dr:0,cb_cr:2583},
+      {sl:151,name:'Adorsho Rice Mill',ob_dr:0,ob_cr:513045,pt_dr:0,pt_cr:0,cb_dr:0,cb_cr:513045},
+      {sl:152,name:'Z Pack',ob_dr:0,ob_cr:111159,pt_dr:0,pt_cr:0,cb_dr:0,cb_cr:111159},
+      {sl:153,name:'Unidentified Suppliers',ob_dr:0,ob_cr:9052,pt_dr:0,pt_cr:0,cb_dr:0,cb_cr:9052},
+      {sl:154,name:'Siam Traders',ob_dr:0,ob_cr:26479,pt_dr:0,pt_cr:0,cb_dr:0,cb_cr:26479},
+      {sl:155,name:'Messrs Bandhu Traders',ob_dr:0,ob_cr:171,pt_dr:0,pt_cr:0,cb_dr:0,cb_cr:171},
+      {sl:156,name:'Alif traders (Paddy)',ob_dr:0,ob_cr:1346090,pt_dr:0,pt_cr:0,cb_dr:0,cb_cr:1346090},
+      {sl:157,name:'Johona electronics',ob_dr:0,ob_cr:150000,pt_dr:0,pt_cr:0,cb_dr:0,cb_cr:150000},
+      {sl:158,name:'Royal International',ob_dr:535309,ob_cr:109000,pt_dr:0,pt_cr:0,cb_dr:535309,cb_cr:109000},
+    ]
+  },
+  { id:'g7', name:'Direct Expenses',
+    ob_dr:2623947, ob_cr:0, pt_dr:24503498, pt_cr:0, cb_dr:27127445, cb_cr:0,
+    accounts:[
+      {sl:159,name:'Leader Labour Bill',ob_dr:1834453,ob_cr:0,pt_dr:200320,pt_cr:0,cb_dr:2034773,cb_cr:0},
+      {sl:160,name:'Sack Ripo Bill',ob_dr:206704,ob_cr:0,pt_dr:1120,pt_cr:0,cb_dr:207824,cb_cr:0},
+      {sl:161,name:"Women's Labour Bill",ob_dr:114640,ob_cr:0,pt_dr:15530,pt_cr:0,cb_dr:130170,cb_cr:0},
+      {sl:162,name:'Paddy Netting Labour Bill',ob_dr:468150,ob_cr:0,pt_dr:58100,pt_cr:0,cb_dr:526250,cb_cr:0},
+      {sl:163,name:'Total Net Purchases',ob_dr:0,ob_cr:0,pt_dr:24228428,pt_cr:0,cb_dr:24228428,cb_cr:0},
+    ]
+  },
+  { id:'g8', name:'Indirect Expenses',
+    ob_dr:60737061, ob_cr:0, pt_dr:743611, pt_cr:0, cb_dr:61480672, cb_cr:0,
+    accounts:[
+      {sl:164,name:'Carriage inward',ob_dr:840010,ob_cr:0,pt_dr:2880,pt_cr:0,cb_dr:842890,cb_cr:0},
+      {sl:165,name:'Donations',ob_dr:818950,ob_cr:0,pt_dr:0,pt_cr:0,cb_dr:818950,cb_cr:0},
+      {sl:166,name:'Construction expense',ob_dr:5270,ob_cr:0,pt_dr:0,pt_cr:0,cb_dr:5270,cb_cr:0},
+      {sl:167,name:'Mill Machinery Expenses',ob_dr:584104,ob_cr:0,pt_dr:70455,pt_cr:0,cb_dr:654559,cb_cr:0},
+      {sl:168,name:'Dinajpur Office maintenance',ob_dr:54595,ob_cr:0,pt_dr:4930,pt_cr:0,cb_dr:59525,cb_cr:0},
+      {sl:169,name:'Taxation Fee',ob_dr:818556,ob_cr:0,pt_dr:32915,pt_cr:0,cb_dr:851471,cb_cr:0},
+      {sl:170,name:'Entertainment Expenses',ob_dr:43280,ob_cr:0,pt_dr:5925,pt_cr:0,cb_dr:49205,cb_cr:0},
+      {sl:171,name:'Conveyance Expenses',ob_dr:6700,ob_cr:0,pt_dr:0,pt_cr:0,cb_dr:6700,cb_cr:0},
+      {sl:172,name:'Salary & wages expense',ob_dr:6468087,ob_cr:0,pt_dr:332171,pt_cr:0,cb_dr:6800258,cb_cr:0},
+      {sl:173,name:'Courier Bill',ob_dr:21160,ob_cr:0,pt_dr:0,pt_cr:0,cb_dr:21160,cb_cr:0},
+      {sl:174,name:'Fuel & lubricant expense',ob_dr:4582,ob_cr:0,pt_dr:0,pt_cr:0,cb_dr:4582,cb_cr:0},
+      {sl:175,name:'Electricity expense',ob_dr:13332619,ob_cr:0,pt_dr:0,pt_cr:0,cb_dr:13332619,cb_cr:0},
+      {sl:176,name:'Stationary & Printing Expenses',ob_dr:9720,ob_cr:0,pt_dr:0,pt_cr:0,cb_dr:9720,cb_cr:0},
+      {sl:177,name:'Dhaka Office Expenses',ob_dr:105218,ob_cr:0,pt_dr:6000,pt_cr:0,cb_dr:111218,cb_cr:0},
+      {sl:178,name:'Noah Esquire expense',ob_dr:57000,ob_cr:0,pt_dr:0,pt_cr:0,cb_dr:57000,cb_cr:0},
+      {sl:179,name:'Miscellaneous expense',ob_dr:511338,ob_cr:0,pt_dr:55685,pt_cr:0,cb_dr:567023,cb_cr:0},
+      {sl:180,name:'Bank charge & services',ob_dr:80186,ob_cr:0,pt_dr:0,pt_cr:0,cb_dr:80186,cb_cr:0},
+      {sl:181,name:'Food Department (Expenses)',ob_dr:531656,ob_cr:0,pt_dr:215250,pt_cr:0,cb_dr:746906,cb_cr:0},
+      {sl:182,name:'Depreciation',ob_dr:4434245,ob_cr:0,pt_dr:0,pt_cr:0,cb_dr:4434245,cb_cr:0},
+      {sl:183,name:'Mobile bill',ob_dr:8422,ob_cr:0,pt_dr:0,pt_cr:0,cb_dr:8422,cb_cr:0},
+      {sl:184,name:'Bank loan interest',ob_dr:31635147,ob_cr:0,pt_dr:0,pt_cr:0,cb_dr:31635147,cb_cr:0},
+      {sl:185,name:'Servicing & maintenance expense',ob_dr:359215,ob_cr:0,pt_dr:17400,pt_cr:0,cb_dr:376615,cb_cr:0},
+      {sl:186,name:'Legal Expense',ob_dr:7000,ob_cr:0,pt_dr:0,pt_cr:0,cb_dr:7000,cb_cr:0},
+    ]
+  },
+  { id:'g9', name:'Indirect Income',
+    ob_dr:0, ob_cr:8460516, pt_dr:0, pt_cr:1786330, cb_dr:0, cb_cr:10246846,
+    accounts:[
+      {sl:187,name:'Soha Transport Income',ob_dr:0,ob_cr:2140104,pt_dr:0,pt_cr:0,cb_dr:0,cb_cr:2140104},
+      {sl:188,name:'Loan refund',ob_dr:0,ob_cr:119732,pt_dr:0,pt_cr:0,cb_dr:0,cb_cr:119732},
+      {sl:189,name:'Vai Vai Auto Rice Mill (Other income)',ob_dr:0,ob_cr:235126,pt_dr:0,pt_cr:0,cb_dr:0,cb_cr:235126},
+      {sl:190,name:'Income from bank interest',ob_dr:0,ob_cr:35799,pt_dr:0,pt_cr:0,cb_dr:0,cb_cr:35799},
+      {sl:191,name:'Crushing party',ob_dr:0,ob_cr:5929755,pt_dr:0,pt_cr:1786330,cb_dr:0,cb_cr:7716085},
+    ]
+  },
+  { id:'g10', name:'Advance, Deposits & Prepayments',
+    ob_dr:31625058, ob_cr:0, pt_dr:2500000, pt_cr:0, cb_dr:34125058, cb_cr:0,
+    accounts:[
+      {sl:192,name:'Kartik mistri (Machineries)',ob_dr:655700,ob_cr:0,pt_dr:0,pt_cr:0,cb_dr:655700,cb_cr:0},
+      {sl:193,name:'Pay Order',ob_dr:2051144,ob_cr:0,pt_dr:0,pt_cr:0,cb_dr:2051144,cb_cr:0},
+      {sl:194,name:'Dinajpur Industries',ob_dr:22822279,ob_cr:0,pt_dr:0,pt_cr:0,cb_dr:22822279,cb_cr:0},
+      {sl:195,name:'MKS Corporation',ob_dr:6095935,ob_cr:0,pt_dr:2500000,pt_cr:0,cb_dr:8595935,cb_cr:0},
+    ]
+  },
+  { id:'g11', name:'Cash-in-Hand',
+    ob_dr:1105974, ob_cr:0, pt_dr:31028453, pt_cr:30451198, cb_dr:1683229, cb_cr:0,
+    accounts:[
+      {sl:196,name:'Cash Office',ob_dr:1105974,ob_cr:0,pt_dr:31028453,pt_cr:30451198,cb_dr:1683229,cb_cr:0},
+    ]
+  },
+  { id:'g12', name:'Bank Account',
+    ob_dr:4444824, ob_cr:0, pt_dr:0, pt_cr:0, cb_dr:4444824, cb_cr:0,
+    accounts:[
+      {sl:197,name:'Janata Bank Ltd (Vai Vai Traders) -0100261919120',ob_dr:1245,ob_cr:0,pt_dr:0,pt_cr:0,cb_dr:1245,cb_cr:0},
+      {sl:198,name:'Dutch Bangla Bank (Soha Auto)-1721100053642',ob_dr:31482,ob_cr:0,pt_dr:0,pt_cr:0,cb_dr:31482,cb_cr:0},
+      {sl:199,name:'Islami Bank (Pulhat Sub Branch)-20506090100018011',ob_dr:7001,ob_cr:0,pt_dr:0,pt_cr:0,cb_dr:7001,cb_cr:0},
+      {sl:200,name:'Islami Bank (Dinajpur Branch)-20501380100090311',ob_dr:17099,ob_cr:0,pt_dr:0,pt_cr:0,cb_dr:17099,cb_cr:0},
+      {sl:201,name:'Agrani Bank Limited (Soha Auto)-0200005195878',ob_dr:1000,ob_cr:0,pt_dr:0,pt_cr:0,cb_dr:1000,cb_cr:0},
+      {sl:202,name:'IFIC A/C-0190056229001',ob_dr:23732,ob_cr:0,pt_dr:0,pt_cr:0,cb_dr:23732,cb_cr:0},
+      {sl:203,name:'Sonali Bank PLC A/C1824233006832',ob_dr:2803,ob_cr:0,pt_dr:0,pt_cr:0,cb_dr:2803,cb_cr:0},
+      {sl:204,name:'Pubali Bank PLC A/C434901000371',ob_dr:2126,ob_cr:0,pt_dr:0,pt_cr:0,cb_dr:2126,cb_cr:0},
+      {sl:205,name:'Agrani Bank PLC A/C0200015690573',ob_dr:11132,ob_cr:0,pt_dr:0,pt_cr:0,cb_dr:11132,cb_cr:0},
+      {sl:206,name:'Uttara Bank PLC A/C34261410004137',ob_dr:6710,ob_cr:0,pt_dr:0,pt_cr:0,cb_dr:6710,cb_cr:0},
+      {sl:207,name:'Bank Asia A/C-07633000981',ob_dr:1408,ob_cr:0,pt_dr:0,pt_cr:0,cb_dr:1408,cb_cr:0},
+      {sl:208,name:'Bank Asia Saving A/C07629000065',ob_dr:4218750,ob_cr:0,pt_dr:0,pt_cr:0,cb_dr:4218750,cb_cr:0},
+      {sl:209,name:'Dhaka Bank Ltd A/C4372030000485',ob_dr:117440,ob_cr:0,pt_dr:0,pt_cr:0,cb_dr:117440,cb_cr:0},
+      {sl:210,name:'National Bank Ltd A/C1037001150431',ob_dr:741,ob_cr:0,pt_dr:0,pt_cr:0,cb_dr:741,cb_cr:0},
+      {sl:211,name:'City Bank Ltd A/C 1401315053002',ob_dr:1039,ob_cr:0,pt_dr:0,pt_cr:0,cb_dr:1039,cb_cr:0},
+      {sl:212,name:'Brac Bank PLC A/C 1601204283004001',ob_dr:306,ob_cr:0,pt_dr:0,pt_cr:0,cb_dr:306,cb_cr:0},
+      {sl:213,name:'Prime Bank PLC A/C 2169135010606',ob_dr:810,ob_cr:0,pt_dr:0,pt_cr:0,cb_dr:810,cb_cr:0},
+    ]
+  },
+  { id:'g13', name:'Long Term Loan',
+    ob_dr:0, ob_cr:65055172, pt_dr:0, pt_cr:0, cb_dr:0, cb_cr:65055172,
+    accounts:[
+      {sl:214,name:'Bank Asia A/C-07635000088',ob_dr:0,ob_cr:7346961,pt_dr:0,pt_cr:0,cb_dr:0,cb_cr:7346961},
+      {sl:215,name:'Bank Asia A/C-07635000089',ob_dr:0,ob_cr:13599376,pt_dr:0,pt_cr:0,cb_dr:0,cb_cr:13599376},
+      {sl:216,name:'BRAC Bank PLC A/C6024830040003',ob_dr:0,ob_cr:4303265,pt_dr:0,pt_cr:0,cb_dr:0,cb_cr:4303265},
+      {sl:217,name:'Dhaka Bank PLC A/C-241300001',ob_dr:0,ob_cr:1890802,pt_dr:0,pt_cr:0,cb_dr:0,cb_cr:1890802},
+      {sl:218,name:'Dhaka Bank PLC A/C-241420001',ob_dr:0,ob_cr:6771588,pt_dr:0,pt_cr:0,cb_dr:0,cb_cr:6771588},
+      {sl:219,name:'Dhaka Bank PLC A/C-241920001',ob_dr:0,ob_cr:4710039,pt_dr:0,pt_cr:0,cb_dr:0,cb_cr:4710039},
+      {sl:220,name:'Bank Asia A/C-07635000104',ob_dr:0,ob_cr:26333446,pt_dr:0,pt_cr:0,cb_dr:0,cb_cr:26333446},
+      {sl:221,name:'IPDC A/C-1015602000000194',ob_dr:0,ob_cr:99695,pt_dr:0,pt_cr:0,cb_dr:0,cb_cr:99695},
+    ]
+  },
+  { id:'g14', name:'Short Term Loan',
+    ob_dr:0, ob_cr:338674627, pt_dr:0, pt_cr:0, cb_dr:0, cb_cr:338674627,
+    accounts:[
+      {sl:222,name:'Bank Asia A/C-07633000165',ob_dr:0,ob_cr:208013520,pt_dr:0,pt_cr:0,cb_dr:0,cb_cr:208013520},
+      {sl:223,name:'Dhaka Bank PLC A/C4371850000774',ob_dr:0,ob_cr:82311838,pt_dr:0,pt_cr:0,cb_dr:0,cb_cr:82311838},
+      {sl:224,name:'Bank Asia A/C-076DL001024',ob_dr:0,ob_cr:11701179,pt_dr:0,pt_cr:0,cb_dr:0,cb_cr:11701179},
+      {sl:225,name:'Dhaka Bank PLC A/C-243310001',ob_dr:0,ob_cr:10687117,pt_dr:0,pt_cr:0,cb_dr:0,cb_cr:10687117},
+      {sl:226,name:'Dhaka Bank PLC A/C-243320001',ob_dr:0,ob_cr:11129860,pt_dr:0,pt_cr:0,cb_dr:0,cb_cr:11129860},
+      {sl:227,name:'Dhaka Bank PLC A/C-243330001',ob_dr:0,ob_cr:9892975,pt_dr:0,pt_cr:0,cb_dr:0,cb_cr:9892975},
+      {sl:228,name:'Dhaka Bank Ltd A/C-243370001',ob_dr:0,ob_cr:4938138,pt_dr:0,pt_cr:0,cb_dr:0,cb_cr:4938138},
+    ]
+  },
+  { id:'g15', name:'Accumulated Depreciation',
+    ob_dr:0, ob_cr:31340214, pt_dr:0, pt_cr:0, cb_dr:0, cb_cr:31340214,
+    accounts:[
+      {sl:229,name:'Building accumulated depreciation',ob_dr:0,ob_cr:5657189,pt_dr:0,pt_cr:0,cb_dr:0,cb_cr:5657189},
+      {sl:230,name:'Air Condition accumulated depreciation',ob_dr:0,ob_cr:18589,pt_dr:0,pt_cr:0,cb_dr:0,cb_cr:18589},
+      {sl:231,name:'Computer & Accessories accumulated depreciation',ob_dr:0,ob_cr:52711,pt_dr:0,pt_cr:0,cb_dr:0,cb_cr:52711},
+      {sl:232,name:'IT equipment accumulated depreciation',ob_dr:0,ob_cr:17899,pt_dr:0,pt_cr:0,cb_dr:0,cb_cr:17899},
+      {sl:233,name:'Office decoration accumulated depreciation',ob_dr:0,ob_cr:70406,pt_dr:0,pt_cr:0,cb_dr:0,cb_cr:70406},
+      {sl:234,name:'Office equipment accumulated depreciation',ob_dr:0,ob_cr:1741,pt_dr:0,pt_cr:0,cb_dr:0,cb_cr:1741},
+      {sl:235,name:'Motor vehicle (Truck) accumulated depreciation',ob_dr:0,ob_cr:657366,pt_dr:0,pt_cr:0,cb_dr:0,cb_cr:657366},
+      {sl:236,name:'Motor vehicle (Car) accumulated depreciation',ob_dr:0,ob_cr:1642813,pt_dr:0,pt_cr:0,cb_dr:0,cb_cr:1642813},
+      {sl:237,name:'Machineries accumulated depreciation',ob_dr:0,ob_cr:23221500,pt_dr:0,pt_cr:0,cb_dr:0,cb_cr:23221500},
+    ]
+  },
+  { id:'g16', name:'Bank Ledger',
+    ob_dr:113606, ob_cr:0, pt_dr:24663400, pt_cr:24755400, cb_dr:21606, cb_cr:0,
+    accounts:[
+      {sl:238,name:'Abu Shahin (Janata bank-1081) - Transaction',ob_dr:3009,ob_cr:0,pt_dr:15378900,pt_cr:15378900,cb_dr:3009,cb_cr:0},
+      {sl:239,name:'Nowshad Traders (Pubali bank1475) - Transaction',ob_dr:101244,ob_cr:0,pt_dr:1788000,pt_cr:1882000,cb_dr:7244,cb_cr:0},
+      {sl:240,name:'Rezaul Islam (IFIC bank-1811) - Transaction',ob_dr:1696,ob_cr:0,pt_dr:2325500,pt_cr:2325500,cb_dr:1696,cb_cr:0},
+      {sl:241,name:'Fatiha enterprise (Agrani bank1671) - Transaction',ob_dr:1000,ob_cr:0,pt_dr:2000000,pt_cr:2000000,cb_dr:1000,cb_cr:0},
+      {sl:242,name:'Fatiha enterprise (Islami bank6800) - Transaction',ob_dr:6657,ob_cr:0,pt_dr:3169000,pt_cr:3169000,cb_dr:6657,cb_cr:0},
+      {sl:243,name:'Nowshad Traders (Janata bank) - Transaction',ob_dr:0,ob_cr:0,pt_dr:2000,pt_cr:0,cb_dr:2000,cb_cr:0},
+    ]
+  },
+  { id:'g17', name:'Direct Income',
+    ob_dr:0, ob_cr:0, pt_dr:0, pt_cr:27023100, cb_dr:0, cb_cr:27023100,
+    accounts:[
+      {sl:244,name:'Total Net Sales',ob_dr:0,ob_cr:0,pt_dr:0,pt_cr:27023100,cb_dr:0,cb_cr:27023100},
+    ]
+  },
+];
+
+// Grand totals from PDF
+const GRAND = {
+  ob_dr:6763241853, ob_cr:6445360418,
+  pt_dr:1380289086, pt_cr:1380289086,
+  cb_dr:7062053373, cb_cr:6744171941
+};
+const DIFF = 31788143;
+
+// ═══════════════════════════════════════════════════════════
+// HELPERS
+// ═══════════════════════════════════════════════════════════
+function fmt(n){
+  if(!n || n===0) return '<span class="amt-dash">-</span>';
+  return n.toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
+}
+function fmtRaw(n){ return n.toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2}); }
+
+// ═══════════════════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════════════════
+let collapsed = new Set();
+let voState   = {zero:true,groups:true,opening:true,period:true};
+let searchQ   = '';
+let currentPage = 1;
+const PER_PAGE  = 200; // show all in one page by default
+
+// ═══════════════════════════════════════════════════════════
+// RENDER TABLE
+// ═══════════════════════════════════════════════════════════
+function renderTable(){
+  const tbody = document.getElementById('tbBody');
+  const groupFilter = document.getElementById('groupFilter').value;
+  const q = searchQ.toLowerCase();
+  const rows = [];
+
+  let filteredGroups = GROUPS;
+  if(groupFilter) filteredGroups = GROUPS.filter(g=>g.name===groupFilter);
+
+  filteredGroups.forEach(group=>{
+    // filter accounts
+    const accs = group.accounts.filter(a=>{
+      if(!voState.zero && a.ob_dr===0 && a.ob_cr===0 && a.pt_dr===0 && a.pt_cr===0 && a.cb_dr===0 && a.cb_cr===0) return false;
+      if(q && !a.name.toLowerCase().includes(q) && !group.name.toLowerCase().includes(q)) return false;
+      return true;
+    });
+    if(q && accs.length===0) return;
+
+    const isCollapsed = collapsed.has(group.id);
+
+    // Group header row
+    if(voState.groups){
+      rows.push(`
+        <tr class="group-row">
+          <td class="td-sl">
+            <span class="group-toggle ${isCollapsed?'collapsed':''}" onclick="toggleGroup('${group.id}')">
+              <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"/></svg>
+              <strong>${group.name}</strong>
+            </span>
+          </td>
+          ${voState.opening?`<td class="td-right"><strong>${fmt(group.ob_dr)}</strong></td><td class="td-right"><strong>${fmt(group.ob_cr)}</strong></td>`:''}
+          ${voState.period?`<td class="td-right"><strong>${fmt(group.pt_dr)}</strong></td><td class="td-right"><strong>${fmt(group.pt_cr)}</strong></td>`:''}
+          <td class="td-right"><strong>${fmt(group.cb_dr)}</strong></td>
+          <td class="td-right"><strong>${fmt(group.cb_cr)}</strong></td>
+          <td></td>
+        </tr>`);
+    }
+
+    // Child rows
+    if(!isCollapsed){
+      accs.forEach(a=>{
+        rows.push(`
+          <tr class="child-row">
+            <td class="td-sl">${a.sl}</td>
+            <td class="account-name">${a.name}</td>
+            ${voState.opening?`<td class="td-right">${fmt(a.ob_dr)}</td><td class="td-right">${fmt(a.ob_cr)}</td>`:''}
+            ${voState.period?`<td class="td-right">${fmt(a.pt_dr)}</td><td class="td-right">${fmt(a.pt_cr)}</td>`:''}
+            <td class="td-right"><span class="${a.cb_dr>0?'amt-debit':'amt-dash'}">${fmt(a.cb_dr)}</span></td>
+            <td class="td-right"><span class="${a.cb_cr>0?'amt-debit':'amt-dash'}">${fmt(a.cb_cr)}</span></td>
+            <td>
+              <div style="display:flex;gap:4px">
+                <div style="width:28px;height:28px;display:flex;align-items:center;justify-content:center;border-radius:6px;cursor:pointer;border:1px solid var(--border);background:var(--white)" onclick="viewAccount(${a.sl},'${a.name.replace(/'/g,"\\'")}','${group.name}')" title="View Ledger">
+                  <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" style="width:13px;height:13px;color:var(--info)"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                </div>
+              </div>
+            </td>
+          </tr>`);
+      });
+    }
+  });
+
+  // Grand total row
+  rows.push(`
+    <tr class="grand-total">
+      <td colspan="${1 + (voState.opening?2:0) + (voState.period?2:0)}"><strong>GRAND TOTAL:</strong></td>
+      ${voState.opening?`<td class="td-right"><strong>${fmtRaw(GRAND.ob_dr/100)}</strong></td><td class="td-right"><strong>${fmtRaw(GRAND.ob_cr/100)}</strong></td>`:''}
+      ${voState.period?`<td class="td-right"><strong>${fmtRaw(GRAND.pt_dr/100)}</strong></td><td class="td-right"><strong>${fmtRaw(GRAND.pt_cr/100)}</strong></td>`:''}
+      <td class="td-right"><strong>${fmtRaw(GRAND.cb_dr/100)}</strong></td>
+      <td class="td-right"><strong>${fmtRaw(GRAND.cb_cr/100)}</strong></td>
+      <td></td>
+    </tr>
+    <tr class="diff-row">
+      <td colspan="${1 + (voState.opening?2:0) + (voState.period?2:0)}">⚠ DIFFERENCE:</td>
+      ${voState.opening?'<td class="td-right">—</td><td class="td-right">—</td>':''}
+      ${voState.period?'<td class="td-right">—</td><td class="td-right">—</td>':''}
+      <td class="td-right" colspan="2"><strong>${fmtRaw(DIFF/100)}</strong></td>
+      <td></td>
+    </tr>`);
+
+  tbody.innerHTML = rows.join('');
+
+  // Update column headers
+  updateColHeaders();
+
+  // Count
+  const total = GROUPS.reduce((s,g)=>s+g.accounts.length,0);
+  document.getElementById('pageInfo').textContent = `Showing ${total} accounts across ${GROUPS.length} groups`;
+}
+
+function updateColHeaders(){
+  const o = voState.opening, p = voState.period;
+  const ths = document.querySelectorAll('#tbTable thead tr.th-sub th');
+  // rebuild sub-header
+  const thead = document.querySelector('#tbTable thead');
+  thead.innerHTML = `
+    <tr class="th-group">
+      <th class="th-left" rowspan="2">SL</th>
+      <th class="th-left" rowspan="2">ACCOUNT DETAILS</th>
+      ${o?'<th colspan="2">OPENING BALANCE</th>':''}
+      ${p?'<th colspan="2">PERIOD TRANSACTION</th>':''}
+      <th colspan="2">CLOSING BALANCE</th>
+      <th rowspan="2">ACTION</th>
+    </tr>
+    <tr class="th-sub">
+      ${o?'<th>DEBIT</th><th>CREDIT</th>':''}
+      ${p?'<th>DEBIT</th><th>CREDIT</th>':''}
+      <th>DEBIT</th><th>CREDIT</th>
+    </tr>`;
+}
+
+// ═══════════════════════════════════════════════════════════
+// GROUP TOGGLE
+// ═══════════════════════════════════════════════════════════
+function toggleGroup(id){
+  if(collapsed.has(id)) collapsed.delete(id);
+  else collapsed.add(id);
+  renderTable();
+}
+function collapseAll(){ GROUPS.forEach(g=>collapsed.add(g.id)); renderTable(); document.getElementById('viewOptsWrap').classList.remove('open'); }
+function expandAll(){ collapsed.clear(); renderTable(); document.getElementById('viewOptsWrap').classList.remove('open'); }
+
+// ═══════════════════════════════════════════════════════════
+// GENERATE REPORT
+// ═══════════════════════════════════════════════════════════
+function generateReport(){
+  const from = document.getElementById('fromDate').value;
+  const to   = document.getElementById('toDate').value;
+  const mill = document.getElementById('millFilter').value;
+  if(!from||!to){showToast('Please select both dates','error');return;}
+  const f = new Date(from).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'});
+  const t = new Date(to).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'});
+  document.getElementById('reportMeta').textContent = `Period: ${f} – ${t} · ${mill} · 244 accounts`;
+  document.getElementById('print-period').textContent = `Period: ${f} To ${t}`;
+  document.getElementById('print-date').textContent = new Date().toLocaleString('en-GB');
+  renderTable();
+  showToast('Report generated successfully','success');
+}
+
+// ═══════════════════════════════════════════════════════════
+// SEARCH
+// ═══════════════════════════════════════════════════════════
+function searchAccounts(){
+  searchQ = document.getElementById('searchAcc').value;
+  renderTable();
+}
+
+// ═══════════════════════════════════════════════════════════
+// VIEW OPTIONS
+// ═══════════════════════════════════════════════════════════
+function toggleViewOpts(){document.getElementById('viewOptsWrap').classList.toggle('open');}
+function toggleVO(key){
+  voState[key] = !voState[key];
+  const el = document.getElementById('vo-'+key);
+  el.classList.toggle('on', voState[key]);
+  renderTable();
+  document.getElementById('viewOptsWrap').classList.remove('open');
+}
+document.addEventListener('click',e=>{
+  const w=document.getElementById('viewOptsWrap');
+  if(w&&!w.contains(e.target)) w.classList.remove('open');
+  const dd=document.getElementById('dtbLocDD');
+  if(dd&&!dd.contains(e.target)) dd.classList.remove('open');
+});
+
+// ═══════════════════════════════════════════════════════════
+// ACCOUNT DRAWER
+// ═══════════════════════════════════════════════════════════
+function viewAccount(sl, name, group){
+  document.getElementById('drawerTitle').textContent = name;
+  document.getElementById('drawerGroup').textContent = group;
+
+  // Find account data
+  let acc=null;
+  for(const g of GROUPS){
+    acc = g.accounts.find(a=>a.sl===sl);
+    if(acc) break;
+  }
+  if(!acc){return;}
+
+  document.getElementById('drawerBody').innerHTML = `
+    <div class="acct-profile">
+      <div class="acct-avatar">${name[0]}</div>
+      <div>
+        <div style="font-size:15px;font-weight:700">${name}</div>
+        <div style="font-size:11px;color:var(--text-muted);margin-top:2px;font-family:monospace">Account #${String(sl).padStart(3,'0')} · ${group}</div>
+      </div>
+    </div>
+
+    <div class="info-section">
+      <div class="info-section-title">Opening Balance</div>
+      <div class="mini-ledger">
+        <div class="mini-ledger-row"><span>Debit</span><span style="font-family:monospace;font-weight:600;color:var(--primary)">${fmtRaw(acc.ob_dr)}</span></div>
+        <div class="mini-ledger-row"><span>Credit</span><span style="font-family:monospace;font-weight:600;color:var(--danger)">${fmtRaw(acc.ob_cr)}</span></div>
+      </div>
+    </div>
+
+    <div class="info-section">
+      <div class="info-section-title">Period Transaction (01-Jun to 15-Jun 2026)</div>
+      <div class="mini-ledger">
+        <div class="mini-ledger-row"><span>Debit</span><span style="font-family:monospace;font-weight:600;color:var(--primary)">${fmtRaw(acc.pt_dr)}</span></div>
+        <div class="mini-ledger-row"><span>Credit</span><span style="font-family:monospace;font-weight:600;color:var(--danger)">${fmtRaw(acc.pt_cr)}</span></div>
+      </div>
+    </div>
+
+    <div class="info-section">
+      <div class="info-section-title">Closing Balance</div>
+      <div class="mini-ledger">
+        <div class="mini-ledger-row"><span>Debit</span><span style="font-family:monospace;font-weight:600;color:var(--primary)">${fmtRaw(acc.cb_dr)}</span></div>
+        <div class="mini-ledger-row"><span>Credit</span><span style="font-family:monospace;font-weight:600;color:var(--danger)">${fmtRaw(acc.cb_cr)}</span></div>
+      </div>
+      <div class="mini-ledger-footer">
+        <span>Net Balance</span>
+        <span>${acc.cb_dr>acc.cb_cr?'Dr: '+fmtRaw(acc.cb_dr-acc.cb_cr):'Cr: '+fmtRaw(acc.cb_cr-acc.cb_dr)}</span>
+      </div>
+    </div>
+
+    <div class="info-section">
+      <div class="info-section-title">Recent Transactions</div>
+      <div style="background:var(--bg);border-radius:var(--radius-sm);overflow:hidden;border:1px solid var(--border);font-size:12.5px;">
+        <div style="display:grid;grid-template-columns:auto 1fr auto auto;gap:0;border-bottom:1px solid var(--border);">
+          <div style="padding:7px 10px;font-weight:600;color:var(--text-muted);background:#f1f5f9;font-size:11px">DATE</div>
+          <div style="padding:7px 10px;font-weight:600;color:var(--text-muted);background:#f1f5f9;font-size:11px">NARRATION</div>
+          <div style="padding:7px 10px;font-weight:600;color:var(--text-muted);background:#f1f5f9;font-size:11px;text-align:right">DR</div>
+          <div style="padding:7px 10px;font-weight:600;color:var(--text-muted);background:#f1f5f9;font-size:11px;text-align:right">CR</div>
+        </div>
+        <div style="display:grid;grid-template-columns:auto 1fr auto auto;border-bottom:1px solid var(--border);">
+          <div style="padding:8px 10px;white-space:nowrap">01-Jun-26</div>
+          <div style="padding:8px 10px;color:var(--text-muted)">Opening Balance b/f</div>
+          <div style="padding:8px 10px;text-align:right;font-family:monospace">${acc.ob_dr?fmtRaw(acc.ob_dr):'—'}</div>
+          <div style="padding:8px 10px;text-align:right;font-family:monospace">${acc.ob_cr?fmtRaw(acc.ob_cr):'—'}</div>
+        </div>
+        ${acc.pt_dr||acc.pt_cr?`
+        <div style="display:grid;grid-template-columns:auto 1fr auto auto;border-bottom:1px solid var(--border);">
+          <div style="padding:8px 10px;white-space:nowrap">Period</div>
+          <div style="padding:8px 10px;color:var(--text-muted)">Period Transactions</div>
+          <div style="padding:8px 10px;text-align:right;font-family:monospace;color:var(--primary)">${acc.pt_dr?'+'+fmtRaw(acc.pt_dr):'—'}</div>
+          <div style="padding:8px 10px;text-align:right;font-family:monospace;color:var(--danger)">${acc.pt_cr?'+'+fmtRaw(acc.pt_cr):'—'}</div>
+        </div>`:''}
+        <div style="display:grid;grid-template-columns:auto 1fr auto auto;background:var(--primary-light);">
+          <div style="padding:8px 10px;white-space:nowrap;font-weight:700">15-Jun-26</div>
+          <div style="padding:8px 10px;font-weight:700;color:var(--primary)">Closing Balance c/d</div>
+          <div style="padding:8px 10px;text-align:right;font-family:monospace;font-weight:700">${acc.cb_dr?fmtRaw(acc.cb_dr):'—'}</div>
+          <div style="padding:8px 10px;text-align:right;font-family:monospace;font-weight:700">${acc.cb_cr?fmtRaw(acc.cb_cr):'—'}</div>
+        </div>
+      </div>
+    </div>`;
+
+  document.getElementById('acctDrawer').classList.add('open');
+}
+
+function handleDrawerClick(e){if(e.target===document.getElementById('acctDrawer'))closeDrawer();}
+function closeDrawer(){document.getElementById('acctDrawer').classList.remove('open');}
+
+// ═══════════════════════════════════════════════════════════
+// TOAST
+// ═══════════════════════════════════════════════════════════
+function showToast(msg,type='success'){
+  const c=document.getElementById('toastCont');
+  const t=document.createElement('div');
+  t.className=`toast ${type}`;
+  const icons={success:`<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>`,error:`<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"/>`,info:`<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>`};
+  t.innerHTML=`<div class="toast-icon"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor">${icons[type]||icons.info}</svg></div><div class="toast-text">${msg}</div>`;
+  c.appendChild(t);
+  setTimeout(()=>t.remove(),3500);
+}
+
+// ═══════════════════════════════════════════════════════════
+// SIDEBAR LOC SWITCHER
+// ═══════════════════════════════════════════════════════════
+function toggleLocDD(){document.getElementById('dtbLocDD').classList.toggle('open');}
+function selectLoc(el,name){
+  document.querySelectorAll('#dtbLocMenu .loc-option').forEach(o=>o.classList.remove('selected'));
+  el.classList.add('selected');
+  document.getElementById('dtbLocName').textContent=name;
+  document.getElementById('dtbLocDD').classList.remove('open');
+  showToast('Switched to: '+name,'info');
+}
+
+// ═══════════════════════════════════════════════════════════
+// LOGOUT
+// ═══════════════════════════════════════════════════════════
+function openLogoutModal(){document.getElementById('logoutOverlay').classList.add('open');}
+function closeLogoutModal(){document.getElementById('logoutOverlay').classList.remove('open');}
+function confirmLogout(){closeLogoutModal();showToast('Signed out successfully','info');}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeDrawer();closeLogoutModal();}});
+
+// ═══════════════════════════════════════════════════════════
+// EXPORT STUBS
+// ═══════════════════════════════════════════════════════════
+function exportExcel(){showToast('Excel export started...','success');}
+function exportPDF(){showToast('PDF export started...','success');}
+
+// ═══════════════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════════════
+function init(){
+  document.getElementById('dtb-year').textContent = new Date().getFullYear();
+  document.getElementById('print-date').textContent = new Date().toLocaleString('en-GB');
+  lucide.createIcons();
+  renderTable();
+}
+init();
+</script>
+<script>
+/* ===== Global Branch/Unit Filter Engine (SARM) =====
+   Keeps the Head Office / Soha Auto Unit 1 / Soha Auto Unit 2 / Vai Vai Auto
+   selection in sync across every page of the app, and (where a page already
+   has its own mill/branch filter) drives that filter automatically. */
+(function () {
+  var STORAGE_KEY = 'sarmSelectedBranch';
+  var CANON = ['Head Office', 'Soha Auto Unit 1', 'Soha Auto Unit 2', 'Vai Vai Auto'];
+  var ALIASES = {
+    'Head Office': ['head office', 'all', 'all mills', 'all mills (consolidated)', ''],
+    'Soha Auto Unit 1': ['soha auto unit 1', 'soha auto', 'soha auto rice mill'],
+    'Soha Auto Unit 2': ['soha auto unit 2', 'soha atob', 'soha auto atob unit', 'dinajpur', 'dinajpur ind.'],
+    'Vai Vai Auto': ['vai vai auto', 'vai vai']
+  };
+
+  function getSavedBranch() {
+    try {
+      var v = localStorage.getItem(STORAGE_KEY);
+      if (v && CANON.indexOf(v) !== -1) return v;
+    } catch (e) {}
+    return 'Head Office';
+  }
+
+  function saveBranch(name) {
+    try { localStorage.setItem(STORAGE_KEY, name); } catch (e) {}
+  }
+
+  // Sync any existing page-level mill/branch filter dropdown (millFilter) with the
+  // globally chosen branch, by matching aliases, then firing its change handler.
+  function applyMillFilterSelect(branch) {
+    var sel = document.getElementById('millFilter');
+    if (!sel) return;
+    var candidates = (ALIASES[branch] || [branch.toLowerCase()]);
+    var matchedOption = null;
+    for (var i = 0; i < sel.options.length; i++) {
+      var opt = sel.options[i];
+      var val = (opt.value || '').trim().toLowerCase();
+      var label = (opt.textContent || '').trim().toLowerCase();
+      if (candidates.indexOf(val) !== -1 || candidates.indexOf(label) !== -1) {
+        matchedOption = opt;
+        break;
+      }
+    }
+    if (matchedOption && sel.value !== matchedOption.value) {
+      sel.value = matchedOption.value;
+      sel.dispatchEvent(new Event('change', { bubbles: true }));
+      sel.dispatchEvent(new Event('input', { bubbles: true }));
+    } else if (matchedOption) {
+      // Already correct, but make sure dependent views are in sync on first load.
+      sel.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+  }
+
+  // Generic show/hide for any element explicitly tagged data-branch="...".
+  // Supports comma separated lists, e.g. data-branch="Soha Auto Unit 1,Vai Vai Auto"
+  function applyDataBranchTags(branch) {
+    var nodes = document.querySelectorAll('[data-branch]');
+    nodes.forEach(function (el) {
+      if (branch === 'Head Office') {
+        el.style.display = '';
+        return;
+      }
+      var tags = el.getAttribute('data-branch').split(',').map(function (s) { return s.trim(); });
+      el.style.display = (tags.indexOf(branch) !== -1) ? '' : 'none';
+    });
+  }
+
+  // Restore the visual state of THIS page's own dropdown (each page uses its
+  // own uniquely-named click handler, so we just reuse it by clicking the
+  // matching option programmatically).
+  function syncDropdownVisual(branch) {
+    var options = document.querySelectorAll('.loc-option');
+    for (var i = 0; i < options.length; i++) {
+      var text = options[i].textContent.replace(/\s+/g, ' ').trim();
+      if (text === branch) {
+        if (!options[i].classList.contains('selected')) {
+          options[i].click();
+        }
+        return;
+      }
+    }
+  }
+
+  window.applyGlobalBranch = function (branch, opts) {
+    opts = opts || {};
+    if (CANON.indexOf(branch) === -1) branch = 'Head Office';
+    saveBranch(branch);
+    if (!opts.skipVisualSync) syncDropdownVisual(branch);
+    applyMillFilterSelect(branch);
+    applyDataBranchTags(branch);
+    document.dispatchEvent(new CustomEvent('branchchange', { detail: { branch: branch } }));
+  };
+
+  // Wire up every loc-option so a real click also persists + filters
+  // (in addition to whatever the page's own onclick already does).
+  document.addEventListener('click', function (e) {
+    var opt = e.target.closest ? e.target.closest('.loc-option') : null;
+    if (!opt) return;
+    var branch = opt.textContent.replace(/\s+/g, ' ').trim();
+    if (CANON.indexOf(branch) === -1) return;
+    saveBranch(branch);
+    applyMillFilterSelect(branch);
+    applyDataBranchTags(branch);
+    document.dispatchEvent(new CustomEvent('branchchange', { detail: { branch: branch } }));
+  });
+
+  // This script runs right before the closing body tag, so the DOM (including any
+  // page-specific renderTable() calls already triggered above it) is ready.
+  // Restore whatever branch was selected elsewhere in the app.
+  window.applyGlobalBranch(getSavedBranch());
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,2029 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>System Settings — RiceMill ERP</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/lucide@latest/dist/umd/lucide.min.js"></script>
+<style>
+  :root {
+    --primary:#1a6b3a; --primary-dark:#144f2b; --primary-light:#e8f5ee;
+    --accent:#f59e0b; --accent-light:#fef3c7;
+    --danger:#dc2626; --danger-light:#fee2e2;
+    --info:#0ea5e9; --info-light:#e0f2fe;
+    --purple:#7c3aed; --purple-light:#ede9fe;
+    --text:#1e293b; --text-muted:#64748b;
+    --border:#e2e8f0; --bg:#f8fafc; --white:#ffffff;
+    --shadow-sm:0 1px 3px rgba(0,0,0,.08);
+    --shadow:0 4px 16px rgba(0,0,0,.10);
+    --shadow-lg:0 8px 32px rgba(0,0,0,.13);
+    --radius:10px; --radius-sm:6px;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(--text);font-size:14px;line-height:1.6;}
+
+  /* ── SIDEBAR ── */
+  .menu-group-title{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.35);font-weight:600;}
+  .menu-item{display:flex;align-items:center;gap:10px;padding:9px 18px;font-size:13px;color:rgba(255,255,255,.65);cursor:pointer;transition:all .18s ease;text-decoration:none;border-right:3px solid transparent;}
+  .menu-item:hover{background:rgba(255,255,255,.08);color:#fff;}
+  .menu-item.active-item{background:rgba(255,255,255,.13);color:#fff;border-right-color:#D9A441;}
+  .menu-item i,.menu-item svg{width:16px;height:16px;flex-shrink:0;}
+  .new-pill-sb{font-size:9.5px;font-weight:700;letter-spacing:.06em;color:#F0CE89;background:rgba(240,206,137,.15);border-radius:999px;padding:1px 8px;margin-left:6px;}
+  .loc-dropdown{position:relative;display:block;}
+  .loc-trigger{display:flex;align-items:center;gap:10px;padding:9px 16px 9px 14px;border-radius:10px;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.18);cursor:pointer;transition:.15s;justify-content:space-between;}
+  .loc-trigger:hover{background:rgba(255,255,255,.16);}
+  .loc-trigger-left{display:flex;align-items:center;gap:9px;}
+  .loc-trigger-dot{width:8px;height:8px;border-radius:999px;background:#F0CE89;flex-shrink:0;}
+  .loc-trigger-name{font-size:13px;font-weight:600;color:#fff;}
+  .loc-trigger-chevron{width:14px;height:14px;color:rgba(255,255,255,.55);transition:transform .2s;flex-shrink:0;}
+  .loc-dropdown.open .loc-trigger-chevron{transform:rotate(180deg);}
+  .loc-menu{position:absolute;top:calc(100% + 6px);left:0;right:0;background:#fff;border-radius:10px;border:1px solid #E8E3D8;box-shadow:0 8px 24px rgba(0,0,0,.13);padding:6px;z-index:999;opacity:0;pointer-events:none;transform:translateY(-6px);transition:opacity .18s,transform .18s;}
+  .loc-dropdown.open .loc-menu{opacity:1;pointer-events:all;transform:translateY(0);}
+  .loc-option{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:7px;cursor:pointer;font-size:13px;font-weight:500;color:#4A463E;transition:.13s;}
+  .loc-option:hover{background:#EAF1E7;color:#2F5233;}
+  .loc-option.selected{background:#2F5233;color:#fff;font-weight:600;}
+  .loc-option .opt-dot{width:7px;height:7px;border-radius:999px;background:#C9C2AE;flex-shrink:0;}
+  .loc-option.selected .opt-dot{background:#F0CE89;}
+  .loc-option .opt-check{margin-left:auto;width:14px;height:14px;opacity:0;}
+  .loc-option.selected .opt-check{opacity:1;}
+  .sidebar-user{padding:14px 18px;border-top:1px solid rgba(255,255,255,.1);display:flex;align-items:center;gap:11px;}
+  .sidebar-user-avatar{width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;font-weight:700;color:#fff;font-size:13px;flex-shrink:0;}
+  .sidebar-user-name{font-size:13px;font-weight:600;color:#fff;}
+  .sidebar-user-role{font-size:11px;color:rgba(255,255,255,.45);margin-top:1px;}
+  .sidebar-user-logout{margin-left:auto;color:rgba(255,255,255,.35);flex-shrink:0;cursor:pointer;padding:6px;border-radius:6px;transition:background .15s,color .15s;}
+  .sidebar-user-logout:hover{background:rgba(255,255,255,.1);color:#fff;}
+  .sidebar-user-logout svg{width:16px;height:16px;}
+  .sidebar-copyright{padding:10px 14px;border-top:1px solid rgba(255,255,255,.07);background:rgba(0,0,0,.15);text-align:center;}
+  .sidebar-copyright p{font-size:10px;color:rgba(255,255,255,.28);line-height:1.7;}
+  .sidebar-copyright .dev-name{font-weight:600;color:rgba(255,255,255,.55);}
+  #ss-nav-scroll::-webkit-scrollbar{width:0;}
+
+  /* ── TOPBAR ── */
+  .topbar{position:fixed;left:300px;right:0;top:0;height:58px;background:var(--white);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 24px;gap:14px;z-index:90;box-shadow:var(--shadow-sm);}
+  .topbar-breadcrumb{flex:1;display:flex;align-items:center;gap:6px;}
+  .topbar-breadcrumb span{color:var(--text-muted);font-size:13px;}
+  .topbar-breadcrumb .current{color:var(--text);font-weight:600;}
+  .topbar-quick{display:flex;gap:8px;}
+  .btn-quick{display:flex;align-items:center;gap:6px;padding:7px 13px;border-radius:var(--radius-sm);font-size:12.5px;font-weight:500;cursor:pointer;border:1px solid var(--border);background:var(--white);color:var(--text-muted);transition:all .16s;font-family:'Plus Jakarta Sans',sans-serif;}
+  .btn-quick:hover{background:var(--bg);color:var(--text);}
+  .btn-quick.green{background:var(--primary);color:#fff;border-color:var(--primary);}
+  .btn-quick.green:hover{background:var(--primary-dark);}
+  .btn-quick svg{width:14px;height:14px;}
+
+  /* ── MAIN LAYOUT ── */
+  .main{margin-left:300px;padding-top:58px;min-height:100vh;}
+  .settings-layout{display:grid;grid-template-columns:240px 1fr;gap:0;min-height:calc(100vh - 58px);}
+
+  /* ── SETTINGS SIDENAV ── */
+  .settings-sidenav{background:var(--white);border-right:1px solid var(--border);padding:20px 0;position:sticky;top:58px;height:calc(100vh - 58px);overflow-y:auto;}
+  .settings-sidenav::-webkit-scrollbar{width:0;}
+  .sidenav-section-title{font-size:10px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:.6px;padding:14px 20px 6px;}
+  .sidenav-item{display:flex;align-items:center;gap:10px;padding:9px 20px;font-size:13px;color:var(--text-muted);cursor:pointer;transition:all .15s;border-left:3px solid transparent;}
+  .sidenav-item:hover{background:var(--bg);color:var(--text);}
+  .sidenav-item.active{background:var(--primary-light);color:var(--primary);border-left-color:var(--primary);font-weight:600;}
+  .sidenav-item svg{width:15px;height:15px;flex-shrink:0;}
+  .sidenav-item .sidenav-badge{margin-left:auto;font-size:9.5px;font-weight:700;padding:1px 6px;border-radius:999px;background:var(--accent-light);color:#b45309;}
+
+  /* ── SETTINGS BODY ── */
+  .settings-body{padding:28px;overflow-y:auto;}
+  .settings-panel{display:none;}
+  .settings-panel.active{display:block;}
+
+  /* ── SECTION HEADER ── */
+  .section-header{margin-bottom:24px;}
+  .section-header h2{font-size:20px;font-weight:700;color:var(--text);display:flex;align-items:center;gap:10px;}
+  .section-header h2 svg{width:22px;height:22px;color:var(--primary);}
+  .section-header p{font-size:13.5px;color:var(--text-muted);margin-top:4px;}
+
+  /* ── CARDS ── */
+  .card{background:var(--white);border-radius:var(--radius);box-shadow:var(--shadow-sm);border:1px solid var(--border);overflow:hidden;margin-bottom:20px;}
+  .card-header{padding:14px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+  .card-title{font-size:14px;font-weight:600;color:var(--text);display:flex;align-items:center;gap:8px;}
+  .card-title svg{width:16px;height:16px;color:var(--primary);}
+  .card-body{padding:22px;}
+  .card-footer{padding:14px 20px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:10px;background:var(--bg);}
+
+  /* ── FORM ── */
+  .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;}
+  .form-grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;}
+  .form-group{display:flex;flex-direction:column;gap:6px;}
+  .form-group.full{grid-column:1/-1;}
+  .form-group.span2{grid-column:span 2;}
+  label{font-size:12.5px;font-weight:600;color:var(--text-muted);}
+  label .req{color:var(--danger);}
+  .form-control{padding:9px 12px;border:1px solid var(--border);border-radius:var(--radius-sm);font-size:13.5px;outline:none;transition:all .16s;background:var(--white);color:var(--text);font-family:'Plus Jakarta Sans',sans-serif;width:100%;}
+  .form-control:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(26,107,58,.1);}
+  .form-control[readonly]{background:#f8fafc;color:var(--text-muted);}
+  .form-hint{font-size:11.5px;color:var(--text-muted);}
+  .form-section-title{font-size:12px;font-weight:700;color:var(--primary);padding-bottom:10px;border-bottom:2px solid var(--primary-light);grid-column:1/-1;display:flex;align-items:center;gap:8px;margin-top:6px;}
+  .form-section-title svg{width:14px;height:14px;}
+
+  /* ── TOGGLE SWITCH ── */
+  .toggle-row{display:flex;align-items:flex-start;justify-content:space-between;padding:14px 0;border-bottom:1px solid var(--border);}
+  .toggle-row:last-child{border-bottom:none;}
+  .toggle-info{flex:1;margin-right:20px;}
+  .toggle-label{font-size:13.5px;font-weight:600;color:var(--text);}
+  .toggle-desc{font-size:12px;color:var(--text-muted);margin-top:2px;}
+  .toggle-switch{position:relative;width:44px;height:24px;flex-shrink:0;margin-top:2px;}
+  .toggle-switch input{opacity:0;width:0;height:0;position:absolute;}
+  .toggle-track{position:absolute;inset:0;background:#cbd5e1;border-radius:999px;cursor:pointer;transition:.2s;}
+  .toggle-switch input:checked + .toggle-track{background:var(--primary);}
+  .toggle-thumb{position:absolute;top:3px;left:3px;width:18px;height:18px;background:#fff;border-radius:50%;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.2);}
+  .toggle-switch input:checked ~ .toggle-track .toggle-thumb{left:23px;}
+
+  /* ── BUTTONS ── */
+  .btn{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:var(--radius-sm);font-size:13px;font-weight:500;cursor:pointer;border:none;transition:all .16s;white-space:nowrap;font-family:'Plus Jakarta Sans',sans-serif;}
+  .btn svg{width:15px;height:15px;}
+  .btn-primary{background:var(--primary);color:#fff;}
+  .btn-primary:hover{background:var(--primary-dark);}
+  .btn-outline{background:var(--white);color:var(--text);border:1px solid var(--border);}
+  .btn-outline:hover{background:var(--bg);}
+  .btn-danger{background:var(--danger);color:#fff;}
+  .btn-danger:hover{background:#b91c1c;}
+  .btn-amber{background:var(--accent);color:#fff;}
+  .btn-amber:hover{background:#d97706;}
+  .btn-sm{padding:5px 10px;font-size:12px;}
+  .btn-xs{padding:3px 8px;font-size:11.5px;}
+
+  /* ── BADGE ── */
+  .badge{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:99px;font-size:11.5px;font-weight:500;}
+  .badge-success{background:var(--primary-light);color:var(--primary);}
+  .badge-warning{background:var(--accent-light);color:#b45309;}
+  .badge-danger{background:var(--danger-light);color:var(--danger);}
+  .badge-info{background:var(--info-light);color:#0369a1;}
+  .badge-gray{background:#f1f5f9;color:#475569;}
+  .badge-purple{background:var(--purple-light);color:var(--purple);}
+  .status-dot{width:6px;height:6px;border-radius:50%;background:currentColor;}
+
+  /* ── TABLE ── */
+  table{width:100%;border-collapse:collapse;}
+  thead th{padding:10px 14px;text-align:left;background:var(--bg);font-size:12px;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:.5px;border-bottom:1px solid var(--border);white-space:nowrap;}
+  tbody td{padding:11px 14px;border-bottom:1px solid var(--border);font-size:13px;vertical-align:middle;}
+  tbody tr:last-child td{border-bottom:none;}
+  tbody tr:hover{background:#fafbfc;}
+  .action-btns{display:flex;gap:5px;}
+  .icon-btn{width:30px;height:30px;display:flex;align-items:center;justify-content:center;border-radius:var(--radius-sm);cursor:pointer;border:1px solid var(--border);background:var(--white);transition:all .16s;}
+  .icon-btn svg{width:14px;height:14px;}
+  .icon-btn.edit svg{color:var(--accent);}
+  .icon-btn.delete svg{color:var(--danger);}
+  .icon-btn.edit:hover{background:var(--accent-light);border-color:var(--accent);}
+  .icon-btn.delete:hover{background:var(--danger-light);border-color:var(--danger);}
+
+  /* ── INFO BOX ── */
+  .info-box{display:flex;gap:12px;padding:14px;border-radius:var(--radius-sm);font-size:13px;margin-bottom:16px;}
+  .info-box svg{width:17px;height:17px;flex-shrink:0;margin-top:1px;}
+  .info-box.blue{background:var(--info-light);color:#0369a1;}
+  .info-box.green{background:var(--primary-light);color:var(--primary);}
+  .info-box.amber{background:var(--accent-light);color:#b45309;}
+  .info-box.red{background:var(--danger-light);color:var(--danger);}
+
+  /* ── LOGO UPLOAD ── */
+  .logo-upload-area{border:2px dashed var(--border);border-radius:var(--radius);padding:28px;text-align:center;cursor:pointer;transition:.18s;position:relative;}
+  .logo-upload-area:hover{border-color:var(--primary);background:var(--primary-light);}
+  .logo-upload-area svg{width:36px;height:36px;color:var(--text-muted);margin-bottom:10px;}
+  .logo-upload-area p{font-size:13px;color:var(--text-muted);}
+  .logo-upload-area input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;}
+  .logo-preview{width:100px;height:100px;border-radius:var(--radius);border:1px solid var(--border);object-fit:contain;background:var(--bg);padding:8px;}
+
+  /* ── COLOR PICKER ── */
+  .color-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;}
+  .color-swatch{width:32px;height:32px;border-radius:50%;cursor:pointer;border:2px solid transparent;transition:.15s;flex-shrink:0;}
+  .color-swatch.selected,.color-swatch:hover{border-color:var(--text);transform:scale(1.1);}
+  .color-input-wrap{display:flex;align-items:center;gap:8px;}
+  .color-input-wrap input[type=color]{width:36px;height:36px;border:1px solid var(--border);border-radius:6px;cursor:pointer;padding:2px;}
+
+  /* ── PERMISSION MATRIX ── */
+  .perm-table{width:100%;border-collapse:collapse;font-size:13px;}
+  .perm-table th{padding:10px 12px;background:var(--bg);font-size:11.5px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:.4px;border-bottom:1px solid var(--border);text-align:center;}
+  .perm-table th:first-child{text-align:left;}
+  .perm-table td{padding:11px 12px;border-bottom:1px solid var(--border);text-align:center;}
+  .perm-table td:first-child{text-align:left;font-weight:600;}
+  .perm-table tr:last-child td{border-bottom:none;}
+  .perm-check{width:18px;height:18px;cursor:pointer;accent-color:var(--primary);}
+
+  /* ── ACTIVITY LOG ── */
+  .log-row{display:flex;gap:14px;padding:12px 0;border-bottom:1px solid var(--border);}
+  .log-row:last-child{border-bottom:none;}
+  .log-icon{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+  .log-icon.create{background:var(--primary-light);}
+  .log-icon.create svg{color:var(--primary);}
+  .log-icon.update{background:var(--accent-light);}
+  .log-icon.update svg{color:var(--accent);}
+  .log-icon.delete{background:var(--danger-light);}
+  .log-icon.delete svg{color:var(--danger);}
+  .log-icon.login{background:var(--info-light);}
+  .log-icon.login svg{color:var(--info);}
+  .log-icon svg{width:16px;height:16px;}
+  .log-content{flex:1;}
+  .log-action{font-size:13.5px;font-weight:600;color:var(--text);}
+  .log-meta{font-size:12px;color:var(--text-muted);margin-top:2px;}
+  .log-time{font-size:11.5px;color:var(--text-muted);white-space:nowrap;margin-top:4px;}
+
+  /* ── USER CARD ── */
+  .user-card{display:flex;align-items:center;gap:14px;padding:14px;border:1px solid var(--border);border-radius:var(--radius);margin-bottom:10px;background:var(--white);transition:.15s;}
+  .user-card:hover{box-shadow:var(--shadow-sm);}
+  .user-avatar{width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;color:#fff;flex-shrink:0;}
+  .user-info{flex:1;}
+  .user-name{font-size:14px;font-weight:600;color:var(--text);}
+  .user-email{font-size:12px;color:var(--text-muted);margin-top:1px;}
+  .user-meta{display:flex;gap:6px;margin-top:5px;flex-wrap:wrap;}
+
+  /* ── MODAL ── */
+  .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:200;display:flex;align-items:center;justify-content:center;padding:20px;opacity:0;pointer-events:none;transition:opacity .2s;}
+  .modal-overlay.open{opacity:1;pointer-events:all;}
+  .modal{background:var(--white);border-radius:12px;width:100%;max-width:600px;max-height:90vh;display:flex;flex-direction:column;box-shadow:var(--shadow-lg);transform:scale(.96);transition:transform .2s;}
+  .modal-overlay.open .modal{transform:scale(1);}
+  .modal-sm{max-width:440px;}
+  .modal-header{padding:18px 22px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+  .modal-title{font-size:16px;font-weight:700;color:var(--text);}
+  .modal-subtitle{font-size:12px;color:var(--text-muted);font-weight:400;margin-top:2px;}
+  .modal-close{width:32px;height:32px;display:flex;align-items:center;justify-content:center;border-radius:50%;cursor:pointer;border:none;background:var(--bg);transition:background .15s;}
+  .modal-close:hover{background:var(--danger-light);}
+  .modal-close svg{width:16px;height:16px;color:var(--text-muted);}
+  .modal-body{padding:22px;overflow-y:auto;flex:1;}
+  .modal-footer{padding:14px 22px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:10px;}
+
+  /* ── CONFIRM ── */
+  .confirm-modal{background:var(--white);border-radius:12px;width:100%;max-width:420px;padding:28px;box-shadow:var(--shadow-lg);text-align:center;transform:scale(.94);transition:transform .2s;}
+  .modal-overlay.open .confirm-modal{transform:scale(1);}
+  .confirm-icon{width:56px;height:56px;border-radius:50%;margin:0 auto 16px;display:flex;align-items:center;justify-content:center;}
+  .confirm-icon svg{width:28px;height:28px;}
+  .confirm-title{font-size:17px;font-weight:700;margin-bottom:8px;}
+  .confirm-msg{font-size:13.5px;color:var(--text-muted);margin-bottom:22px;line-height:1.6;}
+  .confirm-btns{display:flex;gap:10px;justify-content:center;}
+
+  /* ── TOAST ── */
+  .toast-container{position:fixed;bottom:24px;right:24px;z-index:999;display:flex;flex-direction:column;gap:8px;}
+  .toast{display:flex;align-items:center;gap:12px;padding:13px 18px;border-radius:var(--radius);background:var(--white);box-shadow:var(--shadow);border:1px solid var(--border);min-width:280px;animation:slideIn .3s ease-out;}
+  @keyframes slideIn{from{transform:translateX(40px);opacity:0;}to{transform:none;opacity:1;}}
+  .toast.success{border-left:4px solid var(--primary);}
+  .toast.error{border-left:4px solid var(--danger);}
+  .toast.info{border-left:4px solid var(--info);}
+  .toast-icon svg{width:18px;height:18px;}
+  .toast.success .toast-icon svg{color:var(--primary);}
+  .toast.error .toast-icon svg{color:var(--danger);}
+  .toast.info .toast-icon svg{color:var(--info);}
+  .toast-text{font-size:13.5px;font-weight:500;flex:1;}
+
+  /* ── LOGOUT ── */
+  .logout-overlay{position:fixed;inset:0;background:rgba(0,0,0,.50);z-index:9999;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .22s ease;}
+  .logout-overlay.open{opacity:1;pointer-events:all;}
+  .logout-modal{background:#fff;border-radius:20px;width:100%;max-width:400px;padding:36px 32px 28px;box-shadow:0 24px 60px rgba(0,0,0,.20);transform:scale(.92) translateY(12px);transition:transform .25s cubic-bezier(.34,1.56,.64,1),opacity .22s ease;opacity:0;text-align:center;font-family:'Plus Jakarta Sans',sans-serif;}
+  .logout-overlay.open .logout-modal{transform:scale(1) translateY(0);opacity:1;}
+  .logout-modal-icon{width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,#fee2e2,#fecaca);display:flex;align-items:center;justify-content:center;margin:0 auto 20px;}
+  .logout-modal-icon svg{width:30px;height:30px;color:#dc2626;}
+  .logout-modal h3{font-size:20px;font-weight:700;color:var(--text);margin-bottom:8px;}
+  .logout-modal p{font-size:13.5px;color:var(--text-muted);line-height:1.6;margin-bottom:28px;}
+  .logout-modal-btns{display:flex;gap:10px;}
+  .logout-btn-cancel{flex:1;padding:11px 0;border-radius:10px;border:1.5px solid var(--border);background:#fff;font-size:13.5px;font-weight:600;color:var(--text);cursor:pointer;transition:.16s;font-family:'Plus Jakarta Sans',sans-serif;}
+  .logout-btn-cancel:hover{background:var(--primary-light);border-color:var(--primary);color:var(--primary);}
+  .logout-btn-confirm{flex:1;padding:11px 0;border-radius:10px;border:none;background:#dc2626;color:#fff;font-size:13.5px;font-weight:600;cursor:pointer;transition:.16s;font-family:'Plus Jakarta Sans',sans-serif;display:flex;align-items:center;justify-content:center;gap:7px;}
+  .logout-btn-confirm:hover{background:#b91c1c;}
+  .logout-btn-confirm svg{width:15px;height:15px;}
+
+  /* ── MISC ── */
+  .divider{height:1px;background:var(--border);margin:20px 0;}
+  .text-muted{color:var(--text-muted);}
+  .fw-600{font-weight:600;}
+  .fw-700{font-weight:700;}
+  .text-primary{color:var(--primary);}
+  .text-danger{color:var(--danger);}
+  .gap-8{display:flex;gap:8px;flex-wrap:wrap;}
+  .mb-4{margin-bottom:16px;}
+  .mt-4{margin-top:16px;}
+  select.form-control{cursor:pointer;}
+  .test-btn{display:inline-flex;align-items:center;gap:5px;padding:6px 12px;border-radius:var(--radius-sm);border:1px solid var(--primary);background:var(--primary-light);color:var(--primary);font-size:12.5px;font-weight:600;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;transition:.15s;}
+  .test-btn:hover{background:var(--primary);color:#fff;}
+  .copy-btn{display:inline-flex;align-items:center;gap:5px;padding:6px 10px;border-radius:var(--radius-sm);border:1px solid var(--border);background:var(--bg);color:var(--text-muted);font-size:12px;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;transition:.15s;}
+  .copy-btn:hover{background:var(--border);}
+  .input-group{display:flex;gap:0;}
+  .input-group .form-control{border-radius:var(--radius-sm) 0 0 var(--radius-sm);flex:1;}
+  .input-group .btn{border-radius:0 var(--radius-sm) var(--radius-sm) 0;}
+  .stats-mini{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:20px;}
+  .stat-mini-card{background:var(--bg);border:1px solid var(--border);border-radius:var(--radius-sm);padding:14px;text-align:center;}
+  .stat-mini-val{font-size:20px;font-weight:700;color:var(--text);}
+  .stat-mini-lbl{font-size:11.5px;color:var(--text-muted);margin-top:2px;}
+  .pill-group{display:flex;gap:6px;flex-wrap:wrap;}
+  .pill{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;background:var(--primary-light);color:var(--primary);font-size:12.5px;font-weight:500;}
+  .pill button{background:none;border:none;cursor:pointer;color:currentColor;display:flex;line-height:1;padding:0;}
+  .pill button svg{width:13px;height:13px;}
+
+  /* ── COMPLAINT FLOATING BTN ── */
+  #complaintFab {
+    position: fixed; bottom: 28px; right: 28px; z-index: 8000;
+    width: 52px; height: 52px; border-radius: 50%;
+    background: var(--primary); color: #fff; border: none; cursor: pointer;
+    box-shadow: 0 6px 24px rgba(26,107,58,.35);
+    display: flex; align-items: center; justify-content: center;
+    transition: all .2s; font-family: 'Plus Jakarta Sans', sans-serif;
+  }
+  #complaintFab:hover { background: var(--primary-dark); transform: scale(1.1); }
+  #complaintFab svg { width: 22px; height: 22px; }
+  #fabTooltip {
+    position: fixed; bottom: 90px; right: 28px; z-index: 8001;
+    background: var(--text); color: #fff; font-size: 12px; font-weight: 600;
+    padding: 5px 12px; border-radius: 8px; white-space: nowrap;
+    opacity: 0; pointer-events: none; transition: opacity .2s;
+  }
+  #complaintFab:hover + #fabTooltip,
+  #fabTooltip:hover { opacity: 1; }
+
+  /* ── COMPLAINT OVERLAY ── */
+  .cm-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,.48);
+    backdrop-filter: blur(3px); z-index: 9000;
+    display: flex; align-items: center; justify-content: center; padding: 20px;
+    opacity: 0; pointer-events: none; transition: opacity .22s;
+  }
+  .cm-overlay.open { opacity: 1; pointer-events: all; }
+  .cm-box {
+    background: #fff; border-radius: 18px; width: 100%; max-width: 540px;
+    max-height: 92vh; display: flex; flex-direction: column;
+    box-shadow: 0 24px 60px rgba(0,0,0,.20);
+    transform: scale(.94) translateY(10px);
+    transition: transform .26s cubic-bezier(.34,1.56,.64,1), opacity .22s;
+    opacity: 0;
+  }
+  .cm-overlay.open .cm-box { transform: scale(1) translateY(0); opacity: 1; }
+  .cm-head {
+    padding: 18px 22px 16px; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .cm-head-left { display: flex; align-items: center; gap: 11px; }
+  .cm-head-icon {
+    width: 36px; height: 36px; border-radius: 10px;
+    background: var(--primary-light); display: flex; align-items: center; justify-content: center;
+  }
+  .cm-head-icon svg { width: 18px; height: 18px; color: var(--primary); }
+  .cm-head-title { font-size: 15px; font-weight: 700; color: var(--text); }
+  .cm-head-sub { font-size: 11.5px; color: var(--text-muted); margin-top: 1px; }
+  .cm-close {
+    width: 30px; height: 30px; border-radius: 50%; border: none;
+    background: var(--bg); cursor: pointer; display: flex; align-items: center; justify-content: center;
+    transition: background .15s;
+  }
+  .cm-close:hover { background: var(--danger-light); }
+  .cm-close svg { width: 14px; height: 14px; color: var(--text-muted); }
+  .cm-body { padding: 20px 22px; overflow-y: auto; flex: 1; }
+  .cm-foot {
+    padding: 14px 22px; border-top: 1px solid var(--border);
+    display: flex; justify-content: flex-end; gap: 10px;
+  }
+  .cm-btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 9px 18px; border-radius: 9px;
+    font-size: 13px; font-weight: 600; cursor: pointer;
+    border: none; transition: all .16s;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+  }
+  .cm-btn svg { width: 14px; height: 14px; }
+  .cm-btn-cancel { background: var(--bg); color: var(--text); border: 1px solid var(--border); }
+  .cm-btn-cancel:hover { background: var(--border); }
+  .cm-btn-submit { background: var(--primary); color: #fff; box-shadow: 0 4px 14px rgba(26,107,58,.22); }
+  .cm-btn-submit:hover { background: var(--primary-dark); }
+  .cm-fg { display: flex; flex-direction: column; gap: 5px; margin-bottom: 14px; }
+  .cm-label { font-size: 12px; font-weight: 600; color: var(--text-muted); }
+  .cm-label .req { color: var(--danger); }
+  .cm-input, .cm-select, .cm-textarea {
+    padding: 9px 12px; border: 1.5px solid var(--border); border-radius: 9px;
+    font-size: 13.5px; outline: none; transition: all .15s;
+    background: #fff; color: var(--text); font-family: 'Plus Jakarta Sans', sans-serif; width: 100%;
+  }
+  .cm-input:focus, .cm-select:focus, .cm-textarea:focus {
+    border-color: var(--primary); box-shadow: 0 0 0 3px rgba(26,107,58,.10);
+  }
+  .cm-input.err, .cm-select.err, .cm-textarea.err { border-color: var(--danger); }
+  .cm-textarea { resize: vertical; min-height: 90px; }
+  .cm-err { font-size: 11.5px; color: var(--danger); display: none; margin-top: 3px; }
+  .cm-err.show { display: block; }
+  .cm-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .cm-full { grid-column: 1 / -1; }
+  .cm-priority-row { display: flex; gap: 8px; }
+  .cm-prio {
+    flex: 1; display: flex; align-items: center; gap: 6px;
+    padding: 8px 12px; border-radius: 9px; border: 1.5px solid var(--border);
+    cursor: pointer; font-size: 12.5px; font-weight: 500; transition: all .15s;
+  }
+  .cm-prio.sel { border-color: var(--primary); background: var(--primary-light); }
+  .cm-prio.sel-red { border-color: var(--danger); background: var(--danger-light); }
+  .cm-char { font-size: 11px; color: var(--text-muted); text-align: right; }
+
+  /* success */
+  .cm-success { text-align: center; padding: 10px 0 4px; }
+  .cm-success-ring {
+    width: 72px; height: 72px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--primary), #4C7A52);
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 18px; box-shadow: 0 10px 30px rgba(26,107,58,.28);
+  }
+  @keyframes cmPop { 0%{transform:scale(.4);opacity:0} 70%{transform:scale(1.08)} 100%{transform:scale(1);opacity:1} }
+  .cm-success-ring { animation: cmPop .45s cubic-bezier(.34,1.56,.64,1); }
+  .cm-success-ring svg { width: 32px; height: 32px; color: #fff; }
+  .cm-ticket-box {
+    background: var(--primary-light); border-radius: 10px;
+    padding: 14px 16px; text-align: left; margin: 16px 0;
+  }
+  .cm-ticket-row { display: flex; justify-content: space-between; font-size: 12.5px; padding: 4px 0; }
+  .cm-ticket-label { color: var(--text-muted); }
+  .cm-ticket-val { font-weight: 600; color: var(--text); }
+
+</style>
+</head>
+<body>
+
+<!-- ══════════════ SIDEBAR ══════════════ -->
+<aside style="width:300px;flex-shrink:0;display:flex;flex-direction:column;height:100vh;position:fixed;top:0;left:0;background:#1F3A2C;box-shadow:4px 0 20px rgba(0,0,0,.18);z-index:100;">
+
+  <!-- Brand -->
+  <div style="padding:28px 24px 20px;border-bottom:1px solid rgba(255,255,255,.1)">
+    <div style="display:flex;align-items:center;gap:12px">
+      <div style="width:44px;height:44px;border-radius:16px;overflow:hidden;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.15);flex-shrink:0;">
+        <img src="logo.png" alt="Logo" style="width:44px;height:44px;object-fit:cover;" onerror="this.style.display='none';document.getElementById('ss-logo-fb').style.display='flex';">
+        <span id="ss-logo-fb" style="display:none;width:100%;height:100%;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:15px;font-family:'Plus Jakarta Sans',sans-serif">SF</span>
+      </div>
+      <div>
+        <p style="font-family:'Fraunces',serif;font-size:16px;font-weight:600;color:#fff;line-height:1.2">Soha Food <span style="color:#F0CE89">Industries</span></p>
+        <p style="font-size:11px;color:rgba(255,255,255,.5);margin-top:2px;letter-spacing:.03em">Rice Mill Management</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mill switcher -->
+  <div style="padding:12px 16px;border-bottom:1px solid rgba(255,255,255,.08)">
+    <div class="loc-dropdown" id="ssLocDropdown">
+      <div class="loc-trigger" onclick="toggleSsLocDD()">
+        <div class="loc-trigger-left">
+          <span class="loc-trigger-dot"></span>
+          <span class="loc-trigger-name" id="ssLocName">Head Office</span>
+        </div>
+        <svg class="loc-trigger-chevron" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+      </div>
+      <div class="loc-menu" id="ssLocMenu">
+        <div class="loc-option selected" onclick="selectSsLoc(this,'Head Office')"><span class="opt-dot"></span>Head Office<svg class="opt-check" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg></div>
+        <div class="loc-option" onclick="selectSsLoc(this,'Soha Auto Unit 1')"><span class="opt-dot"></span>Soha Auto Unit 1<svg class="opt-check" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg></div>
+        <div class="loc-option" onclick="selectSsLoc(this,'Soha Auto Unit 2')"><span class="opt-dot"></span>Soha Auto Unit 2<svg class="opt-check" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg></div>
+        <div class="loc-option" onclick="selectSsLoc(this,'Vai Vai Auto')"><span class="opt-dot"></span>Vai Vai Auto<svg class="opt-check" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg></div>
+</div>
+    </div>
+  </div>
+
+  <!-- Nav -->
+  <nav style="flex:1;overflow-y:auto;padding:16px 0;" id="ss-nav-scroll">
+    <a href="dashboard.html" class="menu-item"><i data-lucide="layout-dashboard"></i> Dashboard</a>
+
+    <p class="menu-group-title" style="padding:20px 18px 4px">Contacts</p>
+    <a href="customer-module.html" class="menu-item"><i data-lucide="users"></i> Customers <span class="badge">248</span></a>
+    <a href="suppliers.html" class="menu-item"><i data-lucide="truck"></i> Suppliers</a>
+    <a href="contact-groups.html" class="menu-item"><i data-lucide="folder-tree"></i> Contact Groups</a>
+
+    <p class="menu-group-title" style="padding:20px 18px 4px">Inventory</p>
+    <a href="item-categories.html" class="menu-item"><i data-lucide="tags"></i> Item Categories</a>
+    <a href="items-module.html" class="menu-item"><i data-lucide="package"></i> Items</a>
+    <a href="units-module.html" class="menu-item"><i data-lucide="ruler"></i> Units</a>
+    <a href="godowns-module.html" class="menu-item"><i data-lucide="warehouse"></i> Godowns</a>
+    <a href="stock-transfer.html" class="menu-item"><i data-lucide="arrow-left-right"></i> Stock Transfer</a>
+    <a href="damage-entry.html" class="menu-item"><i data-lucide="alert-triangle"></i> Damage Entry</a>
+    <a href="stock-adjustment.html" class="menu-item"><i data-lucide="sliders-horizontal"></i> Stock Adjustment</a>
+
+    <p class="menu-group-title" style="padding:20px 18px 4px">Transactions</p>
+    <a href="purchase-module.html" class="menu-item"><i data-lucide="shopping-cart"></i> Purchase</a>
+    <a href="purchase-return.html" class="menu-item"><i data-lucide="undo-2"></i> Purchase Return</a>
+    <a href="sales-module.html" class="menu-item"><i data-lucide="receipt"></i> Sales</a>
+    <a href="sales-orders-module.html" class="menu-item"><i data-lucide="clipboard-list"></i> Sales Orders</a>
+    <a href="sales-return.html" class="menu-item"><i data-lucide="corner-up-left"></i> Sales Return</a>
+    <a href="pos-module.html" class="menu-item"><i data-lucide="store"></i> POS</a>
+    <a href="payments-received-module.html" class="menu-item"><i data-lucide="arrow-down-circle"></i> Payments Received</a>
+    <a href="payments-sent.html" class="menu-item"><i data-lucide="arrow-up-circle"></i> Payments Sent</a>
+    <a href="contra-entry.html" class="menu-item"><i data-lucide="repeat"></i> Contra Entry</a>
+    <a href="journal-entry.html" class="menu-item"><i data-lucide="book-open"></i> Journal Entry</a>
+
+    <p class="menu-group-title" style="padding:20px 18px 4px">Production</p>
+    <a href="working-orders.html" class="menu-item"><i data-lucide="settings-2"></i> Working Orders</a>
+    <a href="finished-product.html" class="menu-item"><i data-lucide="package-check"></i> Finished Products</a>
+    <a href="production-report.html" class="menu-item"><i data-lucide="bar-chart-3"></i> Production Report</a>
+
+    <p class="menu-group-title" style="padding:20px 18px 4px">Rent Milling</p>
+    <a href="rent-purchase.html" class="menu-item"><i data-lucide="log-in"></i> Rent Purchase</a>
+    <a href="rent-sale.html" class="menu-item"><i data-lucide="log-out"></i> Rent Sale</a>
+    <a href="rent-adjustment.html" class="menu-item"><i data-lucide="sliders-horizontal"></i> Rent Adjustment</a>
+    <a href="rent-voucher.html" class="menu-item"><i data-lucide="file-text"></i> Rent Voucher</a>
+    <a href="rent-report.html" class="menu-item"><i data-lucide="bar-chart-2"></i> Rent Report</a>
+
+    <p class="menu-group-title" style="padding:20px 18px 4px">Spare Parts</p>
+    <a href="parts-catalog-module.html" class="menu-item"><i data-lucide="wrench"></i> Parts Catalog</a>
+    <a href="issue-purchase.html" class="menu-item"><i data-lucide="package-plus"></i> Issue / Purchase</a>
+    <a href="maintenance-log.html" class="menu-item"><i data-lucide="wrench"></i> Maintenance Log</a>
+
+    <p class="menu-group-title" style="padding:20px 18px 4px;display:flex;align-items:center">Gate Pass <span class="new-pill-sb">NEW</span></p>
+    <a href="vehicle-entry.html" class="menu-item"><i data-lucide="truck"></i> Vehicle Entry</a>
+    <a href="vehicle-exit.html" class="menu-item"><i data-lucide="log-out"></i> Vehicle Exit</a>
+    <a href="weighbridge.html" class="menu-item"><i data-lucide="scale"></i> Weighbridge</a>
+    <a href="gate-pass-history.html" class="menu-item"><i data-lucide="history"></i> Gate Pass History</a>
+
+    <p class="menu-group-title" style="padding:20px 18px 4px;display:flex;align-items:center">Attendance <span class="new-pill-sb">NEW</span></p>
+    <a href="device-sync.html" class="menu-item"><i data-lucide="fingerprint"></i> Device Sync</a>
+    <a href="daily-attendance-module.html" class="menu-item"><i data-lucide="calendar-check"></i> Daily Attendance</a>
+    <a href="roster.html" class="menu-item"><i data-lucide="calendar-days"></i> Roster</a>
+    <a href="timesheet.html" class="menu-item"><i data-lucide="clock"></i> Timesheet</a>
+
+    <p class="menu-group-title" style="padding:20px 18px 4px">Payroll &amp; HR</p>
+    <a href="departments.html" class="menu-item"><i data-lucide="building-2"></i> Departments</a>
+    <a href="designations.html" class="menu-item"><i data-lucide="id-card"></i> Designations</a>
+    <a href="shifts.html" class="menu-item"><i data-lucide="sun"></i> Shifts</a>
+    <a href="employees.html" class="menu-item"><i data-lucide="user-round"></i> Employees</a>
+    <a href="advance-bonus.html" class="menu-item"><i data-lucide="hand-coins"></i> Advance &amp; Bonus</a>
+    <a href="salary-generation-module.html" class="menu-item"><i data-lucide="wallet"></i> Salary Generation</a>
+    <a href="labour-bills.html" class="menu-item"><i data-lucide="hard-hat"></i> Labour Bills</a>
+
+    <p class="menu-group-title" style="padding:20px 18px 4px">Accounts</p>
+    <a href="chart-of-accounts.html" class="menu-item"><i data-lucide="layers"></i> Chart of Accounts</a>
+    <a href="ledgers.html" class="menu-item"><i data-lucide="book"></i> Ledgers</a>
+    <a href="daybook-module.html" class="menu-item"><i data-lucide="calendar"></i> Day Book</a>
+    <a href="trial-balance.html" class="menu-item"><i data-lucide="scale-3d"></i> Trial Balance</a>
+    <a href="detail-trial-balance.html" class="menu-item"><i data-lucide="file-spreadsheet"></i> Detail Trial Balance</a>
+    <a href="balance-sheet.html" class="menu-item"><i data-lucide="landmark"></i> Balance Sheet</a>
+    <a href="profit-loss-module.html" class="menu-item"><i data-lucide="trending-up"></i> Profit &amp; Loss</a>
+
+    <p class="menu-group-title" style="padding:20px 18px 4px">Reports</p>
+    <a href="stock-report-module.html" class="menu-item"><i data-lucide="boxes"></i> Stock Report</a>
+    <a href="sales-purchase-module.html" class="menu-item"><i data-lucide="line-chart"></i> Sales &amp; Purchase</a>
+    <a href="payroll-report.html" class="menu-item"><i data-lucide="file-bar-chart"></i> Payroll Report</a>
+
+    <p class="menu-group-title" style="padding:20px 18px 4px">Communication</p>
+    <a href="sms-settings.html" class="menu-item"><i data-lucide="message-square"></i> SMS Settings</a>
+    <a href="notifications-module.html" class="menu-item"><i data-lucide="bell"></i> Notifications <span class="badge">12</span></a>
+    <a href="complaint-module.html" class="menu-item"><i data-lucide="ticket"></i> Complaints / Support <span class="badge" id="sidebarOpenCount">3</span></a>
+
+    <p class="menu-group-title" style="padding:20px 18px 4px">Administration</p>
+    <a href="users-roles.html" class="menu-item"><i data-lucide="shield-check"></i> Users &amp; Roles</a>
+    <a href="mills-branches.html" class="menu-item"><i data-lucide="map-pin"></i> Mills &amp; Branches</a>
+    <a href="activity-log.html" class="menu-item"><i data-lucide="activity"></i> Activity Log</a>
+    <a href="system-settings.html" class="menu-item active-item"><i data-lucide="settings"></i> System Settings</a>
+
+    <div style="height:24px"></div>
+  </nav>
+
+  <!-- User -->
+  <div class="sidebar-user">
+    <div class="sidebar-user-avatar">SF</div>
+    <div>
+      <div class="sidebar-user-name">Soha Food Industries</div>
+      <div class="sidebar-user-role">Super Admin</div>
+    </div>
+    <div class="sidebar-user-logout" onclick="openLogoutModal()">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+    </div>
+  </div>
+  <div class="sidebar-copyright">
+    <p>Developed by <span class="dev-name">Tanjim Patwary</span><br>
+    Software Version <strong style="color:rgba(255,255,255,.45)">1.0.0</strong> &nbsp;·&nbsp; © <span id="ss-copy-year"></span> All rights reserved</p>
+  </div>
+</aside>
+
+<!-- ══════════════ TOPBAR ══════════════ -->
+<header class="topbar">
+  <nav class="topbar-breadcrumb">
+    <span>Administration</span>
+    <span>›</span>
+    <span class="current">System Settings</span>
+  </nav>
+  <div class="topbar-quick">
+    <button class="btn-quick" onclick="saveCurrentPanel()">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"/></svg>
+      Save Changes
+    </button>
+    <button class="btn-quick green" onclick="showToast('All settings saved successfully!','success')">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+      Save All
+    </button>
+  </div>
+</header>
+
+<!-- ══════════════ MAIN ══════════════ -->
+<main class="main">
+  <div class="settings-layout">
+
+    <!-- ── Settings Side Nav ── -->
+    <aside class="settings-sidenav">
+      <div class="sidenav-section-title">General</div>
+      <div class="sidenav-item active" onclick="showPanel('company')" id="nav-company">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
+        Company Info
+      </div>
+      <div class="sidenav-item" onclick="showPanel('mills')" id="nav-mills">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+        Mills & Branches
+      </div>
+      <div class="sidenav-item" onclick="showPanel('appearance')" id="nav-appearance">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01"/></svg>
+        Appearance
+      </div>
+      <div class="sidenav-item" onclick="showPanel('localization')" id="nav-localization">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129"/></svg>
+        Localization
+      </div>
+
+      <div class="sidenav-section-title">Users & Security</div>
+      <div class="sidenav-item" onclick="showPanel('users')" id="nav-users">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+        User Management
+        <span class="sidenav-badge">8</span>
+      </div>
+      <div class="sidenav-item" onclick="showPanel('roles')" id="nav-roles">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+        Roles & Permissions
+      </div>
+      <div class="sidenav-item" onclick="showPanel('security')" id="nav-security">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+        Security
+      </div>
+
+      <div class="sidenav-section-title">Integrations</div>
+      <div class="sidenav-item" onclick="showPanel('sms')" id="nav-sms">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/></svg>
+        SMS Gateway
+      </div>
+      <div class="sidenav-item" onclick="showPanel('attendance')" id="nav-attendance">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 11c0 3.517-1.009 6.799-2.753 9.571m-3.44-2.04l.054-.09A13.916 13.916 0 008 11a4 4 0 118 0c0 1.017-.07 2.019-.203 3m-2.118 6.844A21.88 21.88 0 0015.171 17m3.839 1.132c.645-2.266.99-4.659.99-7.132A8 8 0 008 4.07M3 15.364c.64-1.319 1-2.8 1-4.364 0-1.457.39-2.823 1.07-4"/></svg>
+        Attendance Device
+      </div>
+      <div class="sidenav-item" onclick="showPanel('email')" id="nav-email">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+        Email (SMTP)
+      </div>
+
+      <div class="sidenav-section-title">Operations</div>
+      <div class="sidenav-item" onclick="showPanel('invoice')" id="nav-invoice">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+        Invoice & Numbering
+      </div>
+      <div class="sidenav-item" onclick="showPanel('gatepass')" id="nav-gatepass">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 5v2m0 4v2m0 4v2M5 5a2 2 0 00-2 2v3a2 2 0 110 4v3a2 2 0 002 2h14a2 2 0 002-2v-3a2 2 0 110-4V7a2 2 0 00-2-2H5z"/></svg>
+        Gate Pass
+      </div>
+      <div class="sidenav-item" onclick="showPanel('payroll')" id="nav-payroll">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+        Payroll
+      </div>
+      <div class="sidenav-item" onclick="showPanel('backup')" id="nav-backup">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4m0 5c0 2.21-3.582 4-8 4s-8-1.79-8-4"/></svg>
+        Backup & Data
+      </div>
+      <div class="sidenav-item" onclick="showPanel('activity')" id="nav-activity">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+        Activity Log
+      </div>
+    </aside>
+
+    <!-- ════════════ SETTINGS PANELS ════════════ -->
+    <div class="settings-body">
+
+      <!-- ── 1. COMPANY INFO ── -->
+      <div class="settings-panel active" id="panel-company">
+        <div class="section-header">
+          <h2><svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg> Company Information</h2>
+          <p>Basic company details printed on all invoices, receipts, and reports.</p>
+        </div>
+
+        <!-- Logo & Name -->
+        <div class="card">
+          <div class="card-header"><div class="card-title"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg> Logo & Branding</div></div>
+          <div class="card-body">
+            <div style="display:grid;grid-template-columns:auto 1fr;gap:24px;align-items:start">
+              <div>
+                <img src="" alt="Logo Preview" class="logo-preview" id="logoPreview" onerror="this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22100%22 height=%22100%22%3E%3Crect width=%22100%22 height=%22100%22 fill=%22%23e8f5ee%22 rx=%2210%22/%3E%3Ctext x=%2250%22 y=%2260%22 font-family=%22Arial%22 font-size=%2220%22 fill=%22%231a6b3a%22 text-anchor=%22middle%22%3ESF%3C/text%3E%3C/svg%3E'">
+                <div style="margin-top:8px">
+                  <div class="logo-upload-area" style="padding:12px 16px">
+                    <input type="file" accept="image/*" onchange="previewLogo(this)">
+                    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" style="width:20px;height:20px;margin:0 0 4px"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+                    <p style="font-size:11.5px">Upload Logo</p>
+                  </div>
+                </div>
+              </div>
+              <div class="form-grid">
+                <div class="form-group">
+                  <label>Company Name (English) <span class="req">*</span></label>
+                  <input type="text" class="form-control" value="Soha Food Industries Ltd.">
+                </div>
+                <div class="form-group">
+                  <label>Company Name (Bangla)</label>
+                  <input type="text" class="form-control" value="সোহা ফুড ইন্ডাস্ট্রিজ লিমিটেড">
+                </div>
+                <div class="form-group">
+                  <label>Tagline / Slogan</label>
+                  <input type="text" class="form-control" value="Quality Rice, Trusted Milling">
+                </div>
+                <div class="form-group">
+                  <label>Business Type</label>
+                  <select class="form-control">
+                    <option selected>Rice Mill & Processing</option>
+                    <option>Wholesale Trading</option>
+                    <option>Manufacturing</option>
+                  </select>
+                </div>
+                <div class="form-group full">
+                  <label>Address (Head Office)</label>
+                  <textarea class="form-control" rows="2">Narayanganj, Dhaka Division, Bangladesh</textarea>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="card-footer"><button class="btn btn-outline btn-sm" onclick="showToast('Changes discarded','info')">Discard</button><button class="btn btn-primary btn-sm" onclick="showToast('Company info saved!','success')">Save Changes</button></div>
+        </div>
+
+        <!-- Contact & Legal -->
+        <div class="card">
+          <div class="card-header"><div class="card-title"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/></svg> Contact & Legal</div></div>
+          <div class="card-body">
+            <div class="form-grid">
+              <div class="form-group">
+                <label>Phone (Primary) <span class="req">*</span></label>
+                <input type="text" class="form-control" value="+880 1711-000001">
+              </div>
+              <div class="form-group">
+                <label>Phone (Secondary)</label>
+                <input type="text" class="form-control" value="+880 1711-000002">
+              </div>
+              <div class="form-group">
+                <label>Email</label>
+                <input type="email" class="form-control" value="info@sohafoods.com.bd">
+              </div>
+              <div class="form-group">
+                <label>Website</label>
+                <input type="text" class="form-control" value="www.sohafoods.com.bd">
+              </div>
+              <div class="form-group">
+                <label>Trade License No.</label>
+                <input type="text" class="form-control" value="TL-NAR-2024-00123">
+              </div>
+              <div class="form-group">
+                <label>TIN / Tax ID</label>
+                <input type="text" class="form-control" value="123456789">
+              </div>
+              <div class="form-group">
+                <label>BIN / VAT Reg No.</label>
+                <input type="text" class="form-control" value="987654321">
+              </div>
+              <div class="form-group">
+                <label>Bank Account (Default)</label>
+                <input type="text" class="form-control" value="Sonali Bank — 01234567890">
+              </div>
+              <div class="form-group full">
+                <label>Invoice Footer Note</label>
+                <textarea class="form-control" rows="2">Thank you for your business! Goods once sold are not returnable without prior notice.</textarea>
+              </div>
+            </div>
+          </div>
+          <div class="card-footer"><button class="btn btn-outline btn-sm" onclick="showToast('Changes discarded','info')">Discard</button><button class="btn btn-primary btn-sm" onclick="showToast('Contact info saved!','success')">Save Changes</button></div>
+        </div>
+      </div>
+
+      <!-- ── 2. MILLS & BRANCHES ── -->
+      <div class="settings-panel" id="panel-mills">
+        <div class="section-header">
+          <h2><svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/></svg> Mills & Branches</h2>
+          <p>Manage all mill locations. Each mill has its own data scope and settings.</p>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16"/></svg> Mill Locations</div>
+            <button class="btn btn-primary btn-sm" onclick="openModal('millModal')">
+              <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+              Add Mill
+            </button>
+          </div>
+          <table>
+            <thead><tr><th>#</th><th>Mill Name</th><th>Type</th><th>Address</th><th>Phone</th><th>Manager</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody id="millsBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ── 3. APPEARANCE ── -->
+      <div class="settings-panel" id="panel-appearance">
+        <div class="section-header">
+          <h2><svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01"/></svg> Appearance</h2>
+          <p>Customize the look and feel of the ERP interface.</p>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/></svg> Theme Color</div></div>
+          <div class="card-body">
+            <label style="margin-bottom:10px;display:block">Primary Color</label>
+            <div class="color-row">
+              <div class="color-swatch selected" style="background:#1a6b3a" onclick="selectColor(this,'#1a6b3a')" title="Forest Green"></div>
+              <div class="color-swatch" style="background:#1e40af" onclick="selectColor(this,'#1e40af')" title="Royal Blue"></div>
+              <div class="color-swatch" style="background:#7c3aed" onclick="selectColor(this,'#7c3aed')" title="Purple"></div>
+              <div class="color-swatch" style="background:#b45309" onclick="selectColor(this,'#b45309')" title="Amber"></div>
+              <div class="color-swatch" style="background:#dc2626" onclick="selectColor(this,'#dc2626')" title="Red"></div>
+              <div class="color-swatch" style="background:#0e7490" onclick="selectColor(this,'#0e7490')" title="Teal"></div>
+              <div class="color-swatch" style="background:#374151" onclick="selectColor(this,'#374151')" title="Slate"></div>
+              <div class="color-input-wrap">
+                <input type="color" value="#1a6b3a" id="customColor" oninput="selectCustomColor(this.value)">
+                <span style="font-size:12.5px;color:var(--text-muted)">Custom</span>
+              </div>
+            </div>
+          </div>
+          <div class="card-footer"><button class="btn btn-primary btn-sm" onclick="showToast('Theme color saved!','success')">Apply Theme</button></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 5a1 1 0 011-1h14a1 1 0 011 1v2a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM4 13a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H5a1 1 0 01-1-1v-6zM16 13a1 1 0 011-1h2a1 1 0 011 1v6a1 1 0 01-1 1h-2a1 1 0 01-1-1v-6z"/></svg> Display Options</div></div>
+          <div class="card-body">
+            <div class="toggle-row">
+              <div class="toggle-info"><div class="toggle-label">Compact Sidebar</div><div class="toggle-desc">Show only icons in the sidebar navigation (hover to expand)</div></div>
+              <label class="toggle-switch"><input type="checkbox"><div class="toggle-track"><div class="toggle-thumb"></div></div></label>
+            </div>
+            <div class="toggle-row">
+              <div class="toggle-info"><div class="toggle-label">Show Quick Actions in Topbar</div><div class="toggle-desc">Display Received / Payment / Purchase / Sales quick action buttons</div></div>
+              <label class="toggle-switch"><input type="checkbox" checked><div class="toggle-track"><div class="toggle-thumb"></div></div></label>
+            </div>
+            <div class="toggle-row">
+              <div class="toggle-info"><div class="toggle-label">DataTables Pagination</div><div class="toggle-desc">Enable server-side paginated tables for faster loading</div></div>
+              <label class="toggle-switch"><input type="checkbox" checked><div class="toggle-track"><div class="toggle-thumb"></div></div></label>
+            </div>
+            <div class="toggle-row">
+              <div class="toggle-info"><div class="toggle-label">Dark Mode</div><div class="toggle-desc">Enable dark interface (Beta)</div></div>
+              <label class="toggle-switch"><input type="checkbox"><div class="toggle-track"><div class="toggle-thumb"></div></div></label>
+            </div>
+          </div>
+          <div class="card-footer"><button class="btn btn-primary btn-sm" onclick="showToast('Display settings saved!','success')">Save Display Options</button></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg> Report & Print Layout</div></div>
+          <div class="card-body">
+            <div class="form-grid">
+              <div class="form-group"><label>Paper Size</label><select class="form-control"><option selected>A4</option><option>Letter</option><option>A5</option></select></div>
+              <div class="form-group"><label>Default Orientation</label><select class="form-control"><option selected>Portrait</option><option>Landscape</option></select></div>
+              <div class="form-group"><label>Font Size (Reports)</label><select class="form-control"><option>10pt</option><option selected>11pt</option><option>12pt</option></select></div>
+              <div class="form-group"><label>Show Watermark</label><select class="form-control"><option>None</option><option selected>Company Logo</option><option>DRAFT text</option></select></div>
+            </div>
+          </div>
+          <div class="card-footer"><button class="btn btn-primary btn-sm" onclick="showToast('Print layout saved!','success')">Save Layout</button></div>
+        </div>
+      </div>
+
+      <!-- ── 4. LOCALIZATION ── -->
+      <div class="settings-panel" id="panel-localization">
+        <div class="section-header">
+          <h2><svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129"/></svg> Localization</h2>
+          <p>Language, timezone, currency, and date format settings.</p>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9"/></svg> Regional Settings</div></div>
+          <div class="card-body">
+            <div class="form-grid">
+              <div class="form-group"><label>Default Language <span class="req">*</span></label><select class="form-control"><option selected>English (EN)</option><option>বাংলা (BN)</option></select></div>
+              <div class="form-group"><label>Timezone <span class="req">*</span></label><select class="form-control"><option selected>Asia/Dhaka (UTC+6)</option><option>Asia/Kolkata</option><option>UTC</option></select></div>
+              <div class="form-group"><label>Currency <span class="req">*</span></label><select class="form-control"><option selected>BDT — Bangladeshi Taka (৳)</option><option>USD — US Dollar ($)</option><option>EUR — Euro (€)</option></select></div>
+              <div class="form-group"><label>Currency Symbol</label><input type="text" class="form-control" value="৳"></div>
+              <div class="form-group"><label>Date Format</label><select class="form-control"><option selected>DD/MM/YYYY</option><option>YYYY-MM-DD</option><option>MM/DD/YYYY</option><option>DD-MMM-YYYY</option></select></div>
+              <div class="form-group"><label>Time Format</label><select class="form-control"><option selected>12-hour (hh:mm A)</option><option>24-hour (HH:mm)</option></select></div>
+              <div class="form-group"><label>Number Format</label><select class="form-control"><option selected>1,00,000.00 (South Asian)</option><option>100,000.00 (International)</option></select></div>
+              <div class="form-group"><label>First Day of Week</label><select class="form-control"><option selected>Sunday</option><option>Monday</option><option>Saturday</option></select></div>
+              <div class="form-group"><label>Fiscal Year Start</label><select class="form-control"><option selected>July 1</option><option>January 1</option><option>April 1</option></select></div>
+              <div class="form-group"><label>Weight Unit (Default)</label><select class="form-control"><option selected>Kilogram (Kg)</option><option>Maund (Mound)</option><option>Ton</option></select></div>
+            </div>
+          </div>
+          <div class="card-footer"><button class="btn btn-outline btn-sm" onclick="showToast('Changes discarded','info')">Discard</button><button class="btn btn-primary btn-sm" onclick="showToast('Localization settings saved!','success')">Save Settings</button></div>
+        </div>
+      </div>
+
+      <!-- ── 5. USER MANAGEMENT ── -->
+      <div class="settings-panel" id="panel-users">
+        <div class="section-header">
+          <h2><svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/></svg> User Management</h2>
+          <p>Add, view, and manage system users with role-based access control.</p>
+        </div>
+        <div class="stats-mini">
+          <div class="stat-mini-card"><div class="stat-mini-val">8</div><div class="stat-mini-lbl">Total Users</div></div>
+          <div class="stat-mini-card"><div class="stat-mini-val" style="color:var(--primary)">6</div><div class="stat-mini-lbl">Active</div></div>
+          <div class="stat-mini-card"><div class="stat-mini-val" style="color:var(--danger)">2</div><div class="stat-mini-lbl">Inactive</div></div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/></svg> System Users</div>
+            <button class="btn btn-primary btn-sm" onclick="openModal('userModal')">
+              <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"/></svg>
+              Add User
+            </button>
+          </div>
+          <div style="padding:16px;" id="usersBody"></div>
+        </div>
+      </div>
+
+      <!-- ── 6. ROLES & PERMISSIONS ── -->
+      <div class="settings-panel" id="panel-roles">
+        <div class="section-header">
+          <h2><svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg> Roles & Permissions</h2>
+          <p>Define what each role can see and do. Powered by Spatie Permissions.</p>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/></svg> Permission Matrix</div>
+            <div class="gap-8">
+              <select class="form-control" style="width:180px" onchange="showToast('Loading role permissions...','info')">
+                <option>Super Admin</option>
+                <option>Head Office Manager</option>
+                <option>Mill Manager</option>
+                <option>Accountant</option>
+                <option>HR / Payroll Officer</option>
+                <option>Gate / Security Staff</option>
+                <option>Production Staff</option>
+                <option>Sales / Purchase Staff</option>
+              </select>
+              <button class="btn btn-primary btn-sm" onclick="showToast('Permissions saved!','success')">Save Permissions</button>
+            </div>
+          </div>
+          <div style="overflow-x:auto">
+            <table class="perm-table">
+              <thead>
+                <tr><th>Module</th><th>View</th><th>Create</th><th>Edit</th><th>Delete</th><th>Export</th><th>Approve</th></tr>
+              </thead>
+              <tbody id="permBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── 7. SECURITY ── -->
+      <div class="settings-panel" id="panel-security">
+        <div class="section-header">
+          <h2><svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg> Security Settings</h2>
+          <p>Password policy, login restrictions, and 2FA configuration.</p>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"/></svg> Password Policy</div></div>
+          <div class="card-body">
+            <div class="form-grid">
+              <div class="form-group"><label>Minimum Password Length</label><input type="number" class="form-control" value="8" min="6" max="32"></div>
+              <div class="form-group"><label>Password Expiry (Days)</label><input type="number" class="form-control" value="90" placeholder="0 = never expire"></div>
+            </div>
+            <div style="margin-top:16px">
+              <div class="toggle-row">
+                <div class="toggle-info"><div class="toggle-label">Require Uppercase Letters</div><div class="toggle-desc">Password must contain at least one uppercase letter</div></div>
+                <label class="toggle-switch"><input type="checkbox" checked><div class="toggle-track"><div class="toggle-thumb"></div></div></label>
+              </div>
+              <div class="toggle-row">
+                <div class="toggle-info"><div class="toggle-label">Require Numbers</div><div class="toggle-desc">Password must contain at least one number</div></div>
+                <label class="toggle-switch"><input type="checkbox" checked><div class="toggle-track"><div class="toggle-thumb"></div></div></label>
+              </div>
+              <div class="toggle-row">
+                <div class="toggle-info"><div class="toggle-label">Require Special Characters</div><div class="toggle-desc">Password must contain symbols like !@#$%</div></div>
+                <label class="toggle-switch"><input type="checkbox"><div class="toggle-track"><div class="toggle-thumb"></div></div></label>
+              </div>
+            </div>
+          </div>
+          <div class="card-footer"><button class="btn btn-primary btn-sm" onclick="showToast('Password policy saved!','success')">Save Policy</button></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"/></svg> Login & Session</div></div>
+          <div class="card-body">
+            <div class="form-grid">
+              <div class="form-group"><label>Max Login Attempts</label><input type="number" class="form-control" value="5"><div class="form-hint">Account locked after this many failed attempts</div></div>
+              <div class="form-group"><label>Lockout Duration (Minutes)</label><input type="number" class="form-control" value="30"></div>
+              <div class="form-group"><label>Session Timeout (Minutes)</label><input type="number" class="form-control" value="120"><div class="form-hint">Auto-logout after inactivity period</div></div>
+              <div class="form-group"><label>Remember Me Duration (Days)</label><input type="number" class="form-control" value="30"></div>
+            </div>
+            <div style="margin-top:16px">
+              <div class="toggle-row">
+                <div class="toggle-info"><div class="toggle-label">Two-Factor Authentication (2FA)</div><div class="toggle-desc">Require OTP via SMS for Super Admin & Head Office logins</div></div>
+                <label class="toggle-switch"><input type="checkbox"><div class="toggle-track"><div class="toggle-thumb"></div></div></label>
+              </div>
+              <div class="toggle-row">
+                <div class="toggle-info"><div class="toggle-label">Single Device Login</div><div class="toggle-desc">Block concurrent sessions — log out other devices on new login</div></div>
+                <label class="toggle-switch"><input type="checkbox"><div class="toggle-track"><div class="toggle-thumb"></div></div></label>
+              </div>
+              <div class="toggle-row">
+                <div class="toggle-info"><div class="toggle-label">Force HTTPS</div><div class="toggle-desc">Redirect all HTTP requests to HTTPS</div></div>
+                <label class="toggle-switch"><input type="checkbox" checked><div class="toggle-track"><div class="toggle-thumb"></div></div></label>
+              </div>
+            </div>
+          </div>
+          <div class="card-footer"><button class="btn btn-primary btn-sm" onclick="showToast('Security settings saved!','success')">Save Settings</button></div>
+        </div>
+      </div>
+
+      <!-- ── 8. SMS GATEWAY ── -->
+      <div class="settings-panel" id="panel-sms">
+        <div class="section-header">
+          <h2><svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/></svg> SMS Gateway</h2>
+          <p>Configure SMS provider for transaction alerts, OTP, and bulk messaging.</p>
+        </div>
+        <div class="info-box blue">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          <span>Supported Gateways: <strong>Bulk SMS BD</strong>, <strong>SSL Wireless</strong>, <strong>Infobip</strong>. Alphanumeric Sender ID supported for Bangladesh.</span>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/></svg> API Configuration</div></div>
+          <div class="card-body">
+            <div class="form-grid">
+              <div class="form-group"><label>SMS Provider <span class="req">*</span></label><select class="form-control"><option selected>Bulk SMS BD</option><option>SSL Wireless</option><option>Infobip</option><option>Custom API</option></select></div>
+              <div class="form-group"><label>Sender ID (Alphanumeric)</label><input type="text" class="form-control" value="SohaFoods"><div class="form-hint">Max 11 characters, no spaces</div></div>
+              <div class="form-group full">
+                <label>API URL <span class="req">*</span></label>
+                <div class="input-group"><input type="text" class="form-control" value="https://bulksmsbd.net/api/smsapi"><button class="btn btn-outline btn-sm" onclick="showToast('Copied to clipboard!','success')">Copy</button></div>
+              </div>
+              <div class="form-group"><label>API Key / Username <span class="req">*</span></label><input type="password" class="form-control" value="••••••••••••••••"></div>
+              <div class="form-group"><label>API Secret / Password</label><input type="password" class="form-control" value="••••••••••••••••"></div>
+              <div class="form-group"><label>Remaining Balance</label><input type="text" class="form-control" value="4,280 SMS" readonly></div>
+              <div class="form-group" style="align-self:end">
+                <div style="display:flex;gap:8px">
+                  <button class="test-btn" onclick="testSMS()"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" style="width:14px;height:14px"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>Send Test SMS</button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="card-footer"><button class="btn btn-outline btn-sm" onclick="checkSMSBalance()">Check Balance</button><button class="btn btn-primary btn-sm" onclick="showToast('SMS settings saved!','success')">Save SMS Settings</button></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg> SMS Triggers</div></div>
+          <div class="card-body">
+            <div class="toggle-row"><div class="toggle-info"><div class="toggle-label">Sale Invoice Created</div><div class="toggle-desc">Send SMS to customer when sales invoice is created</div></div><label class="toggle-switch"><input type="checkbox" checked><div class="toggle-track"><div class="toggle-thumb"></div></div></label></div>
+            <div class="toggle-row"><div class="toggle-info"><div class="toggle-label">Payment Received</div><div class="toggle-desc">Notify customer when payment is recorded</div></div><label class="toggle-switch"><input type="checkbox" checked><div class="toggle-track"><div class="toggle-thumb"></div></div></label></div>
+            <div class="toggle-row"><div class="toggle-info"><div class="toggle-label">Gate Pass Generated</div><div class="toggle-desc">Send gate pass number to driver/supplier</div></div><label class="toggle-switch"><input type="checkbox" checked><div class="toggle-track"><div class="toggle-thumb"></div></div></label></div>
+            <div class="toggle-row"><div class="toggle-info"><div class="toggle-label">Salary Paid</div><div class="toggle-desc">Send salary credit confirmation to employee</div></div><label class="toggle-switch"><input type="checkbox"><div class="toggle-track"><div class="toggle-thumb"></div></div></label></div>
+            <div class="toggle-row"><div class="toggle-info"><div class="toggle-label">OTP for 2FA Login</div><div class="toggle-desc">Send one-time password during 2-factor login</div></div><label class="toggle-switch"><input type="checkbox"><div class="toggle-track"><div class="toggle-thumb"></div></div></label></div>
+            <div class="toggle-row"><div class="toggle-info"><div class="toggle-label">Due Payment Reminder</div><div class="toggle-desc">Auto-remind customers about overdue invoices</div></div><label class="toggle-switch"><input type="checkbox" checked><div class="toggle-track"><div class="toggle-thumb"></div></div></label></div>
+          </div>
+          <div class="card-footer"><button class="btn btn-primary btn-sm" onclick="showToast('SMS triggers saved!','success')">Save Triggers</button></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h7"/></svg> SMS Templates</div><button class="btn btn-primary btn-sm" onclick="showToast('Template added!','success')">Add Template</button></div>
+          <div class="card-body">
+            <div style="display:flex;flex-direction:column;gap:12px" id="smsTemplates"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── 9. ATTENDANCE DEVICE ── -->
+      <div class="settings-panel" id="panel-attendance">
+        <div class="section-header">
+          <h2><svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 11c0 3.517-1.009 6.799-2.753 9.571m-3.44-2.04l.054-.09A13.916 13.916 0 008 11a4 4 0 118 0c0 1.017-.07 2.019-.203 3m-2.118 6.844A21.88 21.88 0 0015.171 17m3.839 1.132c.645-2.266.99-4.659.99-7.132A8 8 0 008 4.07M3 15.364c.64-1.319 1-2.8 1-4.364 0-1.457.39-2.823 1.07-4"/></svg> Attendance Device Integration</h2>
+          <p>Connect ZKTeco / eSSL biometric devices for automatic attendance sync.</p>
+        </div>
+        <div class="info-box green">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          <span>Supported Devices: <strong>ZKTeco K40, K50, uFace series</strong> and <strong>eSSL E9</strong>. Connection via SDK or ADMS protocol.</span>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 3H5a2 2 0 00-2 2v4m6-6h10a2 2 0 012 2v4M9 3v18m0 0h10a2 2 0 002-2V9M9 21H5a2 2 0 01-2-2V9m0 0h18"/></svg> Registered Devices</div>
+            <button class="btn btn-primary btn-sm" onclick="openModal('deviceModal')">
+              <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+              Add Device
+            </button>
+          </div>
+          <table>
+            <thead><tr><th>#</th><th>Device Name</th><th>Brand/Model</th><th>IP Address</th><th>Port</th><th>Mill</th><th>Last Sync</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody id="devicesBody"></tbody>
+          </table>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg> Sync Settings</div></div>
+          <div class="card-body">
+            <div class="form-grid">
+              <div class="form-group"><label>Auto Sync Interval</label><select class="form-control"><option>Every 5 minutes</option><option selected>Every 15 minutes</option><option>Every 30 minutes</option><option>Every hour</option><option>Manual only</option></select></div>
+              <div class="form-group"><label>Sync Method</label><select class="form-control"><option selected>ADMS (Push from device)</option><option>SDK Pull (Laravel)</option><option>Both</option></select></div>
+              <div class="form-group"><label>Sync Queue Driver</label><select class="form-control"><option selected>Database</option><option>Redis</option></select></div>
+              <div class="form-group"><label>Late Threshold (Minutes)</label><input type="number" class="form-control" value="15" placeholder="Minutes after shift start"><div class="form-hint">Punch after this = marked Late</div></div>
+              <div class="form-group"><label>Early Leave Threshold (Minutes)</label><input type="number" class="form-control" value="30"></div>
+              <div class="form-group"><label>Overtime Threshold (Minutes)</label><input type="number" class="form-control" value="30"></div>
+            </div>
+            <div style="margin-top:16px">
+              <div class="toggle-row"><div class="toggle-info"><div class="toggle-label">Auto Mark Absent</div><div class="toggle-desc">Mark employees absent if no punch found for the day</div></div><label class="toggle-switch"><input type="checkbox" checked><div class="toggle-track"><div class="toggle-thumb"></div></div></label></div>
+              <div class="toggle-row"><div class="toggle-info"><div class="toggle-label">Holiday Skip</div><div class="toggle-desc">Don't mark absent on government holidays</div></div><label class="toggle-switch"><input type="checkbox" checked><div class="toggle-track"><div class="toggle-thumb"></div></div></label></div>
+            </div>
+          </div>
+          <div class="card-footer">
+            <button class="test-btn" onclick="showToast('Syncing all devices...','info')"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" style="width:14px;height:14px"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg> Sync All Now</button>
+            <button class="btn btn-primary btn-sm" onclick="showToast('Attendance settings saved!','success')">Save Settings</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── 10. EMAIL (SMTP) ── -->
+      <div class="settings-panel" id="panel-email">
+        <div class="section-header">
+          <h2><svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg> Email (SMTP)</h2>
+          <p>Configure outgoing email server for sending reports and notifications.</p>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14M5 12a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v4a2 2 0 01-2 2M5 12a2 2 0 00-2 2v4a2 2 0 002 2h14a2 2 0 002-2v-4a2 2 0 00-2-2m-2-4h.01M17 16h.01"/></svg> SMTP Configuration</div></div>
+          <div class="card-body">
+            <div class="form-grid">
+              <div class="form-group"><label>Mail Driver</label><select class="form-control"><option selected>SMTP</option><option>Mailgun</option><option>SES</option><option>Sendgrid</option></select></div>
+              <div class="form-group"><label>Encryption</label><select class="form-control"><option selected>TLS</option><option>SSL</option><option>None</option></select></div>
+              <div class="form-group"><label>SMTP Host <span class="req">*</span></label><input type="text" class="form-control" value="mail.sohafoods.com.bd"></div>
+              <div class="form-group"><label>SMTP Port <span class="req">*</span></label><input type="number" class="form-control" value="587"></div>
+              <div class="form-group"><label>Username <span class="req">*</span></label><input type="email" class="form-control" value="no-reply@sohafoods.com.bd"></div>
+              <div class="form-group"><label>Password <span class="req">*</span></label><input type="password" class="form-control" value="••••••••••••"></div>
+              <div class="form-group"><label>From Name</label><input type="text" class="form-control" value="Soha Food Industries"></div>
+              <div class="form-group"><label>From Email</label><input type="email" class="form-control" value="no-reply@sohafoods.com.bd"></div>
+            </div>
+          </div>
+          <div class="card-footer">
+            <button class="test-btn" onclick="showToast('Test email sent to admin@sohafoods.com.bd','success')"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" style="width:14px;height:14px"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg> Send Test Email</button>
+            <button class="btn btn-primary btn-sm" onclick="showToast('SMTP settings saved!','success')">Save Settings</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── 11. INVOICE & NUMBERING ── -->
+      <div class="settings-panel" id="panel-invoice">
+        <div class="section-header">
+          <h2><svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg> Invoice & Auto-Numbering</h2>
+          <p>Configure invoice prefix, starting numbers, and document formats.</p>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 20l4-16m2 16l4-16M6 9h14M4 15h14"/></svg> Number Series</div></div>
+          <div class="card-body">
+            <div class="info-box amber">
+              <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+              <span>Format: <strong>PREFIX-MILLCODE-YEAR-SEQUENCE</strong> &nbsp;·&nbsp; Example: <code>SAL-M1-2026-00312</code></span>
+            </div>
+            <table>
+              <thead><tr><th>Document Type</th><th>Prefix</th><th>Current Number</th><th>Pad Length</th><th>Preview</th></tr></thead>
+              <tbody id="numberingBody"></tbody>
+            </table>
+          </div>
+          <div class="card-footer"><button class="btn btn-primary btn-sm" onclick="showToast('Number series saved!','success')">Save Numbering</button></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg> Invoice Defaults</div></div>
+          <div class="card-body">
+            <div class="form-grid">
+              <div class="form-group"><label>Default Payment Terms</label><select class="form-control"><option>Cash on Delivery</option><option selected>Net 7 Days</option><option>Net 15 Days</option><option>Net 30 Days</option></select></div>
+              <div class="form-group"><label>Default Tax Rate (%)</label><input type="number" class="form-control" value="0" min="0" max="100"></div>
+              <div class="form-group"><label>Default Discount Type</label><select class="form-control"><option selected>Percentage (%)</option><option>Fixed Amount (৳)</option></select></div>
+              <div class="form-group"><label>Invoice Due Warning (Days)</label><input type="number" class="form-control" value="3"><div class="form-hint">Show warning N days before due date</div></div>
+            </div>
+            <div style="margin-top:16px">
+              <div class="toggle-row"><div class="toggle-info"><div class="toggle-label">Auto-Generate Gate Pass from Sales Invoice</div><div class="toggle-desc">When a sale is confirmed, automatically create a gate pass entry</div></div><label class="toggle-switch"><input type="checkbox" checked><div class="toggle-track"><div class="toggle-thumb"></div></div></label></div>
+              <div class="toggle-row"><div class="toggle-info"><div class="toggle-label">Show Bangla Numbers on Invoice</div><div class="toggle-desc">Print amounts in Bangla numerals on PDF invoices</div></div><label class="toggle-switch"><input type="checkbox"><div class="toggle-track"><div class="toggle-thumb"></div></div></label></div>
+              <div class="toggle-row"><div class="toggle-info"><div class="toggle-label">Print QR Code on Gate Pass</div><div class="toggle-desc">Embed QR code for mobile vehicle scan on gate pass printout</div></div><label class="toggle-switch"><input type="checkbox" checked><div class="toggle-track"><div class="toggle-thumb"></div></div></label></div>
+            </div>
+          </div>
+          <div class="card-footer"><button class="btn btn-primary btn-sm" onclick="showToast('Invoice defaults saved!','success')">Save Defaults</button></div>
+        </div>
+      </div>
+
+      <!-- ── 12. GATE PASS ── -->
+      <div class="settings-panel" id="panel-gatepass">
+        <div class="section-header">
+          <h2><svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 5v2m0 4v2m0 4v2M5 5a2 2 0 00-2 2v3a2 2 0 110 4v3a2 2 0 002 2h14a2 2 0 002-2v-3a2 2 0 110-4V7a2 2 0 00-2-2H5z"/></svg> Gate Pass Settings</h2>
+          <p>Configure gate pass format, weighbridge integration, and print layout.</p>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/></svg> Gate Pass Configuration</div></div>
+          <div class="card-body">
+            <div class="form-grid">
+              <div class="form-group"><label>Gate Pass Prefix <span class="req">*</span></label><input type="text" class="form-control" value="GP"><div class="form-hint">Example: GP-MILL1-2026-00123</div></div>
+              <div class="form-group"><label>Auto-Expire After (Hours)</label><input type="number" class="form-control" value="24"><div class="form-hint">Gate pass invalidated after this duration</div></div>
+              <div class="form-group"><label>Vehicle Types Allowed</label><div class="pill-group mt-4" id="vehicleTypePills"></div></div>
+              <div class="form-group"><label>Required Fields</label>
+                <div style="display:flex;flex-direction:column;gap:6px;margin-top:6px">
+                  <label style="display:flex;align-items:center;gap:8px;font-weight:400;color:var(--text)"><input type="checkbox" checked> Truck/Vehicle Number</label>
+                  <label style="display:flex;align-items:center;gap:8px;font-weight:400;color:var(--text)"><input type="checkbox" checked> Driver Name & Mobile</label>
+                  <label style="display:flex;align-items:center;gap:8px;font-weight:400;color:var(--text)"><input type="checkbox" checked> Sender / Receiver</label>
+                  <label style="display:flex;align-items:center;gap:8px;font-weight:400;color:var(--text)"><input type="checkbox"> Gross Weight (Scale)</label>
+                </div>
+              </div>
+              <div class="form-group full">
+                <div class="toggle-row"><div class="toggle-info"><div class="toggle-label">Weighbridge Integration</div><div class="toggle-desc">Auto-fill Gross Weight from Scale-Weight module on gate entry</div></div><label class="toggle-switch"><input type="checkbox" checked><div class="toggle-track"><div class="toggle-thumb"></div></div></label></div>
+                <div class="toggle-row"><div class="toggle-info"><div class="toggle-label">QR Code on Print</div><div class="toggle-desc">Embed scannable QR code linking to gate pass record</div></div><label class="toggle-switch"><input type="checkbox" checked><div class="toggle-track"><div class="toggle-thumb"></div></div></label></div>
+                <div class="toggle-row"><div class="toggle-info"><div class="toggle-label">Signature Box on Printout</div><div class="toggle-desc">Include authorized officer signature area on printed pass</div></div><label class="toggle-switch"><input type="checkbox" checked><div class="toggle-track"><div class="toggle-thumb"></div></div></label></div>
+                <div class="toggle-row"><div class="toggle-info"><div class="toggle-label">A5 Print Format</div><div class="toggle-desc">Use A5 (half-page) instead of A4 for gate pass printout</div></div><label class="toggle-switch"><input type="checkbox"><div class="toggle-track"><div class="toggle-thumb"></div></div></label></div>
+              </div>
+            </div>
+          </div>
+          <div class="card-footer"><button class="btn btn-primary btn-sm" onclick="showToast('Gate pass settings saved!','success')">Save Settings</button></div>
+        </div>
+      </div>
+
+      <!-- ── 13. PAYROLL ── -->
+      <div class="settings-panel" id="panel-payroll">
+        <div class="section-header">
+          <h2><svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"/></svg> Payroll Settings</h2>
+          <p>Configure salary calculation rules, deductions, and payslip format.</p>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg> Salary Calculation</div></div>
+          <div class="card-body">
+            <div class="form-grid">
+              <div class="form-group"><label>Pay Period</label><select class="form-control"><option selected>Monthly</option><option>Bi-monthly</option><option>Weekly</option></select></div>
+              <div class="form-group"><label>Salary Month Start Day</label><input type="number" class="form-control" value="1" min="1" max="28"><div class="form-hint">Day of month salary period begins</div></div>
+              <div class="form-group"><label>Working Hours/Day</label><input type="number" class="form-control" value="8"></div>
+              <div class="form-group"><label>Working Days/Month</label><input type="number" class="form-control" value="26"></div>
+              <div class="form-group"><label>Overtime Rate (×)</label><input type="number" class="form-control" value="1.5" step="0.1"><div class="form-hint">Multiplier of hourly rate for overtime</div></div>
+              <div class="form-group"><label>Late Deduction (৳/day)</label><input type="number" class="form-control" value="100"></div>
+              <div class="form-group"><label>Absent Deduction Method</label><select class="form-control"><option selected>Per Day (Basic ÷ Working Days)</option><option>Fixed Amount per Day</option></select></div>
+              <div class="form-group"><label>Grace Period (Minutes)</label><input type="number" class="form-control" value="10"><div class="form-hint">No late mark within this window</div></div>
+            </div>
+            <div style="margin-top:16px">
+              <div class="toggle-row"><div class="toggle-info"><div class="toggle-label">Include Weekly Holiday in Salary</div><div class="toggle-desc">Friday (or configured day off) counts as paid day</div></div><label class="toggle-switch"><input type="checkbox" checked><div class="toggle-track"><div class="toggle-thumb"></div></div></label></div>
+              <div class="toggle-row"><div class="toggle-info"><div class="toggle-label">Auto-Deduct Advance from Salary</div><div class="toggle-desc">Automatically deduct pending advance loans during salary generation</div></div><label class="toggle-switch"><input type="checkbox" checked><div class="toggle-track"><div class="toggle-thumb"></div></div></label></div>
+              <div class="toggle-row"><div class="toggle-info"><div class="toggle-label">Hourly Employee Support</div><div class="toggle-desc">Enable hourly payroll calculation for production floor workers</div></div><label class="toggle-switch"><input type="checkbox" checked><div class="toggle-track"><div class="toggle-thumb"></div></div></label></div>
+            </div>
+          </div>
+          <div class="card-footer"><button class="btn btn-primary btn-sm" onclick="showToast('Payroll settings saved!','success')">Save Settings</button></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg> Bonus & Festival</div></div>
+          <div class="card-body">
+            <div class="form-grid">
+              <div class="form-group"><label>Eid Bonus Rate</label><select class="form-control"><option selected>1 Month Basic Salary</option><option>50% of Basic</option><option>Custom Amount</option></select></div>
+              <div class="form-group"><label>Number of Festival Bonuses/Year</label><input type="number" class="form-control" value="2"></div>
+              <div class="form-group"><label>Bonus Eligibility (Months Served)</label><input type="number" class="form-control" value="3"><div class="form-hint">Min months employed to qualify</div></div>
+              <div class="form-group"><label>Bonus Override Allowed By</label><select class="form-control"><option selected>Super Admin & HR Manager</option><option>Super Admin only</option></select></div>
+            </div>
+          </div>
+          <div class="card-footer"><button class="btn btn-primary btn-sm" onclick="showToast('Bonus settings saved!','success')">Save Bonus Settings</button></div>
+        </div>
+      </div>
+
+      <!-- ── 14. BACKUP & DATA ── -->
+      <div class="settings-panel" id="panel-backup">
+        <div class="section-header">
+          <h2><svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4m0 5c0 2.21-3.582 4-8 4s-8-1.79-8-4"/></svg> Backup & Data Management</h2>
+          <p>Schedule automated backups, manage storage, and restore data.</p>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"/></svg> Backup Configuration</div></div>
+          <div class="card-body">
+            <div class="form-grid">
+              <div class="form-group"><label>Auto Backup</label><select class="form-control"><option selected>Daily (3:00 AM)</option><option>Every 6 Hours</option><option>Weekly</option><option>Disabled</option></select></div>
+              <div class="form-group"><label>Backup Storage</label><select class="form-control"><option selected>Local Server + Cloud (S3)</option><option>Local Server Only</option><option>Cloud Only (S3)</option><option>Google Drive</option></select></div>
+              <div class="form-group"><label>Retention Period</label><select class="form-control"><option>7 Days</option><option selected>30 Days</option><option>90 Days</option><option>1 Year</option></select></div>
+              <div class="form-group"><label>Backup Compression</label><select class="form-control"><option selected>GZIP (.gz)</option><option>ZIP (.zip)</option><option>None</option></select></div>
+              <div class="form-group full"><label>Cloud Storage Path (S3)</label><input type="text" class="form-control" value="s3://sohafoods-erp-backup/daily/"></div>
+            </div>
+          </div>
+          <div class="card-footer">
+            <button class="btn btn-outline btn-sm" onclick="showToast('Manual backup started in background...','info')">
+              <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" style="width:14px;height:14px"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+              Backup Now
+            </button>
+            <button class="btn btn-primary btn-sm" onclick="showToast('Backup settings saved!','success')">Save Settings</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg> Recent Backups</div></div>
+          <table>
+            <thead><tr><th>Date & Time</th><th>Type</th><th>Size</th><th>Storage</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody id="backupBody"></tbody>
+          </table>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title" style="color:var(--danger)"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" style="color:var(--danger)"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg> Danger Zone</div></div>
+          <div class="card-body">
+            <div class="info-box red"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg><span>These actions are <strong>irreversible</strong>. A full backup will be created automatically before any destructive action.</span></div>
+            <div style="display:flex;flex-direction:column;gap:12px">
+              <div style="display:flex;align-items:center;justify-content:space-between;padding:14px;border:1px solid var(--border);border-radius:var(--radius-sm)">
+                <div><div style="font-size:13.5px;font-weight:600">Clear Activity Logs</div><div style="font-size:12px;color:var(--text-muted)">Delete all activity log records older than 90 days</div></div>
+                <button class="btn btn-outline btn-sm" onclick="openModal('dangerModal')">Clear Logs</button>
+              </div>
+              <div style="display:flex;align-items:center;justify-content:space-between;padding:14px;border:1px solid var(--border);border-radius:var(--radius-sm)">
+                <div><div style="font-size:13.5px;font-weight:600">Reset Demo Data</div><div style="font-size:12px;color:var(--text-muted)">Remove all sample/demo entries and reset sequences</div></div>
+                <button class="btn btn-outline btn-sm" onclick="openModal('dangerModal')">Reset Demo</button>
+              </div>
+              <div style="display:flex;align-items:center;justify-content:space-between;padding:14px;border:1px solid var(--danger-light);border-radius:var(--radius-sm);background:var(--danger-light)">
+                <div><div style="font-size:13.5px;font-weight:600;color:var(--danger)">Factory Reset</div><div style="font-size:12px;color:var(--danger)">Wipe ALL data and restore to initial state. Requires Super Admin password.</div></div>
+                <button class="btn btn-danger btn-sm" onclick="openModal('dangerModal')">Factory Reset</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── 15. ACTIVITY LOG ── -->
+      <div class="settings-panel" id="panel-activity">
+        <div class="section-header">
+          <h2><svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg> Activity Log</h2>
+          <p>Full audit trail — every Create, Update, and Delete action is recorded.</p>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg> Recent Activity</div>
+            <div class="gap-8">
+              <select class="form-control" style="width:150px"><option selected>All Users</option><option>Super Admin</option><option>Mill Manager 1</option><option>Accountant</option></select>
+              <select class="form-control" style="width:140px"><option selected>All Actions</option><option>Create</option><option>Update</option><option>Delete</option><option>Login</option></select>
+              <select class="form-control" style="width:140px"><option selected>All Modules</option><option>Purchase</option><option>Sales</option><option>Payroll</option><option>Settings</option></select>
+              <button class="btn btn-outline btn-sm" onclick="showToast('Exporting log...','info')">Export CSV</button>
+            </div>
+          </div>
+          <div style="padding:4px 0" id="activityBody"></div>
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:14px 20px;border-top:1px solid var(--border)">
+            <div style="font-size:13px;color:var(--text-muted)">Showing 10 of 1,284 activities</div>
+            <div style="display:flex;gap:4px">
+              <div style="width:32px;height:32px;display:flex;align-items:center;justify-content:center;border-radius:var(--radius-sm);cursor:pointer;border:1px solid var(--border);font-size:13px;background:var(--primary);color:#fff">1</div>
+              <div style="width:32px;height:32px;display:flex;align-items:center;justify-content:center;border-radius:var(--radius-sm);cursor:pointer;border:1px solid var(--border);font-size:13px;">2</div>
+              <div style="width:32px;height:32px;display:flex;align-items:center;justify-content:center;border-radius:var(--radius-sm);cursor:pointer;border:1px solid var(--border);font-size:13px;">3</div>
+              <div style="width:32px;height:32px;display:flex;align-items:center;justify-content:center;border-radius:var(--radius-sm);cursor:pointer;border:1px solid var(--border);font-size:13px;">›</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /settings-body -->
+  </div><!-- /settings-layout -->
+</main>
+
+<!-- ══════════ MODALS ══════════ -->
+
+<!-- Mill Modal -->
+<div class="modal-overlay" id="millModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div><div class="modal-title">Add Mill / Branch</div><div class="modal-subtitle">Fill in location details for the new mill</div></div>
+      <button class="modal-close" onclick="closeModal('millModal')"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group"><label>Mill Name (English) <span class="req">*</span></label><input type="text" class="form-control" placeholder="e.g. Soha Auto Unit 3"></div>
+        <div class="form-group"><label>Mill Name (Bangla)</label><input type="text" class="form-control" placeholder="বাংলা নাম"></div>
+        <div class="form-group"><label>Type <span class="req">*</span></label><select class="form-control"><option value="">— Select —</option><option>Head Office</option><option>Mill</option><option>Branch</option><option>Godown</option></select></div>
+        <div class="form-group"><label>Mill Code</label><input type="text" class="form-control" placeholder="e.g. M3"><div class="form-hint">Used in invoice numbering</div></div>
+        <div class="form-group full"><label>Address <span class="req">*</span></label><textarea class="form-control" rows="2" placeholder="Full address..."></textarea></div>
+        <div class="form-group"><label>Phone</label><input type="text" class="form-control" placeholder="+880..."></div>
+        <div class="form-group"><label>Manager Name</label><input type="text" class="form-control" placeholder="Manager name"></div>
+        <div class="form-group"><label>Manager User Account</label><select class="form-control"><option value="">— Link User —</option><option>Karim (Mill Manager)</option><option>Rahim (Mill Manager)</option></select></div>
+        <div class="form-group"><label>Status</label><select class="form-control"><option>Active</option><option>Inactive</option></select></div>
+        <div class="form-group"><label>Opening Date</label><input type="date" class="form-control"></div>
+      </div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-outline" onclick="closeModal('millModal')">Cancel</button><button class="btn btn-primary" onclick="showToast('Mill added!','success');closeModal('millModal')">Save Mill</button></div>
+  </div>
+</div>
+
+<!-- User Modal -->
+<div class="modal-overlay" id="userModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div><div class="modal-title">Add System User</div><div class="modal-subtitle">Create login credentials and assign role & mill access</div></div>
+      <button class="modal-close" onclick="closeModal('userModal')"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-section-title"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>Personal Info</div>
+        <div class="form-group"><label>Full Name <span class="req">*</span></label><input type="text" class="form-control" placeholder="User full name"></div>
+        <div class="form-group"><label>Username <span class="req">*</span></label><input type="text" class="form-control" placeholder="login_username"></div>
+        <div class="form-group"><label>Email <span class="req">*</span></label><input type="email" class="form-control" placeholder="user@sohafoods.com.bd"></div>
+        <div class="form-group"><label>Phone</label><input type="text" class="form-control" placeholder="+880..."></div>
+        <div class="form-section-title"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>Role & Access</div>
+        <div class="form-group"><label>Role <span class="req">*</span></label><select class="form-control"><option value="">— Select Role —</option><option>Super Admin</option><option>Head Office Manager</option><option>Mill Manager</option><option>Accountant</option><option>HR / Payroll Officer</option><option>Gate / Security Staff</option><option>Production Staff</option><option>Sales / Purchase Staff</option></select></div>
+        <div class="form-group"><label>Mill Access <span class="req">*</span></label><select class="form-control"><option>All Mills</option><option>Soha Auto Unit 1</option><option>Soha Auto Unit 2</option><option>Vai Vai Auto</option><option>Soha Auto Atob Unit</option></select></div>
+        <div class="form-section-title"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>Password</div>
+        <div class="form-group"><label>Password <span class="req">*</span></label><input type="password" class="form-control" placeholder="Min 8 characters"></div>
+        <div class="form-group"><label>Confirm Password <span class="req">*</span></label><input type="password" class="form-control" placeholder="Repeat password"></div>
+        <div class="form-group full">
+          <div class="toggle-row" style="padding:0"><div class="toggle-info"><div class="toggle-label">Force Change Password on First Login</div><div class="toggle-desc">User must set a new password after first login</div></div><label class="toggle-switch"><input type="checkbox" checked><div class="toggle-track"><div class="toggle-thumb"></div></div></label></div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-outline" onclick="closeModal('userModal')">Cancel</button><button class="btn btn-primary" onclick="showToast('User created!','success');closeModal('userModal')">Create User</button></div>
+  </div>
+</div>
+
+<!-- Device Modal -->
+<div class="modal-overlay" id="deviceModal">
+  <div class="modal modal-sm">
+    <div class="modal-header">
+      <div><div class="modal-title">Add Attendance Device</div><div class="modal-subtitle">ZKTeco / eSSL biometric terminal setup</div></div>
+      <button class="modal-close" onclick="closeModal('deviceModal')"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group"><label>Device Name <span class="req">*</span></label><input type="text" class="form-control" placeholder="e.g. Main Gate Terminal"></div>
+        <div class="form-group"><label>Brand / Model</label><select class="form-control"><option>ZKTeco K40</option><option>ZKTeco K50</option><option>ZKTeco uFace 202</option><option>eSSL E9</option><option>Other</option></select></div>
+        <div class="form-group"><label>IP Address <span class="req">*</span></label><input type="text" class="form-control" placeholder="192.168.1.201"></div>
+        <div class="form-group"><label>Port</label><input type="number" class="form-control" value="4370"></div>
+        <div class="form-group"><label>Connection Type</label><select class="form-control"><option selected>ADMS (Device Push)</option><option>SDK Pull</option></select></div>
+        <div class="form-group"><label>Assign to Mill <span class="req">*</span></label><select class="form-control"><option value="">— Select Mill —</option><option>Soha Auto Unit 1</option><option>Soha Auto Unit 2</option><option>Vai Vai Auto</option></select></div>
+        <div class="form-group full"><label>Device Serial No.</label><input type="text" class="form-control" placeholder="BXXXXXXXXXXXXX"></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('deviceModal')">Cancel</button>
+      <button class="btn btn-outline" onclick="showToast('Connecting to device...','info')">Test Connection</button>
+      <button class="btn btn-primary" onclick="showToast('Device added!','success');closeModal('deviceModal')">Save Device</button>
+    </div>
+  </div>
+</div>
+
+<!-- Danger Modal -->
+<div class="modal-overlay" id="dangerModal">
+  <div class="confirm-modal">
+    <div class="confirm-icon" style="background:var(--danger-light)"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" style="color:var(--danger)"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg></div>
+    <div class="confirm-title">Are You Sure?</div>
+    <div class="confirm-msg">This action is <strong>permanent</strong> and cannot be undone.<br>A full backup will be created before proceeding.</div>
+    <div style="margin-bottom:18px"><input type="password" class="form-control" placeholder="Enter Super Admin password to confirm"></div>
+    <div class="confirm-btns"><button class="btn btn-outline" onclick="closeModal('dangerModal')">Cancel</button><button class="btn btn-danger" onclick="showToast('Action completed','error');closeModal('dangerModal')">Confirm Action</button></div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- LOGOUT -->
+<div class="logout-overlay" id="logoutOverlay" onclick="if(event.target===this)closeLogoutModal()">
+  <div class="logout-modal">
+    <div class="logout-modal-icon"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg></div>
+    <h3>Sign Out?</h3>
+    <p>Are you sure you want to sign out?<br>Your current session will be ended.</p>
+    <div class="logout-modal-btns">
+      <button class="logout-btn-cancel" onclick="closeLogoutModal()">Cancel</button>
+      <button class="logout-btn-confirm"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>Sign Out</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── SIDEBAR ──
+function toggleSsLocDD(){document.getElementById('ssLocDropdown').classList.toggle('open');}
+function selectSsLoc(el,name){
+  document.querySelectorAll('#ssLocMenu .loc-option').forEach(o=>o.classList.remove('selected'));
+  el.classList.add('selected');
+  document.getElementById('ssLocName').textContent=name;
+  document.getElementById('ssLocDropdown').classList.remove('open');
+}
+document.addEventListener('click',e=>{const d=document.getElementById('ssLocDropdown');if(d&&!d.contains(e.target))d.classList.remove('open');});
+
+// ── PANEL SWITCHING ──
+function showPanel(name){
+  document.querySelectorAll('.settings-panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.sidenav-item').forEach(i=>i.classList.remove('active'));
+  document.getElementById('panel-'+name).classList.add('active');
+  document.getElementById('nav-'+name).classList.add('active');
+  document.getElementById('nav-'+name).scrollIntoView({block:'nearest'});
+}
+
+// ── MODALS ──
+function openModal(id){document.getElementById(id).classList.add('open');}
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+document.querySelectorAll('.modal-overlay').forEach(o=>o.addEventListener('click',e=>{if(e.target===o)o.classList.remove('open');}));
+
+// ── LOGOUT ──
+function openLogoutModal(){document.getElementById('logoutOverlay').classList.add('open');}
+function closeLogoutModal(){document.getElementById('logoutOverlay').classList.remove('open');}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeLogoutModal();});
+
+// ── TOAST ──
+function showToast(msg,type='success'){
+  const c=document.getElementById('toastContainer');
+  const t=document.createElement('div');
+  t.className=`toast ${type}`;
+  const icons={success:`<svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>`,error:`<svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>`,info:`<svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>`};
+  t.innerHTML=`<div class="toast-icon">${icons[type]||icons.info}</div><div class="toast-text">${msg}</div>`;
+  c.appendChild(t);setTimeout(()=>t.remove(),3500);
+}
+
+function saveCurrentPanel(){showToast('Settings saved successfully!','success');}
+function testSMS(){showToast('Test SMS sent to +880 1711-000001','success');}
+function checkSMSBalance(){showToast('Balance: 4,280 SMS credits remaining','info');}
+
+// ── LOGO PREVIEW ──
+function previewLogo(inp){
+  const r=new FileReader();
+  r.onload=e=>document.getElementById('logoPreview').src=e.target.result;
+  if(inp.files[0])r.readAsDataURL(inp.files[0]);
+}
+
+// ── COLOR ──
+function selectColor(el,hex){
+  document.querySelectorAll('.color-swatch').forEach(s=>s.classList.remove('selected'));
+  el.classList.add('selected');
+  document.documentElement.style.setProperty('--primary',hex);
+  showToast('Theme color applied!','success');
+}
+function selectCustomColor(hex){
+  document.querySelectorAll('.color-swatch').forEach(s=>s.classList.remove('selected'));
+  document.documentElement.style.setProperty('--primary',hex);
+}
+
+// ── DATA ──
+const millsData=[
+  {id:1,name:'Head Office',type:'Head Office',address:'Narayanganj, Dhaka',phone:'+880 1711-000001',manager:'Super Admin',status:'active'},
+  {id:2,name:'Soha Auto Unit 1',type:'Mill',address:'Taripur, Pulhat, Dinajpur',phone:'+880 1711-000002',manager:'Karim Ahmed',status:'active'},
+  {id:3,name:'Soha Auto Unit 2',type:'Mill',address:'Taripur, Pulhat, Dinajpur',phone:'+880 1711-000003',manager:'Rahim Ali',status:'active'},
+  {id:4,name:'Vai Vai Auto',type:'Mill',address:'Narayanganj',phone:'+880 1711-000004',manager:'Hasan Khan',status:'active'},
+  {id:5,name:'Soha Auto Atob Unit',type:'Mill',address:'Dinajpur',phone:'+880 1711-000005',manager:'Jalal Uddin',status:'inactive'},
+];
+const usersData=[
+  {name:'Super Admin',email:'admin@sohafoods.com.bd',role:'Super Admin',mill:'Head Office',status:'active',color:'#1a6b3a',init:'SA'},
+  {name:'Karim Ahmed',email:'karim@sohafoods.com.bd',role:'Mill Manager',mill:'Soha Auto Unit 1',status:'active',color:'#0ea5e9',init:'KA'},
+  {name:'Rahim Ali',email:'rahim@sohafoods.com.bd',role:'Mill Manager',mill:'Soha Auto Unit 2',status:'active',color:'#7c3aed',init:'RA'},
+  {name:'Fatema Khanam',email:'fatema@sohafoods.com.bd',role:'Accountant',mill:'Head Office',status:'active',color:'#f59e0b',init:'FK'},
+  {name:'Jalal Uddin',email:'jalal@sohafoods.com.bd',role:'HR / Payroll Officer',mill:'Head Office',status:'active',color:'#dc2626',init:'JU'},
+  {name:'Rafi Islam',email:'rafi@sohafoods.com.bd',role:'Gate / Security Staff',mill:'Soha Auto Unit 1',status:'active',color:'#0e7490',init:'RI'},
+  {name:'Mitu Begum',email:'mitu@sohafoods.com.bd',role:'Production Staff',mill:'Soha Auto Unit 2',status:'inactive',color:'#374151',init:'MB'},
+  {name:'Sumon Das',email:'sumon@sohafoods.com.bd',role:'Sales / Purchase Staff',mill:'Soha Auto Unit 1',status:'inactive',color:'#7c3aed',init:'SD'},
+];
+const permModules=['Dashboard','Customers','Suppliers','Items / Inventory','Purchase','Sales','POS','Payments','Production','Rent Milling','Gate Pass','HR & Payroll','Accounts / Ledger','Reports','SMS','System Settings'];
+const devicesData=[
+  {id:1,name:'Main Gate Terminal',brand:'ZKTeco K40',ip:'192.168.1.201',port:4370,mill:'Soha Auto Unit 1',sync:'2026-06-14 11:30 AM',status:'online'},
+  {id:2,name:'Factory Floor Scanner',brand:'ZKTeco K50',ip:'192.168.1.202',port:4370,mill:'Soha Auto Unit 1',sync:'2026-06-14 11:28 AM',status:'online'},
+  {id:3,name:'Office Attendance',brand:'eSSL E9',ip:'192.168.2.101',port:4370,mill:'Head Office',sync:'2026-06-14 09:00 AM',status:'online'},
+  {id:4,name:'Unit 2 Gate',brand:'ZKTeco uFace 202',ip:'192.168.3.201',port:4370,mill:'Soha Auto Unit 2',sync:'2026-06-13 06:00 PM',status:'offline'},
+];
+const numberingSeries=[
+  {type:'Purchase Invoice',prefix:'PUR',current:147,pad:5,example:'PUR-M1-2026-00148'},
+  {type:'Sales Invoice',prefix:'SAL',current:312,pad:5,example:'SAL-M1-2026-00313'},
+  {type:'Payment Received',prefix:'REC',current:248,pad:5,example:'REC-2026-00249'},
+  {type:'Payment Sent',prefix:'PAY',current:183,pad:5,example:'PAY-2026-00184'},
+  {type:'Purchase Return',prefix:'RPUR',current:23,pad:5,example:'RPUR-2026-00024'},
+  {type:'Sales Return',prefix:'RSAL',current:31,pad:5,example:'RSAL-2026-00032'},
+  {type:'Sales Order',prefix:'ORD',current:162,pad:5,example:'ORD-2026-00163'},
+  {type:'Gate Pass',prefix:'GP',current:312,pad:5,example:'GP-M1-2026-00313'},
+  {type:'Contra Voucher',prefix:'CON',current:56,pad:5,example:'CON-2026-00057'},
+  {type:'Journal Voucher',prefix:'JRN',current:42,pad:5,example:'JRN-2026-00043'},
+  {type:'Production Order',prefix:'WO',current:89,pad:5,example:'WO-M1-2026-00090'},
+  {type:'Labour Bill',prefix:'LB',current:34,pad:5,example:'LB-M1-2026-00035'},
+];
+const backupData=[
+  {dt:'2026-06-14 03:00 AM',type:'Auto (Daily)',size:'248 MB',storage:'S3 + Local',status:'success'},
+  {dt:'2026-06-13 03:00 AM',type:'Auto (Daily)',size:'246 MB',storage:'S3 + Local',status:'success'},
+  {dt:'2026-06-12 03:00 AM',type:'Auto (Daily)',size:'243 MB',storage:'S3 + Local',status:'success'},
+  {dt:'2026-06-11 11:45 AM',type:'Manual',size:'241 MB',storage:'Local Only',status:'success'},
+  {dt:'2026-06-10 03:00 AM',type:'Auto (Daily)',size:'240 MB',storage:'S3',status:'failed'},
+];
+const activityData=[
+  {type:'create',action:'New Purchase Invoice Created','detail':'PUR-2026-0147 · Paddy Farmers Cooperative · ৳10,56,000','user':'Karim Ahmed','time':'11:42 AM · Jun 14'},
+  {type:'update',action:'Sales Invoice Updated','detail':'SAL-2026-0311 · Karim Wholesale Market · Amount changed','user':'Rahim Ali','time':'11:30 AM · Jun 14'},
+  {type:'login',action:'User Login','detail':'Fatema Khanam logged in from 192.168.1.45','user':'Fatema Khanam','time':'10:55 AM · Jun 14'},
+  {type:'create',action:'Gate Pass Generated','detail':'GP-M1-2026-0312 · Vehicle: ঢাকা-গ 11-2233','user':'Rafi Islam','time':'10:30 AM · Jun 14'},
+  {type:'update',action:'Employee Record Updated','detail':'Mitu Begum — Salary updated to ৳18,000','user':'Jalal Uddin','time':'09:45 AM · Jun 14'},
+  {type:'delete',action:'Stock Transfer Deleted','detail':'Transfer #ST-2026-0028 — Unit 1 → Unit 2 reversed','user':'Karim Ahmed','time':'09:20 AM · Jun 14'},
+  {type:'create',action:'New Employee Added','detail':'Sumon Das — Sales Staff · Soha Auto Unit 1','user':'Jalal Uddin','time':'08:55 AM · Jun 14'},
+  {type:'login',action:'User Login','detail':'Rafi Islam logged in from 192.168.1.102','user':'Rafi Islam','time':'08:30 AM · Jun 14'},
+  {type:'update',action:'System Settings Updated','detail':'SMS Gateway credentials updated — BulkSMSBD','user':'Super Admin','time':'Jun 13 · 05:20 PM'},
+  {type:'create',action:'Salary Generated','detail':'June 2026 payroll for 47 employees · Total ৳8,46,000','user':'Jalal Uddin','time':'Jun 13 · 04:00 PM'},
+];
+const smsTemplates=[
+  {name:'Sales Invoice',body:'Dear {customer_name}, Invoice #{invoice_no} of ৳{amount} has been created. Due: {due_date}. Thank you! — Soha Foods'},
+  {name:'Payment Received',body:'Dear {customer_name}, We received ৳{amount} against Invoice #{invoice_no} on {date}. Balance due: ৳{balance}. — Soha Foods'},
+  {name:'Gate Pass',body:'Gate Pass #{gp_no} issued for Vehicle {truck_no}. Valid till {expiry}. — Soha Foods Security'},
+];
+const vehicleTypes=['Truck','Pickup','Covered Van','Motorcycle','CNG Auto'];
+
+// ── RENDER FUNCTIONS ──
+function badge(txt,cls){return `<span class="badge badge-${cls}">${txt}</span>`;}
+function actionBtns(){return `<div class="action-btns"><div class="icon-btn edit" title="Edit"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg></div><div class="icon-btn delete" title="Delete" onclick="openModal('dangerModal')"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg></div></div>`;}
+
+function renderMills(){
+  document.getElementById('millsBody').innerHTML=millsData.map((m,i)=>`<tr>
+    <td>${i+1}</td>
+    <td><div style="font-weight:600">${m.name}</div></td>
+    <td>${badge(m.type,m.type==='Head Office'?'info':'success')}</td>
+    <td style="font-size:12.5px;color:var(--text-muted)">${m.address}</td>
+    <td style="font-size:12.5px">${m.phone}</td>
+    <td>${m.manager}</td>
+    <td><span class="badge badge-${m.status==='active'?'success':'gray'}"><span class="status-dot"></span>${m.status==='active'?'Active':'Inactive'}</span></td>
+    <td>${actionBtns()}</td>
+  </tr>`).join('');
+}
+
+function renderUsers(){
+  document.getElementById('usersBody').innerHTML=usersData.map(u=>`
+    <div class="user-card">
+      <div class="user-avatar" style="background:${u.color}">${u.init}</div>
+      <div class="user-info">
+        <div class="user-name">${u.name}</div>
+        <div class="user-email">${u.email}</div>
+        <div class="user-meta">
+          <span class="badge badge-${u.role==='Super Admin'?'danger':u.role.includes('Manager')?'info':'gray'}">${u.role}</span>
+          <span class="badge badge-gray" style="font-size:11px">${u.mill}</span>
+          <span class="badge badge-${u.status==='active'?'success':'gray'}">${u.status==='active'?'Active':'Inactive'}</span>
+        </div>
+      </div>
+      <div class="action-btns">
+        <div class="icon-btn edit" title="Edit"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg></div>
+        <div class="icon-btn delete" title="Delete" onclick="openModal('dangerModal')"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg></div>
+      </div>
+    </div>`).join('');
+}
+
+function renderPermissions(){
+  document.getElementById('permBody').innerHTML=permModules.map(m=>`<tr>
+    <td>${m}</td>
+    ${['view','create','edit','delete','export','approve'].map((_,i)=>`<td><input type="checkbox" class="perm-check" ${i===0||(i<3&&m!=='System Settings')?'checked':''}></td>`).join('')}
+  </tr>`).join('');
+}
+
+function renderDevices(){
+  document.getElementById('devicesBody').innerHTML=devicesData.map((d,i)=>`<tr>
+    <td>${i+1}</td>
+    <td style="font-weight:600">${d.name}</td>
+    <td>${d.brand}</td>
+    <td><code style="font-size:12px;background:var(--bg);padding:2px 6px;border-radius:4px">${d.ip}</code></td>
+    <td style="color:var(--text-muted)">${d.port}</td>
+    <td style="font-size:12.5px">${d.mill}</td>
+    <td style="font-size:12px;color:var(--text-muted)">${d.sync}</td>
+    <td><span class="badge badge-${d.status==='online'?'success':'danger'}"><span class="status-dot"></span>${d.status==='online'?'Online':'Offline'}</span></td>
+    <td>
+      <div class="action-btns">
+        <button class="btn btn-outline btn-xs" onclick="showToast('Syncing '+encodeURIComponent('${d.name}')+'...','info')">Sync</button>
+        <div class="icon-btn edit" title="Edit"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg></div>
+        <div class="icon-btn delete" title="Remove" onclick="openModal('dangerModal')"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg></div>
+      </div>
+    </td>
+  </tr>`).join('');
+}
+
+function renderNumbering(){
+  document.getElementById('numberingBody').innerHTML=numberingSeries.map(n=>`<tr>
+    <td style="font-weight:600">${n.type}</td>
+    <td><input type="text" value="${n.prefix}" style="width:80px;padding:5px 8px;border:1px solid var(--border);border-radius:4px;font-family:monospace;font-size:12.5px"></td>
+    <td><input type="number" value="${n.current}" style="width:90px;padding:5px 8px;border:1px solid var(--border);border-radius:4px;font-size:12.5px"></td>
+    <td><select style="padding:5px 8px;border:1px solid var(--border);border-radius:4px;font-size:12.5px"><option value="3">3</option><option value="4">4</option><option value="5" selected>5</option><option value="6">6</option></select></td>
+    <td><code style="font-size:11.5px;background:var(--bg);padding:3px 8px;border-radius:4px;color:var(--primary)">${n.example}</code></td>
+  </tr>`).join('');
+}
+
+function renderBackups(){
+  document.getElementById('backupBody').innerHTML=backupData.map(b=>`<tr>
+    <td style="font-family:monospace;font-size:12.5px">${b.dt}</td>
+    <td>${badge(b.type,b.type.includes('Manual')?'info':'gray')}</td>
+    <td style="font-weight:600">${b.size}</td>
+    <td style="font-size:12.5px;color:var(--text-muted)">${b.storage}</td>
+    <td>${badge(b.status==='success'?'Completed':'Failed',b.status==='success'?'success':'danger')}</td>
+    <td>
+      <div class="action-btns">
+        ${b.status==='success'?`<button class="btn btn-outline btn-xs" onclick="showToast('Downloading backup...','info')">Download</button><button class="btn btn-outline btn-xs" onclick="showToast('Restore initiated...','info')">Restore</button>`:'<span style="font-size:12px;color:var(--danger)">Failed</span>'}
+      </div>
+    </td>
+  </tr>`).join('');
+}
+
+function renderActivity(){
+  const iconMap={create:`<svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>`,update:`<svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>`,delete:`<svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>`,login:`<svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"/></svg>`};
+  document.getElementById('activityBody').innerHTML=activityData.map(a=>`
+    <div class="log-row" style="padding-left:20px;padding-right:20px">
+      <div class="log-icon ${a.type}">${iconMap[a.type]}</div>
+      <div class="log-content">
+        <div class="log-action">${a.action}</div>
+        <div class="log-meta">${a.detail}</div>
+        <div class="log-meta" style="margin-top:2px">By <strong>${a.user}</strong></div>
+      </div>
+      <div class="log-time">${a.time}</div>
+    </div>`).join('');
+}
+
+function renderSmsTemplates(){
+  document.getElementById('smsTemplates').innerHTML=smsTemplates.map((t,i)=>`
+    <div style="border:1px solid var(--border);border-radius:var(--radius-sm);padding:14px">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+        <div style="font-size:13px;font-weight:600">${t.name}</div>
+        <div class="action-btns">
+          <div class="icon-btn edit" title="Edit"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg></div>
+          <div class="icon-btn delete"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg></div>
+        </div>
+      </div>
+      <textarea class="form-control" rows="2" style="font-size:12.5px;resize:none">${t.body}</textarea>
+    </div>`).join('');
+}
+
+function renderVehicleTypes(){
+  document.getElementById('vehicleTypePills').innerHTML=vehicleTypes.map(v=>`<span class="pill">${v}<button onclick="this.parentElement.remove()"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg></button></span>`).join('');
+}
+
+// ── INIT ──
+document.getElementById('ss-copy-year').textContent=new Date().getFullYear();
+renderMills();
+renderUsers();
+renderPermissions();
+renderDevices();
+renderNumbering();
+renderBackups();
+renderActivity();
+renderSmsTemplates();
+renderVehicleTypes();
+lucide.createIcons();
+
+/* ── Complaint Modal ───────────────────────────────── */
+const CM_ISSUE_LABELS = {
+  login:'Can\'t Login / Password', access:'Permission Denied',
+  account:'Account Locked', '2fa':'2FA Issue',
+  data:'Data / Report Error', module:'Module Not Working',
+  bug:'Software Bug', other:'Other'
+};
+const CM_PRIO_LABELS = { low:'🟢 Low', normal:'🟡 Normal', high:'🔴 Urgent' };
+let cmCurrentPrio = 'normal';
+
+function openCM() {
+  // reset form
+  ['cm_name','cm_empid','cm_email','cm_phone','cm_msg'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) { el.value = ''; el.classList.remove('err'); }
+  });
+  const sel = document.getElementById('cm_type');
+  if (sel) { sel.value = ''; sel.classList.remove('err'); }
+  document.querySelectorAll('.cm-err').forEach(e => e.classList.remove('show'));
+  document.getElementById('cmCharVal').textContent = '0';
+  setCmPrio('normal');
+  document.getElementById('cmFormBody').style.display = 'block';
+  document.getElementById('cmSuccessBody').style.display = 'none';
+  document.getElementById('cmFoot').innerHTML = `
+    <button class="cm-btn cm-btn-cancel" onclick="closeCM()">Cancel</button>
+    <button class="cm-btn cm-btn-submit" onclick="submitCM()">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" style="width:14px;height:14px"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>
+      Send to Admin
+    </button>`;
+  document.getElementById('cmOverlay').classList.add('open');
+}
+
+function closeCM() {
+  document.getElementById('cmOverlay').classList.remove('open');
+}
+
+function setCmPrio(p) {
+  cmCurrentPrio = p;
+  document.getElementById('cmPLow').className = 'cm-prio' + (p === 'low' ? ' sel' : '');
+  document.getElementById('cmPNormal').className = 'cm-prio' + (p === 'normal' ? ' sel' : '');
+  document.getElementById('cmPHigh').className = 'cm-prio' + (p === 'high' ? ' sel-red' : '');
+}
+
+function cmCharCount() {
+  const v = document.getElementById('cm_msg').value;
+  if (v.length > 500) document.getElementById('cm_msg').value = v.slice(0, 500);
+  document.getElementById('cmCharVal').textContent = document.getElementById('cm_msg').value.length;
+}
+
+function submitCM() {
+  const name = document.getElementById('cm_name').value.trim();
+  const email = document.getElementById('cm_email').value.trim();
+  const type = document.getElementById('cm_type').value;
+  const msg = document.getElementById('cm_msg').value.trim();
+  let ok = true;
+
+  ['cme_name','cme_email','cme_type','cme_msg'].forEach(id => document.getElementById(id).classList.remove('show'));
+  ['cm_name','cm_email','cm_type','cm_msg'].forEach(id => document.getElementById(id).classList.remove('err'));
+
+  if (!name) { document.getElementById('cme_name').classList.add('show'); document.getElementById('cm_name').classList.add('err'); ok = false; }
+  if (!email || !email.includes('@')) { document.getElementById('cme_email').classList.add('show'); document.getElementById('cm_email').classList.add('err'); ok = false; }
+  if (!type) { document.getElementById('cme_type').classList.add('show'); document.getElementById('cm_type').classList.add('err'); ok = false; }
+  if (!msg || msg.length < 10) { document.getElementById('cme_msg').classList.add('show'); document.getElementById('cm_msg').classList.add('err'); ok = false; }
+  if (!ok) return;
+
+  const ticketId = 'TKT-' + new Date().getFullYear() + String(Math.floor(Math.random()*9000)+1000);
+  const now = new Date().toLocaleString('en-BD', { dateStyle:'medium', timeStyle:'short' });
+
+  document.getElementById('cmTicketId').textContent = ticketId;
+  document.getElementById('cmSumType').textContent = CM_ISSUE_LABELS[type] || type;
+  document.getElementById('cmSumPrio').textContent = CM_PRIO_LABELS[cmCurrentPrio];
+  document.getElementById('cmSumTime').textContent = now;
+
+  document.getElementById('cmFormBody').style.display = 'none';
+  document.getElementById('cmSuccessBody').style.display = 'block';
+  document.getElementById('cmFoot').innerHTML =
+    '<button class="cm-btn cm-btn-submit" onclick="closeCM()"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" style="width:14px;height:14px"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg> Done</button>';
+}
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeCM();
+});
+/* ─────────────────────────────────────────────────── */
+
+</script>
+
+<!-- ══ COMPLAINT FAB ══ -->
+<button id="complaintFab" onclick="openCM()" title="Submit a Complaint">
+  <svg fill="none" viewBox="0 0 24 24" stroke="currentColor">
+    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+      d="M18.364 5.636l-3.536 3.536m0 5.656l3.536 3.536M9.172 9.172L5.636 5.636m3.536 9.192l-3.536 3.536M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-5 0a4 4 0 11-8 0 4 4 0 018 0z"/>
+  </svg>
+</button>
+<div id="fabTooltip">Submit a Complaint</div>
+
+<!-- ══ COMPLAINT MODAL ══ -->
+<div class="cm-overlay" id="cmOverlay" onclick="if(event.target===this)closeCM()">
+  <div class="cm-box">
+    <div class="cm-head">
+      <div class="cm-head-left">
+        <div class="cm-head-icon">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M18.364 5.636l-3.536 3.536m0 5.656l3.536 3.536M9.172 9.172L5.636 5.636m3.536 9.192l-3.536 3.536M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-5 0a4 4 0 11-8 0 4 4 0 018 0z"/>
+          </svg>
+        </div>
+        <div>
+          <div class="cm-head-title">Complaints &amp; Support</div>
+          <div class="cm-head-sub">Your message goes directly to the Super Admin</div>
+        </div>
+      </div>
+      <button class="cm-close" onclick="closeCM()">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+        </svg>
+      </button>
+    </div>
+
+    <!-- FORM BODY -->
+    <div class="cm-body" id="cmFormBody">
+      <div class="cm-grid2">
+
+        <div class="cm-fg">
+          <label class="cm-label">Full Name <span class="req">*</span></label>
+          <input type="text" class="cm-input" id="cm_name" placeholder="Your full name">
+          <span class="cm-err" id="cme_name">Name is required</span>
+        </div>
+
+        <div class="cm-fg">
+          <label class="cm-label">Employee / User ID</label>
+          <input type="text" class="cm-input" id="cm_empid" placeholder="EMP-1042 or USR-005">
+        </div>
+
+        <div class="cm-fg">
+          <label class="cm-label">Email <span class="req">*</span></label>
+          <input type="email" class="cm-input" id="cm_email" placeholder="you@sohafood.com">
+          <span class="cm-err" id="cme_email">Valid email required</span>
+        </div>
+
+        <div class="cm-fg">
+          <label class="cm-label">Phone</label>
+          <input type="text" class="cm-input" id="cm_phone" placeholder="01XXXXXXXXX">
+        </div>
+
+        <div class="cm-fg cm-full">
+          <label class="cm-label">Issue Type <span class="req">*</span></label>
+          <select class="cm-select" id="cm_type">
+            <option value="">— Select issue type —</option>
+            <option value="login">Can't Login / Password Problem</option>
+            <option value="access">Permission / Access Denied</option>
+            <option value="account">Account Locked / Inactive</option>
+            <option value="2fa">Two-Factor Authentication Issue</option>
+            <option value="data">Data Entry or Report Error</option>
+            <option value="module">Module / Feature Not Working</option>
+            <option value="bug">Software Bug / System Error</option>
+            <option value="other">Other</option>
+          </select>
+          <span class="cm-err" id="cme_type">Please select an issue type</span>
+        </div>
+
+        <div class="cm-fg cm-full">
+          <label class="cm-label">Priority</label>
+          <div class="cm-priority-row">
+            <div class="cm-prio" id="cmPLow" onclick="setCmPrio('low')">🟢 Low</div>
+            <div class="cm-prio sel" id="cmPNormal" onclick="setCmPrio('normal')">🟡 Normal</div>
+            <div class="cm-prio" id="cmPHigh" onclick="setCmPrio('high')">🔴 Urgent</div>
+          </div>
+        </div>
+
+        <div class="cm-fg cm-full">
+          <label class="cm-label">Message / Details <span class="req">*</span></label>
+          <textarea class="cm-textarea" id="cm_msg" placeholder="Describe the issue in detail — what happened, what page, and when…" oninput="cmCharCount()"></textarea>
+          <div class="cm-char"><span id="cmCharVal">0</span>/500 characters</div>
+          <span class="cm-err" id="cme_msg">Please describe the issue (min 10 chars)</span>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- SUCCESS BODY -->
+    <div class="cm-body cm-success" id="cmSuccessBody" style="display:none">
+      <div class="cm-success-ring">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+      </div>
+      <h3 style="font-size:19px;font-weight:700;color:var(--text);margin-bottom:6px">Complaint Submitted!</h3>
+      <p style="font-size:13px;color:var(--text-muted);line-height:1.7;margin-bottom:16px">
+        Your message has been delivered to the <strong style="color:var(--text)">Super Admin</strong>.<br>
+        Expected response within <strong style="color:var(--primary)">24 hours</strong> via email.
+      </p>
+      <div class="cm-ticket-box">
+        <p style="font-size:11.5px;font-weight:700;color:var(--primary);margin-bottom:8px;text-transform:uppercase;letter-spacing:.05em">Ticket Summary</p>
+        <div class="cm-ticket-row"><span class="cm-ticket-label">Ticket ID</span><span class="cm-ticket-val" id="cmTicketId" style="font-family:monospace;color:var(--primary)">—</span></div>
+        <div class="cm-ticket-row"><span class="cm-ticket-label">Issue</span><span class="cm-ticket-val" id="cmSumType">—</span></div>
+        <div class="cm-ticket-row"><span class="cm-ticket-label">Priority</span><span class="cm-ticket-val" id="cmSumPrio">—</span></div>
+        <div class="cm-ticket-row"><span class="cm-ticket-label">Submitted</span><span class="cm-ticket-val" id="cmSumTime">—</span></div>
+      </div>
+      <p style="font-size:12px;color:var(--text-muted)">
+        Need urgent help?<br>
+        <strong style="color:var(--primary)">admin@sohafood.com</strong>
+      </p>
+    </div>
+
+    <div class="cm-foot" id="cmFoot">
+      <button class="cm-btn cm-btn-cancel" onclick="closeCM()">Cancel</button>
+      <button class="cm-btn cm-btn-submit" onclick="submitCM()">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>
+        Send to Admin
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ===== Global Branch/Unit Filter Engine (SARM) =====
+   Keeps the Head Office / Soha Auto Unit 1 / Soha Auto Unit 2 / Vai Vai Auto
+   selection in sync across every page of the app, and (where a page already
+   has its own mill/branch filter) drives that filter automatically. */
+(function () {
+  var STORAGE_KEY = 'sarmSelectedBranch';
+  var CANON = ['Head Office', 'Soha Auto Unit 1', 'Soha Auto Unit 2', 'Vai Vai Auto'];
+  var ALIASES = {
+    'Head Office': ['head office', 'all', 'all mills', 'all mills (consolidated)', ''],
+    'Soha Auto Unit 1': ['soha auto unit 1', 'soha auto', 'soha auto rice mill'],
+    'Soha Auto Unit 2': ['soha auto unit 2', 'soha atob', 'soha auto atob unit', 'dinajpur', 'dinajpur ind.'],
+    'Vai Vai Auto': ['vai vai auto', 'vai vai']
+  };
+
+  function getSavedBranch() {
+    try {
+      var v = localStorage.getItem(STORAGE_KEY);
+      if (v && CANON.indexOf(v) !== -1) return v;
+    } catch (e) {}
+    return 'Head Office';
+  }
+
+  function saveBranch(name) {
+    try { localStorage.setItem(STORAGE_KEY, name); } catch (e) {}
+  }
+
+  // Sync any existing page-level mill/branch filter dropdown (millFilter) with the
+  // globally chosen branch, by matching aliases, then firing its change handler.
+  function applyMillFilterSelect(branch) {
+    var sel = document.getElementById('millFilter');
+    if (!sel) return;
+    var candidates = (ALIASES[branch] || [branch.toLowerCase()]);
+    var matchedOption = null;
+    for (var i = 0; i < sel.options.length; i++) {
+      var opt = sel.options[i];
+      var val = (opt.value || '').trim().toLowerCase();
+      var label = (opt.textContent || '').trim().toLowerCase();
+      if (candidates.indexOf(val) !== -1 || candidates.indexOf(label) !== -1) {
+        matchedOption = opt;
+        break;
+      }
+    }
+    if (matchedOption && sel.value !== matchedOption.value) {
+      sel.value = matchedOption.value;
+      sel.dispatchEvent(new Event('change', { bubbles: true }));
+      sel.dispatchEvent(new Event('input', { bubbles: true }));
+    } else if (matchedOption) {
+      // Already correct, but make sure dependent views are in sync on first load.
+      sel.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+  }
+
+  // Generic show/hide for any element explicitly tagged data-branch="...".
+  // Supports comma separated lists, e.g. data-branch="Soha Auto Unit 1,Vai Vai Auto"
+  function applyDataBranchTags(branch) {
+    var nodes = document.querySelectorAll('[data-branch]');
+    nodes.forEach(function (el) {
+      if (branch === 'Head Office') {
+        el.style.display = '';
+        return;
+      }
+      var tags = el.getAttribute('data-branch').split(',').map(function (s) { return s.trim(); });
+      el.style.display = (tags.indexOf(branch) !== -1) ? '' : 'none';
+    });
+  }
+
+  // Restore the visual state of THIS page's own dropdown (each page uses its
+  // own uniquely-named click handler, so we just reuse it by clicking the
+  // matching option programmatically).
+  function syncDropdownVisual(branch) {
+    var options = document.querySelectorAll('.loc-option');
+    for (var i = 0; i < options.length; i++) {
+      var text = options[i].textContent.replace(/\s+/g, ' ').trim();
+      if (text === branch) {
+        if (!options[i].classList.contains('selected')) {
+          options[i].click();
+        }
+        return;
+      }
+    }
+  }
+
+  window.applyGlobalBranch = function (branch, opts) {
+    opts = opts || {};
+    if (CANON.indexOf(branch) === -1) branch = 'Head Office';
+    saveBranch(branch);
+    if (!opts.skipVisualSync) syncDropdownVisual(branch);
+    applyMillFilterSelect(branch);
+    applyDataBranchTags(branch);
+    document.dispatchEvent(new CustomEvent('branchchange', { detail: { branch: branch } }));
+  };
+
+  // Wire up every loc-option so a real click also persists + filters
+  // (in addition to whatever the page's own onclick already does).
+  document.addEventListener('click', function (e) {
+    var opt = e.target.closest ? e.target.closest('.loc-option') : null;
+    if (!opt) return;
+    var branch = opt.textContent.replace(/\s+/g, ' ').trim();
+    if (CANON.indexOf(branch) === -1) return;
+    saveBranch(branch);
+    applyMillFilterSelect(branch);
+    applyDataBranchTags(branch);
+    document.dispatchEvent(new CustomEvent('branchchange', { detail: { branch: branch } }));
+  });
+
+  // This script runs right before the closing body tag, so the DOM (including any
+  // page-specific renderTable() calls already triggered above it) is ready.
+  // Restore whatever branch was selected elsewhere in the app.
+  window.applyGlobalBranch(getSavedBranch());
+})();
+</script>
+</body>
+</html>

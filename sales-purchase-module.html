@@ -1,0 +1,3024 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sales & Purchase — RiceMill ERP</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/lucide@latest/dist/umd/lucide.min.js"></script>
+<style>
+  :root {
+    --primary: #1a6b3a;
+    --primary-dark: #144f2b;
+    --primary-light: #e8f5ee;
+    --accent: #f59e0b;
+    --accent-light: #fef3c7;
+    --danger: #dc2626;
+    --danger-light: #fee2e2;
+    --info: #0ea5e9;
+    --info-light: #e0f2fe;
+    --purple: #7c3aed;
+    --purple-light: #ede9fe;
+    --text: #1e293b;
+    --text-muted: #64748b;
+    --border: #e2e8f0;
+    --bg: #f8fafc;
+    --white: #ffffff;
+    --shadow-sm: 0 1px 3px rgba(0,0,0,.08);
+    --shadow: 0 4px 16px rgba(0,0,0,.10);
+    --shadow-lg: 0 8px 32px rgba(0,0,0,.13);
+    --radius: 10px;
+    --radius-sm: 6px;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Plus Jakarta Sans', sans-serif; background: var(--bg); color: var(--text); font-size: 14px; line-height: 1.6; }
+
+  /* ─── SIDEBAR ─────────────────────────────────────── */
+  .menu-group-title { font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: rgba(255,255,255,.35); font-weight: 600; }
+  .menu-item { display: flex; align-items: center; gap: 10px; padding: 9px 18px; font-size: 13px; color: rgba(255,255,255,.65); cursor: pointer; transition: all .18s ease; text-decoration: none; border-right: 3px solid transparent; }
+  .menu-item:hover { background: rgba(255,255,255,.08); color: #fff; }
+  .menu-item.active-item { background: rgba(255,255,255,.13); color: #fff; border-right-color: #D9A441; }
+  .menu-item i, .menu-item svg { width: 16px; height: 16px; flex-shrink: 0; }
+  .menu-item .badge { margin-left: auto; background: #D9A441; color: #fff; font-size: 10px; padding: 1px 6px; border-radius: 99px; font-weight: 600; }
+  .new-pill-sb { font-size: 9.5px; font-weight: 700; letter-spacing: .06em; color: #F0CE89; background: rgba(240,206,137,.15); border-radius: 999px; padding: 1px 8px; margin-left: 6px; }
+
+  .loc-dropdown { position: relative; display: block; }
+  .loc-trigger { display: flex; align-items: center; gap: 10px; padding: 9px 16px 9px 14px; border-radius: 10px; background: rgba(255,255,255,.10); border: 1px solid rgba(255,255,255,.18); cursor: pointer; transition: .15s; justify-content: space-between; }
+  .loc-trigger:hover { background: rgba(255,255,255,.16); }
+  .loc-trigger-left { display: flex; align-items: center; gap: 9px; }
+  .loc-trigger-dot { width: 8px; height: 8px; border-radius: 999px; background: #F0CE89; flex-shrink: 0; }
+  .loc-trigger-name { font-size: 13px; font-weight: 600; color: #fff; }
+  .loc-trigger-chevron { width: 14px; height: 14px; color: rgba(255,255,255,.55); transition: transform .2s; flex-shrink: 0; }
+  .loc-dropdown.open .loc-trigger-chevron { transform: rotate(180deg); }
+  .loc-menu { position: absolute; top: calc(100% + 6px); left: 0; right: 0; background: #fff; border-radius: 10px; border: 1px solid #E8E3D8; box-shadow: 0 8px 24px rgba(0,0,0,.13); padding: 6px; z-index: 999; opacity: 0; pointer-events: none; transform: translateY(-6px); transition: opacity .18s, transform .18s; }
+  .loc-dropdown.open .loc-menu { opacity: 1; pointer-events: all; transform: translateY(0); }
+  .loc-option { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 7px; cursor: pointer; font-size: 13px; font-weight: 500; color: #4A463E; transition: .13s; }
+  .loc-option:hover { background: #EAF1E7; color: #2F5233; }
+  .loc-option.selected { background: #2F5233; color: #fff; font-weight: 600; }
+  .loc-option .opt-dot { width: 7px; height: 7px; border-radius: 999px; background: #C9C2AE; flex-shrink: 0; }
+  .loc-option.selected .opt-dot { background: #F0CE89; }
+  .loc-option .opt-check { margin-left: auto; width: 14px; height: 14px; opacity: 0; }
+  .loc-option.selected .opt-check { opacity: 1; }
+
+  .sidebar-user { padding: 14px 18px; border-top: 1px solid rgba(255,255,255,.1); display: flex; align-items: center; gap: 11px; }
+  .sidebar-user-avatar { width: 36px; height: 36px; border-radius: 50%; background: rgba(255,255,255,.2); display: flex; align-items: center; justify-content: center; font-weight: 700; color: #fff; font-size: 13px; flex-shrink: 0; }
+  .sidebar-user-name { font-size: 13px; font-weight: 600; color: #fff; }
+  .sidebar-user-role { font-size: 11px; color: rgba(255,255,255,.45); margin-top: 1px; }
+  .sidebar-user-logout { margin-left: auto; color: rgba(255,255,255,.35); flex-shrink: 0; cursor: pointer; padding: 6px; border-radius: 6px; transition: background .15s, color .15s; }
+  .sidebar-user-logout:hover { background: rgba(255,255,255,.1); color: #fff; }
+  .sidebar-user-logout svg { width: 16px; height: 16px; }
+  .sidebar-copyright { padding: 10px 14px; border-top: 1px solid rgba(255,255,255,.07); background: rgba(0,0,0,.15); text-align: center; }
+  .sidebar-copyright p { font-size: 10px; color: rgba(255,255,255,.28); line-height: 1.7; }
+  .sidebar-copyright .dev-name { font-weight: 600; color: rgba(255,255,255,.55); }
+  #sp-nav-scroll::-webkit-scrollbar { width: 0; }
+
+  /* ─── TOPBAR ──────────────────────────────────────── */
+  .topbar { position: fixed; left: 300px; right: 0; top: 0; height: 58px; background: var(--white); border-bottom: 1px solid var(--border); display: flex; align-items: center; padding: 0 24px; gap: 14px; z-index: 90; box-shadow: var(--shadow-sm); }
+  .topbar-breadcrumb { flex: 1; display: flex; align-items: center; gap: 6px; }
+  .topbar-breadcrumb span { color: var(--text-muted); font-size: 13px; }
+  .topbar-breadcrumb .current { color: var(--text); font-weight: 600; }
+  .topbar-quick { display: flex; gap: 8px; }
+  .btn-quick { display: flex; align-items: center; gap: 6px; padding: 7px 13px; border-radius: var(--radius-sm); font-size: 12.5px; font-weight: 500; cursor: pointer; border: 1px solid var(--border); background: var(--white); color: var(--text-muted); transition: all .16s; font-family: 'Plus Jakarta Sans', sans-serif; }
+  .btn-quick:hover { background: var(--bg); color: var(--text); }
+  .btn-quick.green { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .btn-quick.green:hover { background: var(--primary-dark); }
+  .btn-quick svg { width: 14px; height: 14px; }
+
+  /* ─── MAIN ────────────────────────────────────────── */
+  .main { margin-left: 300px; padding-top: 58px; min-height: 100vh; }
+  .page-body { padding: 24px; }
+
+  /* ─── MODULE TABS ─────────────────────────────────── */
+  .module-tabs { display: flex; gap: 0; background: var(--white); border-radius: var(--radius); border: 1px solid var(--border); box-shadow: var(--shadow-sm); margin-bottom: 22px; overflow: hidden; }
+  .mod-tab { padding: 12px 20px; font-size: 13px; font-weight: 600; color: var(--text-muted); cursor: pointer; border-right: 1px solid var(--border); transition: all .16s; display: flex; align-items: center; gap: 7px; white-space: nowrap; }
+  .mod-tab:last-child { border-right: none; }
+  .mod-tab svg { width: 15px; height: 15px; }
+  .mod-tab:hover { background: var(--bg); color: var(--text); }
+  .mod-tab.active { background: var(--primary); color: #fff; }
+  .mod-tab.active svg { color: #fff; }
+
+  /* Tab panel */
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  /* ─── STATS ───────────────────────────────────────── */
+  .stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 22px; }
+  .stats-row-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 22px; }
+  .stat-card { background: var(--white); border-radius: var(--radius); padding: 18px 20px; box-shadow: var(--shadow-sm); border: 1px solid var(--border); display: flex; align-items: center; gap: 14px; }
+  .stat-icon { width: 44px; height: 44px; border-radius: var(--radius-sm); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .stat-icon.green { background: var(--primary-light); }
+  .stat-icon.amber { background: var(--accent-light); }
+  .stat-icon.blue { background: var(--info-light); }
+  .stat-icon.red { background: var(--danger-light); }
+  .stat-icon.purple { background: var(--purple-light); }
+  .stat-icon svg { width: 22px; height: 22px; }
+  .stat-icon.green svg { color: var(--primary); }
+  .stat-icon.amber svg { color: var(--accent); }
+  .stat-icon.blue svg { color: var(--info); }
+  .stat-icon.red svg { color: var(--danger); }
+  .stat-icon.purple svg { color: var(--purple); }
+  .stat-val { font-size: 22px; font-weight: 700; color: var(--text); line-height: 1.1; }
+  .stat-lbl { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+  .stat-trend { font-size: 11px; margin-top: 3px; }
+  .stat-trend.up { color: var(--primary); }
+  .stat-trend.down { color: var(--danger); }
+
+  /* ─── TOOLBAR ─────────────────────────────────────── */
+  .toolbar { background: var(--white); border-radius: var(--radius); padding: 14px 18px; box-shadow: var(--shadow-sm); border: 1px solid var(--border); margin-bottom: 16px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .search-box { position: relative; flex: 1; min-width: 220px; }
+  .search-box input { width: 100%; padding: 8px 12px 8px 36px; border: 1px solid var(--border); border-radius: var(--radius-sm); font-size: 13.5px; outline: none; transition: border .16s; background: var(--bg); font-family: 'Plus Jakarta Sans', sans-serif; }
+  .search-box input:focus { border-color: var(--primary); background: #fff; }
+  .search-box svg { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); width: 16px; height: 16px; color: var(--text-muted); }
+  .filter-group { display: flex; gap: 8px; align-items: center; }
+  select { padding: 8px 12px; border: 1px solid var(--border); border-radius: var(--radius-sm); font-size: 13px; outline: none; background: var(--bg); color: var(--text); cursor: pointer; font-family: 'Plus Jakarta Sans', sans-serif; }
+  select:focus { border-color: var(--primary); }
+
+  /* ─── BUTTONS ─────────────────────────────────────── */
+  .btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px; border-radius: var(--radius-sm); font-size: 13px; font-weight: 500; cursor: pointer; border: none; transition: all .16s; white-space: nowrap; font-family: 'Plus Jakarta Sans', sans-serif; }
+  .btn svg { width: 15px; height: 15px; }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-primary:hover { background: var(--primary-dark); }
+  .btn-outline { background: var(--white); color: var(--text); border: 1px solid var(--border); }
+  .btn-outline:hover { background: var(--bg); }
+  .btn-danger { background: var(--danger); color: #fff; }
+  .btn-danger:hover { background: #b91c1c; }
+  .btn-amber { background: var(--accent); color: #fff; }
+  .btn-amber:hover { background: #d97706; }
+  .btn-info { background: var(--info); color: #fff; }
+  .btn-info:hover { background: #0284c7; }
+  .btn-sm { padding: 5px 10px; font-size: 12px; }
+  .btn-xs { padding: 3px 8px; font-size: 11px; }
+
+  /* ─── TABLE CARD ──────────────────────────────────── */
+  .card { background: var(--white); border-radius: var(--radius); box-shadow: var(--shadow-sm); border: 1px solid var(--border); overflow: hidden; }
+  .card-header { padding: 14px 20px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+  .card-title { font-size: 14.5px; font-weight: 600; color: var(--text); }
+  .card-meta { font-size: 12.5px; color: var(--text-muted); }
+  table { width: 100%; border-collapse: collapse; }
+  thead th { padding: 11px 14px; text-align: left; background: var(--bg); font-size: 12px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: .5px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+  tbody td { padding: 11px 14px; border-bottom: 1px solid var(--border); font-size: 13px; vertical-align: middle; }
+  tbody tr:last-child td { border-bottom: none; }
+  tbody tr:hover { background: #fafbfc; }
+
+  /* ─── BADGES ──────────────────────────────────────── */
+  .badge-pill { display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; border-radius: 99px; font-size: 11.5px; font-weight: 500; }
+  .badge-success { background: var(--primary-light); color: var(--primary); }
+  .badge-warning { background: var(--accent-light); color: #b45309; }
+  .badge-danger { background: var(--danger-light); color: var(--danger); }
+  .badge-info { background: var(--info-light); color: #0369a1; }
+  .badge-gray { background: #f1f5f9; color: #475569; }
+  .badge-purple { background: var(--purple-light); color: var(--purple); }
+  .status-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+
+  /* ─── ACTION BTNS ─────────────────────────────────── */
+  .action-btns { display: flex; gap: 5px; }
+  .icon-btn { width: 30px; height: 30px; display: flex; align-items: center; justify-content: center; border-radius: var(--radius-sm); cursor: pointer; border: 1px solid var(--border); background: var(--white); transition: all .16s; }
+  .icon-btn svg { width: 14px; height: 14px; }
+  .icon-btn.view svg { color: var(--info); }
+  .icon-btn.edit svg { color: var(--accent); }
+  .icon-btn.delete svg { color: var(--danger); }
+  .icon-btn.print svg { color: var(--primary); }
+  .icon-btn.view:hover { background: var(--info-light); border-color: var(--info); }
+  .icon-btn.edit:hover { background: var(--accent-light); border-color: var(--accent); }
+  .icon-btn.delete:hover { background: var(--danger-light); border-color: var(--danger); }
+  .icon-btn.print:hover { background: var(--primary-light); border-color: var(--primary); }
+
+  /* ─── PAGINATION ──────────────────────────────────── */
+  .pagination { display: flex; align-items: center; justify-content: space-between; padding: 14px 20px; border-top: 1px solid var(--border); }
+  .pagination-info { font-size: 13px; color: var(--text-muted); }
+  .pagination-btns { display: flex; gap: 4px; }
+  .pg-btn { width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; border-radius: var(--radius-sm); cursor: pointer; border: 1px solid var(--border); font-size: 13px; background: var(--white); color: var(--text); transition: all .15s; }
+  .pg-btn:hover { background: var(--bg); }
+  .pg-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+  /* ─── MODAL ───────────────────────────────────────── */
+  .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 200; display: flex; align-items: center; justify-content: center; padding: 20px; opacity: 0; pointer-events: none; transition: opacity .2s; }
+  .modal-overlay.open { opacity: 1; pointer-events: all; }
+  .modal { background: var(--white); border-radius: 12px; width: 100%; max-width: 840px; max-height: 92vh; display: flex; flex-direction: column; box-shadow: var(--shadow-lg); transform: scale(.96); transition: transform .2s; }
+  .modal-overlay.open .modal { transform: scale(1); }
+  .modal-sm { max-width: 480px; }
+  .modal-lg { max-width: 1100px; }
+  .modal-header { padding: 18px 22px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+  .modal-title { font-size: 16px; font-weight: 700; color: var(--text); }
+  .modal-title-sub { font-size: 12px; color: var(--text-muted); font-weight: 400; margin-top: 2px; }
+  .modal-close { width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; border-radius: 50%; cursor: pointer; border: none; background: var(--bg); transition: background .15s; }
+  .modal-close:hover { background: var(--danger-light); }
+  .modal-close svg { width: 16px; height: 16px; color: var(--text-muted); }
+  .modal-body { padding: 22px; overflow-y: auto; flex: 1; }
+  .modal-footer { padding: 14px 22px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 10px; }
+
+  /* ─── FORM ────────────────────────────────────────── */
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .form-grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
+  .form-group { display: flex; flex-direction: column; gap: 5px; }
+  .form-group.full { grid-column: 1 / -1; }
+  .form-group.span2 { grid-column: span 2; }
+  label { font-size: 12.5px; font-weight: 600; color: var(--text-muted); }
+  label .req { color: var(--danger); }
+  .form-control { padding: 9px 12px; border: 1px solid var(--border); border-radius: var(--radius-sm); font-size: 13.5px; outline: none; transition: all .16s; background: var(--white); color: var(--text); font-family: 'Plus Jakarta Sans', sans-serif; }
+  .form-control:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(26,107,58,.1); }
+  .form-control.error { border-color: var(--danger); }
+  .form-control[readonly] { background: #f8fafc; color: #64748b; }
+  .form-hint { font-size: 11.5px; color: var(--text-muted); }
+  .form-error { font-size: 11.5px; color: var(--danger); }
+  .form-section-title { font-size: 13px; font-weight: 700; color: var(--primary); margin: 8px 0 4px; padding-bottom: 8px; border-bottom: 2px solid var(--primary-light); grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; }
+  .form-section-title svg { width: 15px; height: 15px; }
+
+  /* ─── INVOICE ITEMS TABLE ─────────────────────────── */
+  .items-table-wrap { border: 1px solid var(--border); border-radius: var(--radius-sm); overflow: hidden; margin: 16px 0; }
+  .items-table { width: 100%; border-collapse: collapse; }
+  .items-table thead th { padding: 9px 12px; background: var(--bg); font-size: 11.5px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: .4px; border-bottom: 1px solid var(--border); }
+  .items-table tbody td { padding: 8px 10px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+  .items-table tbody tr:last-child td { border-bottom: none; }
+  .items-table input, .items-table select { width: 100%; padding: 6px 8px; border: 1px solid var(--border); border-radius: 5px; font-size: 13px; outline: none; font-family: 'Plus Jakarta Sans', sans-serif; background: var(--white); }
+  .items-table input:focus, .items-table select:focus { border-color: var(--primary); }
+  .remove-row { width: 26px; height: 26px; display: flex; align-items: center; justify-content: center; border-radius: 5px; cursor: pointer; border: none; background: var(--danger-light); color: var(--danger); transition: .15s; }
+  .remove-row:hover { background: var(--danger); color: #fff; }
+  .remove-row svg { width: 13px; height: 13px; }
+  .add-row-btn { display: flex; align-items: center; gap: 6px; color: var(--primary); font-size: 13px; font-weight: 600; cursor: pointer; padding: 10px 14px; transition: .15s; }
+  .add-row-btn:hover { background: var(--primary-light); }
+  .add-row-btn svg { width: 15px; height: 15px; }
+
+  /* ─── INVOICE SUMMARY ─────────────────────────────── */
+  .inv-summary { background: var(--bg); border-radius: var(--radius-sm); border: 1px solid var(--border); padding: 16px; }
+  .inv-summary-row { display: flex; justify-content: space-between; padding: 6px 0; font-size: 13.5px; border-bottom: 1px dashed var(--border); }
+  .inv-summary-row:last-child { border-bottom: none; padding-top: 10px; font-size: 15px; font-weight: 700; color: var(--primary); }
+
+  /* ─── PAYMENT SECTION ─────────────────────────────── */
+  .payment-method-tabs { display: flex; gap: 8px; margin-bottom: 14px; }
+  .pm-tab { padding: 7px 14px; border-radius: var(--radius-sm); border: 1.5px solid var(--border); font-size: 12.5px; font-weight: 600; color: var(--text-muted); cursor: pointer; transition: .15s; }
+  .pm-tab.active { border-color: var(--primary); background: var(--primary-light); color: var(--primary); }
+  .pm-tab:hover { border-color: var(--primary); color: var(--primary); }
+
+  /* ─── DRAWER ──────────────────────────────────────── */
+  .drawer-overlay { position: fixed; inset: 0; background: rgba(0,0,0,.35); z-index: 200; opacity: 0; pointer-events: none; transition: opacity .2s; }
+  .drawer-overlay.open { opacity: 1; pointer-events: all; }
+  .drawer { position: fixed; right: 0; top: 0; bottom: 0; width: 500px; background: var(--white); z-index: 201; display: flex; flex-direction: column; box-shadow: -8px 0 40px rgba(0,0,0,.15); transform: translateX(100%); transition: transform .25s cubic-bezier(.4,0,.2,1); }
+  .drawer-overlay.open .drawer { transform: translateX(0); }
+  .drawer-header { padding: 18px 20px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+  .drawer-body { flex: 1; overflow-y: auto; padding: 20px; }
+  .drawer-footer { padding: 14px 20px; border-top: 1px solid var(--border); display: flex; gap: 10px; }
+
+  /* Invoice preview in drawer */
+  .inv-preview-header { background: linear-gradient(135deg, #1a6b3a, #144f2b); color: #fff; border-radius: var(--radius); padding: 20px; margin-bottom: 16px; }
+  .inv-no { font-family: 'Fraunces', serif; font-size: 22px; font-weight: 600; }
+  .inv-meta { font-size: 12px; opacity: .7; margin-top: 4px; }
+  .inv-party { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 16px; }
+  .inv-party-box { background: var(--bg); border-radius: var(--radius-sm); padding: 12px; }
+  .inv-party-label { font-size: 11px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: .5px; margin-bottom: 5px; }
+  .inv-party-name { font-size: 14px; font-weight: 700; color: var(--text); }
+  .inv-party-info { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+  .inv-items-mini { border: 1px solid var(--border); border-radius: var(--radius-sm); overflow: hidden; margin-bottom: 16px; }
+  .inv-items-mini table { width: 100%; border-collapse: collapse; }
+  .inv-items-mini th { padding: 8px 12px; background: var(--bg); font-size: 11.5px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; border-bottom: 1px solid var(--border); }
+  .inv-items-mini td { padding: 9px 12px; font-size: 13px; border-bottom: 1px solid var(--border); }
+  .inv-items-mini tr:last-child td { border-bottom: none; }
+  .inv-totals { background: var(--bg); border-radius: var(--radius-sm); padding: 12px 16px; }
+  .inv-total-row { display: flex; justify-content: space-between; padding: 5px 0; font-size: 13px; }
+  .inv-total-row.grand { font-size: 15px; font-weight: 700; color: var(--primary); border-top: 1px solid var(--border); padding-top: 8px; margin-top: 4px; }
+  .info-section { margin-bottom: 16px; }
+  .info-section-title { font-size: 12px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: .6px; margin-bottom: 10px; }
+  .info-row { display: flex; align-items: flex-start; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
+  .info-row:last-child { border-bottom: none; }
+  .info-label { color: var(--text-muted); min-width: 130px; flex-shrink: 0; }
+  .info-value { font-weight: 500; color: var(--text); }
+
+  /* ─── CONFIRM MODAL ───────────────────────────────── */
+  .confirm-modal { background: var(--white); border-radius: 12px; width: 100%; max-width: 420px; padding: 28px; box-shadow: var(--shadow-lg); text-align: center; transform: scale(.94); transition: transform .2s; }
+  .modal-overlay.open .confirm-modal { transform: scale(1); }
+  .confirm-icon { width: 56px; height: 56px; border-radius: 50%; margin: 0 auto 16px; display: flex; align-items: center; justify-content: center; }
+  .confirm-icon svg { width: 28px; height: 28px; }
+  .confirm-title { font-size: 17px; font-weight: 700; margin-bottom: 8px; }
+  .confirm-msg { font-size: 13.5px; color: var(--text-muted); margin-bottom: 22px; line-height: 1.6; }
+  .confirm-btns { display: flex; gap: 10px; justify-content: center; }
+
+  /* ─── TOAST ───────────────────────────────────────── */
+  .toast-container { position: fixed; bottom: 24px; right: 24px; z-index: 999; display: flex; flex-direction: column; gap: 8px; }
+  .toast { display: flex; align-items: center; gap: 12px; padding: 13px 18px; border-radius: var(--radius); background: var(--white); box-shadow: var(--shadow); border: 1px solid var(--border); min-width: 280px; animation: slideIn .3s ease-out; }
+  @keyframes slideIn { from { transform: translateX(40px); opacity: 0; } to { transform: none; opacity: 1; } }
+  .toast.success { border-left: 4px solid var(--primary); }
+  .toast.error { border-left: 4px solid var(--danger); }
+  .toast.info { border-left: 4px solid var(--info); }
+  .toast-icon svg { width: 18px; height: 18px; }
+  .toast.success .toast-icon svg { color: var(--primary); }
+  .toast.error .toast-icon svg { color: var(--danger); }
+  .toast.info .toast-icon svg { color: var(--info); }
+  .toast-text { font-size: 13.5px; font-weight: 500; flex: 1; }
+
+  /* ─── POS ─────────────────────────────────────────── */
+  .pos-layout { display: grid; grid-template-columns: 1fr 380px; gap: 16px; }
+  .pos-products { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .pos-product-card { background: var(--white); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; cursor: pointer; transition: all .16s; }
+  .pos-product-card:hover { border-color: var(--primary); box-shadow: 0 0 0 2px var(--primary-light); }
+  .pos-product-card.out-of-stock { opacity: .5; cursor: not-allowed; }
+  .pos-product-name { font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+  .pos-product-stock { font-size: 11.5px; color: var(--text-muted); }
+  .pos-product-price { font-size: 15px; font-weight: 700; color: var(--primary); margin-top: 6px; }
+  .pos-cart { background: var(--white); border: 1px solid var(--border); border-radius: var(--radius); display: flex; flex-direction: column; height: 600px; }
+  .pos-cart-header { padding: 14px 16px; border-bottom: 1px solid var(--border); font-size: 14px; font-weight: 700; }
+  .pos-cart-items { flex: 1; overflow-y: auto; padding: 10px; }
+  .pos-cart-item { display: flex; align-items: center; gap: 10px; padding: 10px; border: 1px solid var(--border); border-radius: var(--radius-sm); margin-bottom: 8px; }
+  .pos-cart-item-name { flex: 1; font-size: 13px; font-weight: 600; }
+  .pos-cart-item-price { font-size: 12px; color: var(--text-muted); }
+  .qty-control { display: flex; align-items: center; gap: 6px; }
+  .qty-btn { width: 24px; height: 24px; border-radius: 4px; border: 1px solid var(--border); background: var(--bg); cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; line-height: 1; }
+  .qty-btn:hover { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .qty-val { width: 32px; text-align: center; font-size: 13px; font-weight: 700; }
+  .pos-cart-footer { padding: 14px; border-top: 1px solid var(--border); }
+  .pos-total-row { display: flex; justify-content: space-between; font-size: 13px; padding: 4px 0; }
+  .pos-total-row.grand { font-size: 16px; font-weight: 700; color: var(--primary); border-top: 1px solid var(--border); padding-top: 8px; margin-top: 4px; }
+  .pos-checkout-btn { width: 100%; padding: 13px; background: var(--primary); color: #fff; border: none; border-radius: var(--radius-sm); font-size: 14px; font-weight: 700; cursor: pointer; margin-top: 12px; font-family: 'Plus Jakarta Sans', sans-serif; transition: .16s; }
+  .pos-checkout-btn:hover { background: var(--primary-dark); }
+  .pos-search-bar { background: var(--white); border-radius: var(--radius); padding: 14px; border: 1px solid var(--border); margin-bottom: 14px; display: flex; gap: 10px; align-items: center; }
+
+  /* ─── LOGOUT ──────────────────────────────────────── */
+  .logout-overlay { position: fixed; inset: 0; background: rgba(0,0,0,.50); z-index: 9999; display: flex; align-items: center; justify-content: center; opacity: 0; pointer-events: none; transition: opacity .22s ease; }
+  .logout-overlay.open { opacity: 1; pointer-events: all; }
+  .logout-modal { background: #fff; border-radius: 20px; width: 100%; max-width: 400px; padding: 36px 32px 28px; box-shadow: 0 24px 60px rgba(0,0,0,.20); transform: scale(.92) translateY(12px); transition: transform .25s cubic-bezier(.34,1.56,.64,1), opacity .22s ease; opacity: 0; text-align: center; font-family: 'Plus Jakarta Sans', sans-serif; }
+  .logout-overlay.open .logout-modal { transform: scale(1) translateY(0); opacity: 1; }
+  .logout-modal-icon { width: 64px; height: 64px; border-radius: 50%; background: linear-gradient(135deg,#fee2e2,#fecaca); display: flex; align-items: center; justify-content: center; margin: 0 auto 20px; }
+  .logout-modal-icon svg { width: 30px; height: 30px; color: #dc2626; }
+  .logout-modal h3 { font-size: 20px; font-weight: 700; color: var(--text); margin-bottom: 8px; }
+  .logout-modal p { font-size: 13.5px; color: var(--text-muted); line-height: 1.6; margin-bottom: 28px; }
+  .logout-modal-btns { display: flex; gap: 10px; }
+  .logout-btn-cancel { flex: 1; padding: 11px 0; border-radius: 10px; border: 1.5px solid var(--border); background: #fff; font-size: 13.5px; font-weight: 600; color: var(--text); cursor: pointer; transition: .16s; font-family: 'Plus Jakarta Sans', sans-serif; }
+  .logout-btn-cancel:hover { background: var(--primary-light); border-color: var(--primary); color: var(--primary); }
+  .logout-btn-confirm { flex: 1; padding: 11px 0; border-radius: 10px; border: none; background: #dc2626; color: #fff; font-size: 13.5px; font-weight: 600; cursor: pointer; transition: .16s; font-family: 'Plus Jakarta Sans', sans-serif; display: flex; align-items: center; justify-content: center; gap: 7px; }
+  .logout-btn-confirm:hover { background: #b91c1c; }
+  .logout-btn-confirm svg { width: 15px; height: 15px; }
+
+  /* Divider */
+  .section-divider { height: 1px; background: var(--border); margin: 18px 0; }
+  .text-right { text-align: right; }
+  .text-center { text-align: center; }
+  .fw-600 { font-weight: 600; }
+  .fw-700 { font-weight: 700; }
+  .text-primary { color: var(--primary); }
+  .text-muted { color: var(--text-muted); }
+  .text-danger { color: var(--danger); }
+
+  /* ── COMPLAINT FLOATING BTN ── */
+  #complaintFab {
+    position: fixed; bottom: 28px; right: 28px; z-index: 8000;
+    width: 52px; height: 52px; border-radius: 50%;
+    background: var(--primary); color: #fff; border: none; cursor: pointer;
+    box-shadow: 0 6px 24px rgba(26,107,58,.35);
+    display: flex; align-items: center; justify-content: center;
+    transition: all .2s; font-family: 'Plus Jakarta Sans', sans-serif;
+  }
+  #complaintFab:hover { background: var(--primary-dark); transform: scale(1.1); }
+  #complaintFab svg { width: 22px; height: 22px; }
+  #fabTooltip {
+    position: fixed; bottom: 90px; right: 28px; z-index: 8001;
+    background: var(--text); color: #fff; font-size: 12px; font-weight: 600;
+    padding: 5px 12px; border-radius: 8px; white-space: nowrap;
+    opacity: 0; pointer-events: none; transition: opacity .2s;
+  }
+  #complaintFab:hover + #fabTooltip,
+  #fabTooltip:hover { opacity: 1; }
+
+  /* ── COMPLAINT OVERLAY ── */
+  .cm-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,.48);
+    backdrop-filter: blur(3px); z-index: 9000;
+    display: flex; align-items: center; justify-content: center; padding: 20px;
+    opacity: 0; pointer-events: none; transition: opacity .22s;
+  }
+  .cm-overlay.open { opacity: 1; pointer-events: all; }
+  .cm-box {
+    background: #fff; border-radius: 18px; width: 100%; max-width: 540px;
+    max-height: 92vh; display: flex; flex-direction: column;
+    box-shadow: 0 24px 60px rgba(0,0,0,.20);
+    transform: scale(.94) translateY(10px);
+    transition: transform .26s cubic-bezier(.34,1.56,.64,1), opacity .22s;
+    opacity: 0;
+  }
+  .cm-overlay.open .cm-box { transform: scale(1) translateY(0); opacity: 1; }
+  .cm-head {
+    padding: 18px 22px 16px; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .cm-head-left { display: flex; align-items: center; gap: 11px; }
+  .cm-head-icon {
+    width: 36px; height: 36px; border-radius: 10px;
+    background: var(--primary-light); display: flex; align-items: center; justify-content: center;
+  }
+  .cm-head-icon svg { width: 18px; height: 18px; color: var(--primary); }
+  .cm-head-title { font-size: 15px; font-weight: 700; color: var(--text); }
+  .cm-head-sub { font-size: 11.5px; color: var(--text-muted); margin-top: 1px; }
+  .cm-close {
+    width: 30px; height: 30px; border-radius: 50%; border: none;
+    background: var(--bg); cursor: pointer; display: flex; align-items: center; justify-content: center;
+    transition: background .15s;
+  }
+  .cm-close:hover { background: var(--danger-light); }
+  .cm-close svg { width: 14px; height: 14px; color: var(--text-muted); }
+  .cm-body { padding: 20px 22px; overflow-y: auto; flex: 1; }
+  .cm-foot {
+    padding: 14px 22px; border-top: 1px solid var(--border);
+    display: flex; justify-content: flex-end; gap: 10px;
+  }
+  .cm-btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 9px 18px; border-radius: 9px;
+    font-size: 13px; font-weight: 600; cursor: pointer;
+    border: none; transition: all .16s;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+  }
+  .cm-btn svg { width: 14px; height: 14px; }
+  .cm-btn-cancel { background: var(--bg); color: var(--text); border: 1px solid var(--border); }
+  .cm-btn-cancel:hover { background: var(--border); }
+  .cm-btn-submit { background: var(--primary); color: #fff; box-shadow: 0 4px 14px rgba(26,107,58,.22); }
+  .cm-btn-submit:hover { background: var(--primary-dark); }
+  .cm-fg { display: flex; flex-direction: column; gap: 5px; margin-bottom: 14px; }
+  .cm-label { font-size: 12px; font-weight: 600; color: var(--text-muted); }
+  .cm-label .req { color: var(--danger); }
+  .cm-input, .cm-select, .cm-textarea {
+    padding: 9px 12px; border: 1.5px solid var(--border); border-radius: 9px;
+    font-size: 13.5px; outline: none; transition: all .15s;
+    background: #fff; color: var(--text); font-family: 'Plus Jakarta Sans', sans-serif; width: 100%;
+  }
+  .cm-input:focus, .cm-select:focus, .cm-textarea:focus {
+    border-color: var(--primary); box-shadow: 0 0 0 3px rgba(26,107,58,.10);
+  }
+  .cm-input.err, .cm-select.err, .cm-textarea.err { border-color: var(--danger); }
+  .cm-textarea { resize: vertical; min-height: 90px; }
+  .cm-err { font-size: 11.5px; color: var(--danger); display: none; margin-top: 3px; }
+  .cm-err.show { display: block; }
+  .cm-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .cm-full { grid-column: 1 / -1; }
+  .cm-priority-row { display: flex; gap: 8px; }
+  .cm-prio {
+    flex: 1; display: flex; align-items: center; gap: 6px;
+    padding: 8px 12px; border-radius: 9px; border: 1.5px solid var(--border);
+    cursor: pointer; font-size: 12.5px; font-weight: 500; transition: all .15s;
+  }
+  .cm-prio.sel { border-color: var(--primary); background: var(--primary-light); }
+  .cm-prio.sel-red { border-color: var(--danger); background: var(--danger-light); }
+  .cm-char { font-size: 11px; color: var(--text-muted); text-align: right; }
+
+  /* success */
+  .cm-success { text-align: center; padding: 10px 0 4px; }
+  .cm-success-ring {
+    width: 72px; height: 72px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--primary), #4C7A52);
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 18px; box-shadow: 0 10px 30px rgba(26,107,58,.28);
+  }
+  @keyframes cmPop { 0%{transform:scale(.4);opacity:0} 70%{transform:scale(1.08)} 100%{transform:scale(1);opacity:1} }
+  .cm-success-ring { animation: cmPop .45s cubic-bezier(.34,1.56,.64,1); }
+  .cm-success-ring svg { width: 32px; height: 32px; color: #fff; }
+  .cm-ticket-box {
+    background: var(--primary-light); border-radius: 10px;
+    padding: 14px 16px; text-align: left; margin: 16px 0;
+  }
+  .cm-ticket-row { display: flex; justify-content: space-between; font-size: 12.5px; padding: 4px 0; }
+  .cm-ticket-label { color: var(--text-muted); }
+  .cm-ticket-val { font-weight: 600; color: var(--text); }
+
+</style>
+</head>
+<body>
+
+<!-- ══ SIDEBAR ══ -->
+<aside style="width:300px;flex-shrink:0;display:flex;flex-direction:column;height:100vh;position:fixed;top:0;left:0;background:#1F3A2C;box-shadow:4px 0 20px rgba(0,0,0,.18);z-index:100;">
+
+  <!-- Brand -->
+  <div style="padding:28px 24px 20px;border-bottom:1px solid rgba(255,255,255,.1)">
+    <div style="display:flex;align-items:center;gap:12px">
+      <div style="width:44px;height:44px;border-radius:16px;overflow:hidden;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.15);flex-shrink:0;">
+        <img src="logo.png" alt="Logo" style="width:44px;height:44px;object-fit:cover;" onerror="this.style.display='none';document.getElementById('sp-logo-fb').style.display='flex';">
+        <span id="sp-logo-fb" style="display:none;width:100%;height:100%;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:15px;font-family:'Plus Jakarta Sans',sans-serif">SF</span>
+      </div>
+      <div>
+        <p style="font-family:'Fraunces',serif;font-size:16px;font-weight:600;color:#fff;line-height:1.2">Soha Food <span style="color:#F0CE89">Industries</span></p>
+        <p style="font-size:11px;color:rgba(255,255,255,.5);margin-top:2px;letter-spacing:.03em">Rice Mill Management</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mill switcher -->
+  <div style="padding:12px 16px;border-bottom:1px solid rgba(255,255,255,.08)">
+    <div class="loc-dropdown" id="spLocDropdown">
+      <div class="loc-trigger" onclick="toggleSpLocDD()">
+        <div class="loc-trigger-left">
+          <span class="loc-trigger-dot"></span>
+          <span class="loc-trigger-name" id="spLocName">Head Office</span>
+        </div>
+        <svg class="loc-trigger-chevron" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+      </div>
+      <div class="loc-menu" id="spLocMenu">
+        <div class="loc-option selected" onclick="selectSpLoc(this,'Head Office')">
+          <span class="opt-dot"></span> Head Office
+          <svg class="opt-check" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+        </div>
+        <div class="loc-option" onclick="selectSpLoc(this,'Soha Auto Unit 1')">
+          <span class="opt-dot"></span> Soha Auto Unit 1
+          <svg class="opt-check" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+        </div>
+        <div class="loc-option" onclick="selectSpLoc(this,'Soha Auto Unit 2')">
+          <span class="opt-dot"></span> Soha Auto Unit 2
+          <svg class="opt-check" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+        </div>
+        <div class="loc-option" onclick="selectSpLoc(this,'Vai Vai Auto')">
+          <span class="opt-dot"></span> Vai Vai Auto
+          <svg class="opt-check" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+        </div>
+</div>
+    </div>
+  </div>
+
+  <!-- Nav -->
+  <nav style="flex:1;overflow-y:auto;padding:16px 0;" id="sp-nav-scroll">
+    <a href="dashboard.html" class="menu-item"><i data-lucide="layout-dashboard"></i> Dashboard</a>
+
+    <p class="menu-group-title" style="padding:20px 18px 4px">Contacts</p>
+    <a href="customer-module.html" class="menu-item"><i data-lucide="users"></i> Customers <span class="badge">248</span></a>
+    <a href="suppliers.html" class="menu-item"><i data-lucide="truck"></i> Suppliers</a>
+    <a href="contact-groups.html" class="menu-item"><i data-lucide="folder-tree"></i> Contact Groups</a>
+
+    <p class="menu-group-title" style="padding:20px 18px 4px">Inventory</p>
+    <a href="item-categories.html" class="menu-item"><i data-lucide="tags"></i> Item Categories</a>
+    <a href="items-module.html" class="menu-item"><i data-lucide="package"></i> Items</a>
+    <a href="units-module.html" class="menu-item"><i data-lucide="ruler"></i> Units</a>
+    <a href="godowns-module.html" class="menu-item"><i data-lucide="warehouse"></i> Godowns</a>
+    <a href="stock-transfer.html" class="menu-item"><i data-lucide="arrow-left-right"></i> Stock Transfer</a>
+    <a href="damage-entry.html" class="menu-item"><i data-lucide="alert-triangle"></i> Damage Entry</a>
+    <a href="stock-adjustment.html" class="menu-item"><i data-lucide="sliders-horizontal"></i> Stock Adjustment</a>
+
+    <p class="menu-group-title" style="padding:20px 18px 4px">Transactions</p>
+    <a href="purchase-module.html" class="menu-item"><i data-lucide="shopping-cart"></i> Purchase</a>
+    <a href="purchase-return.html" class="menu-item"><i data-lucide="undo-2"></i> Purchase Return</a>
+    <a href="sales-module.html" class="menu-item"><i data-lucide="receipt"></i> Sales</a>
+    <a href="sales-orders-module.html" class="menu-item"><i data-lucide="clipboard-list"></i> Sales Orders</a>
+    <a href="sales-return.html" class="menu-item"><i data-lucide="corner-up-left"></i> Sales Return</a>
+    <a href="pos-module.html" class="menu-item"><i data-lucide="store"></i> POS</a>
+    <a href="payments-received-module.html" class="menu-item"><i data-lucide="arrow-down-circle"></i> Payments Received</a>
+    <a href="payments-sent.html" class="menu-item"><i data-lucide="arrow-up-circle"></i> Payments Sent</a>
+    <a href="contra-entry.html" class="menu-item"><i data-lucide="repeat"></i> Contra Entry</a>
+    <a href="journal-entry.html" class="menu-item"><i data-lucide="book-open"></i> Journal Entry</a>
+
+    <p class="menu-group-title" style="padding:20px 18px 4px">Production</p>
+    <a href="working-orders.html" class="menu-item"><i data-lucide="settings-2"></i> Working Orders</a>
+    <a href="finished-product.html" class="menu-item"><i data-lucide="package-check"></i> Finished Products</a>
+    <a href="production-report.html" class="menu-item"><i data-lucide="bar-chart-3"></i> Production Report</a>
+
+    <p class="menu-group-title" style="padding:20px 18px 4px">Rent Milling</p>
+    <a href="rent-purchase.html" class="menu-item"><i data-lucide="log-in"></i> Rent Purchase</a>
+    <a href="rent-sale.html" class="menu-item"><i data-lucide="log-out"></i> Rent Sale</a>
+    <a href="rent-adjustment.html" class="menu-item"><i data-lucide="sliders-horizontal"></i> Rent Adjustment</a>
+    <a href="rent-voucher.html" class="menu-item"><i data-lucide="file-text"></i> Rent Voucher</a>
+    <a href="rent-report.html" class="menu-item"><i data-lucide="bar-chart-2"></i> Rent Report</a>
+
+    <p class="menu-group-title" style="padding:20px 18px 4px">Spare Parts</p>
+    <a href="parts-catalog-module.html" class="menu-item"><i data-lucide="wrench"></i> Parts Catalog</a>
+    <a href="issue-purchase.html" class="menu-item"><i data-lucide="package-plus"></i> Issue / Purchase</a>
+    <a href="maintenance-log.html" class="menu-item"><i data-lucide="wrench"></i> Maintenance Log</a>
+
+    <p class="menu-group-title" style="padding:20px 18px 4px;display:flex;align-items:center">Gate Pass <span class="new-pill-sb">NEW</span></p>
+    <a href="vehicle-entry.html" class="menu-item"><i data-lucide="truck"></i> Vehicle Entry</a>
+    <a href="vehicle-exit.html" class="menu-item"><i data-lucide="log-out"></i> Vehicle Exit</a>
+    <a href="weighbridge.html" class="menu-item"><i data-lucide="scale"></i> Weighbridge</a>
+    <a href="gate-pass-history.html" class="menu-item"><i data-lucide="history"></i> Gate Pass History</a>
+
+    <p class="menu-group-title" style="padding:20px 18px 4px;display:flex;align-items:center">Attendance <span class="new-pill-sb">NEW</span></p>
+    <a href="device-sync.html" class="menu-item"><i data-lucide="fingerprint"></i> Device Sync</a>
+    <a href="daily-attendance-module.html" class="menu-item"><i data-lucide="calendar-check"></i> Daily Attendance</a>
+    <a href="roster.html" class="menu-item"><i data-lucide="calendar-days"></i> Roster</a>
+    <a href="timesheet.html" class="menu-item"><i data-lucide="clock"></i> Timesheet</a>
+
+    <p class="menu-group-title" style="padding:20px 18px 4px">Payroll &amp; HR</p>
+    <a href="departments.html" class="menu-item"><i data-lucide="building-2"></i> Departments</a>
+    <a href="designations.html" class="menu-item"><i data-lucide="id-card"></i> Designations</a>
+    <a href="shifts.html" class="menu-item"><i data-lucide="sun"></i> Shifts</a>
+    <a href="employees.html" class="menu-item"><i data-lucide="user-round"></i> Employees</a>
+    <a href="advance-bonus.html" class="menu-item"><i data-lucide="hand-coins"></i> Advance &amp; Bonus</a>
+    <a href="salary-generation-module.html" class="menu-item"><i data-lucide="wallet"></i> Salary Generation</a>
+    <a href="labour-bills.html" class="menu-item"><i data-lucide="hard-hat"></i> Labour Bills</a>
+
+    <p class="menu-group-title" style="padding:20px 18px 4px">Accounts</p>
+    <a href="chart-of-accounts.html" class="menu-item"><i data-lucide="layers"></i> Chart of Accounts</a>
+    <a href="ledgers.html" class="menu-item"><i data-lucide="book"></i> Ledgers</a>
+    <a href="daybook-module.html" class="menu-item"><i data-lucide="calendar"></i> Day Book</a>
+    <a href="trial-balance.html" class="menu-item"><i data-lucide="scale-3d"></i> Trial Balance</a>
+    <a href="detail-trial-balance.html" class="menu-item"><i data-lucide="file-spreadsheet"></i> Detail Trial Balance</a>
+    <a href="balance-sheet.html" class="menu-item"><i data-lucide="landmark"></i> Balance Sheet</a>
+    <a href="profit-loss-module.html" class="menu-item"><i data-lucide="trending-up"></i> Profit &amp; Loss</a>
+
+    <p class="menu-group-title" style="padding:20px 18px 4px">Reports</p>
+    <a href="stock-report-module.html" class="menu-item"><i data-lucide="boxes"></i> Stock Report</a>
+    <a href="sales-purchase-module.html" class="menu-item active-item"><i data-lucide="line-chart"></i> Sales &amp; Purchase</a>
+    <a href="payroll-report.html" class="menu-item"><i data-lucide="file-bar-chart"></i> Payroll Report</a>
+
+    <p class="menu-group-title" style="padding:20px 18px 4px">Communication</p>
+    <a href="sms-settings.html" class="menu-item"><i data-lucide="message-square"></i> SMS Settings</a>
+    <a href="notifications-module.html" class="menu-item"><i data-lucide="bell"></i> Notifications <span class="badge">12</span></a>
+    <a href="complaint-module.html" class="menu-item"><i data-lucide="ticket"></i> Complaints / Support <span class="badge" id="sidebarOpenCount">3</span></a>
+
+    <p class="menu-group-title" style="padding:20px 18px 4px">Administration</p>
+    <a href="users-roles.html" class="menu-item"><i data-lucide="shield-check"></i> Users &amp; Roles</a>
+    <a href="mills-branches.html" class="menu-item"><i data-lucide="map-pin"></i> Mills &amp; Branches</a>
+    <a href="activity-log.html" class="menu-item"><i data-lucide="activity"></i> Activity Log</a>
+    <a href="system-settings.html" class="menu-item"><i data-lucide="settings"></i> System Settings</a>
+
+    <div style="height:24px"></div>
+  </nav>
+
+  <!-- User -->
+  <div class="sidebar-user">
+    <div class="sidebar-user-avatar">SF</div>
+    <div>
+      <div class="sidebar-user-name">Soha Food Industries</div>
+      <div class="sidebar-user-role">Super Admin</div>
+    </div>
+    <div class="sidebar-user-logout" onclick="openLogoutModal()">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+    </div>
+  </div>
+  <div class="sidebar-copyright">
+    <p>Developed by <span class="dev-name">Tanjim Patwary</span><br>
+    Software Version <strong style="color:rgba(255,255,255,.45)">1.0.0</strong> &nbsp;·&nbsp; © <span id="sp-copy-year"></span> All rights reserved</p>
+  </div>
+</aside>
+
+<!-- ══ TOPBAR ══ -->
+<header class="topbar">
+  <nav class="topbar-breadcrumb">
+    <span>Transactions</span>
+    <span>›</span>
+    <span class="current" id="topbarCurrent">Purchase</span>
+  </nav>
+  <div class="topbar-quick">
+    <button class="btn-quick" onclick="switchTab('purchase'); openPurchaseModal()">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+      New Purchase
+    </button>
+    <button class="btn-quick" onclick="switchTab('sales'); openSalesModal()">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+      New Sale
+    </button>
+    <button class="btn-quick green" onclick="switchTab('pos')">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+      Open POS
+    </button>
+  </div>
+</header>
+
+<!-- ══ MAIN ══ -->
+<main class="main">
+  <div class="page-body">
+
+    <!-- MODULE TABS -->
+    <div class="module-tabs">
+      <div class="mod-tab active" id="tab-purchase" onclick="switchTab('purchase')">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+        Purchase
+      </div>
+      <div class="mod-tab" id="tab-purchase-return" onclick="switchTab('purchase-return')">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6"/></svg>
+        Purchase Return
+      </div>
+      <div class="mod-tab" id="tab-sales" onclick="switchTab('sales')">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 14l6-6m-5.5.5h.01m4.99 5h.01M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16l3.5-2 3.5 2 3.5-2 3.5 2z"/></svg>
+        Sales
+      </div>
+      <div class="mod-tab" id="tab-sales-order" onclick="switchTab('sales-order')">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+        Sales Orders
+      </div>
+      <div class="mod-tab" id="tab-sales-return" onclick="switchTab('sales-return')">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6"/></svg>
+        Sales Return
+      </div>
+      <div class="mod-tab" id="tab-payment-in" onclick="switchTab('payment-in')">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+        Payment In
+      </div>
+      <div class="mod-tab" id="tab-payment-out" onclick="switchTab('payment-out')">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        Payment Out
+      </div>
+      <div class="mod-tab" id="tab-contra" onclick="switchTab('contra')">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/></svg>
+        Contra
+      </div>
+      <div class="mod-tab" id="tab-journal" onclick="switchTab('journal')">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+        Journal
+      </div>
+      <div class="mod-tab" id="tab-pos" onclick="switchTab('pos')">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7H6a2 2 0 00-2 2v9a2 2 0 002 2h9a2 2 0 002-2v-3M9 7V5a2 2 0 012-2h6a2 2 0 012 2v6M9 7h6m-3 4v4m-2-2h4"/></svg>
+        POS
+      </div>
+    </div>
+
+    <!-- ══════════════════════ PURCHASE TAB ══════════════════════ -->
+    <div class="tab-panel active" id="panel-purchase">
+      <div class="stats-row">
+        <div class="stat-card">
+          <div class="stat-icon green">
+            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+          </div>
+          <div><div class="stat-val">৳ 84.2L</div><div class="stat-lbl">Purchase This Month</div><div class="stat-trend up">↑ 12% vs last month</div></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon amber">
+            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          </div>
+          <div><div class="stat-val">৳ 18.6L</div><div class="stat-lbl">Due Payable</div><div class="stat-trend down">↑ 3 invoices pending</div></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon blue">
+            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+          </div>
+          <div><div class="stat-val">147</div><div class="stat-lbl">Total Invoices</div><div class="stat-trend up">↑ 22 this month</div></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon red">
+            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6"/></svg>
+          </div>
+          <div><div class="stat-val">৳ 2.4L</div><div class="stat-lbl">Returns This Month</div><div class="stat-trend down">↑ 4 return entries</div></div>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <div class="search-box">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+          <input type="text" id="pur_search" placeholder="Search by invoice no, supplier, item..." oninput="applyFilter('purchase')">
+        </div>
+        <div class="filter-group">
+          <select id="pur_supplier" onchange="applyFilter('purchase')">
+            <option value="">All Suppliers</option>
+            <option>Paddy Farmers Cooperative</option>
+            <option>Abdul Karim &amp; Sons</option>
+            <option>Bag Suppliers Ltd</option>
+            <option>Chemical &amp; Spare Parts Store</option>
+          </select>
+          <select id="pur_status" onchange="applyFilter('purchase')">
+            <option value="">All Status</option>
+            <option value="paid">Paid</option>
+            <option value="partial">Partial</option>
+            <option value="unpaid">Unpaid</option>
+          </select>
+          <select id="pur_mill" onchange="applyFilter('purchase')">
+            <option value="">All Mills</option>
+            <option>Soha Auto Unit 1</option>
+            <option>Soha Auto Unit 2</option>
+            <option>Vai Vai Auto</option>
+          </select>
+          <input type="date" id="pur_from" class="form-control" style="padding:7px 10px;font-size:13px;width:140px" onchange="applyFilter('purchase')">
+          <input type="date" id="pur_to"   class="form-control" style="padding:7px 10px;font-size:13px;width:140px" onchange="applyFilter('purchase')">
+        </div>
+        <button class="btn btn-outline btn-sm" onclick="resetFilter('purchase')">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+          Reset
+        </button>
+        <button class="btn btn-primary" onclick="openPurchaseModal()">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+          New Purchase
+        </button>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div><div class="card-title">Purchase Invoices</div><div class="card-meta">Showing 147 records</div></div>
+          <div style="display:flex;gap:8px">
+            <button class="btn btn-outline btn-sm" onclick="showToast('Printing...','info')">
+              <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+              Print
+            </button>
+            <button class="btn btn-outline btn-sm" onclick="showToast('Excel downloading...','success')">
+              <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+              Excel
+            </button>
+          </div>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th><input type="checkbox"></th>
+              <th>Invoice No</th>
+              <th>Date</th>
+              <th>Supplier</th>
+              <th>Items</th>
+              <th>Quantity (Kg)</th>
+              <th>Total Amount</th>
+              <th>Paid</th>
+              <th>Due</th>
+              <th>Status</th>
+              <th>Mill</th>
+              <th style="width:120px">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="purchaseBody"></tbody>
+        </table>
+        <div class="pagination">
+          <div class="pagination-info">1–15 of 147 invoices</div>
+          <div class="pagination-btns">
+            <div class="pg-btn">‹</div>
+            <div class="pg-btn active">1</div>
+            <div class="pg-btn">2</div>
+            <div class="pg-btn">3</div>
+            <div class="pg-btn">...</div>
+            <div class="pg-btn">10</div>
+            <div class="pg-btn">›</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════ PURCHASE RETURN TAB ══════════════════════ -->
+    <div class="tab-panel" id="panel-purchase-return">
+      <div class="stats-row-3">
+        <div class="stat-card">
+          <div class="stat-icon red"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6"/></svg></div>
+          <div><div class="stat-val">৳ 6.8L</div><div class="stat-lbl">Total Returns</div></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon amber"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg></div>
+          <div><div class="stat-val">23</div><div class="stat-lbl">Return Entries</div></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon green"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg></div>
+          <div><div class="stat-val">৳ 5.1L</div><div class="stat-lbl">Credit Adjusted</div></div>
+        </div>
+      </div>
+      <div class="toolbar">
+        <div class="search-box">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+          <input type="text" id="purret_search" placeholder="Search by return no, original invoice, supplier..." oninput="applyFilter('purchase-return')">
+        </div>
+        <div class="filter-group">
+          <select id="purret_supplier" onchange="applyFilter('purchase-return')">
+            <option value="">All Suppliers</option>
+            <option>Paddy Farmers Cooperative</option>
+            <option>Bag Suppliers Ltd</option>
+          </select>
+          <input type="date" id="purret_from" class="form-control" style="padding:7px 10px;font-size:13px;width:140px" onchange="applyFilter('purchase-return')">
+        </div>
+        <button class="btn btn-danger" onclick="openReturnModal('purchase')">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+          New Purchase Return
+        </button>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <div><div class="card-title">Purchase Returns</div><div class="card-meta">23 records</div></div>
+          <button class="btn btn-outline btn-sm" onclick="showToast('Excel downloading...','success')">
+            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+            Excel
+          </button>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Return No</th><th>Date</th><th>Ref Invoice</th><th>Supplier</th><th>Items</th><th>Return Amount</th><th>Reason</th><th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="purchaseReturnBody"></tbody>
+        </table>
+        <div class="pagination"><div class="pagination-info">1–10 of 23 records</div><div class="pagination-btns"><div class="pg-btn active">1</div><div class="pg-btn">2</div><div class="pg-btn">3</div></div></div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════ SALES TAB ══════════════════════ -->
+    <div class="tab-panel" id="panel-sales">
+      <div class="stats-row">
+        <div class="stat-card">
+          <div class="stat-icon green"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 14l6-6m-5.5.5h.01m4.99 5h.01M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16l3.5-2 3.5 2 3.5-2 3.5 2z"/></svg></div>
+          <div><div class="stat-val">৳ 1.24Cr</div><div class="stat-lbl">Sales This Month</div><div class="stat-trend up">↑ 18% vs last month</div></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon blue"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg></div>
+          <div><div class="stat-val">৳ 48.6L</div><div class="stat-lbl">Receivable Due</div><div class="stat-trend down">8 overdue invoices</div></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon amber"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg></div>
+          <div><div class="stat-val">84</div><div class="stat-lbl">Active Customers</div><div class="stat-trend up">↑ 6 new this month</div></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon red"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6"/></svg></div>
+          <div><div class="stat-val">৳ 3.8L</div><div class="stat-lbl">Sales Returns</div><div class="stat-trend down">7 return entries</div></div>
+        </div>
+      </div>
+      <div class="toolbar">
+        <div class="search-box">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+          <input type="text" id="sal_search" placeholder="Search by invoice no, customer, item..." oninput="applyFilter('sales')">
+        </div>
+        <div class="filter-group">
+          <select id="sal_customer" onchange="applyFilter('sales')">
+            <option value="">All Customers</option>
+            <option>Rahim Rice Traders</option>
+            <option>Karim Wholesale Market</option>
+            <option>Green Valley Distributors</option>
+            <option>Hasan Brothers Ltd</option>
+          </select>
+          <select id="sal_status" onchange="applyFilter('sales')">
+            <option value="">All Status</option>
+            <option value="paid">Paid</option>
+            <option value="partial">Partial</option>
+            <option value="unpaid">Unpaid</option>
+          </select>
+          <select id="sal_mill" onchange="applyFilter('sales')">
+            <option value="">All Mills</option>
+            <option>Soha Auto Unit 1</option>
+            <option>Soha Auto Unit 2</option>
+            <option>Vai Vai Auto</option>
+          </select>
+          <input type="date" id="sal_from" class="form-control" style="padding:7px 10px;font-size:13px;width:140px" onchange="applyFilter('sales')">
+          <input type="date" id="sal_to"   class="form-control" style="padding:7px 10px;font-size:13px;width:140px" onchange="applyFilter('sales')">
+        </div>
+        <button class="btn btn-primary" onclick="openSalesModal()">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+          New Sale
+        </button>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <div><div class="card-title">Sales Invoices</div><div class="card-meta">Showing 312 records</div></div>
+          <div style="display:flex;gap:8px">
+            <button class="btn btn-outline btn-sm" onclick="showToast('Printing...','info')">Print</button>
+            <button class="btn btn-outline btn-sm" onclick="showToast('Excel downloading...','success')">Excel</button>
+          </div>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th><input type="checkbox"></th>
+              <th>Invoice No</th><th>Date</th><th>Customer</th><th>Items</th><th>Qty (Kg)</th><th>Total</th><th>Paid</th><th>Due</th><th>Gate Pass</th><th>Status</th><th>Mill</th><th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="salesBody"></tbody>
+        </table>
+        <div class="pagination">
+          <div class="pagination-info">1–15 of 312 invoices</div>
+          <div class="pagination-btns"><div class="pg-btn">‹</div><div class="pg-btn active">1</div><div class="pg-btn">2</div><div class="pg-btn">3</div><div class="pg-btn">...</div><div class="pg-btn">21</div><div class="pg-btn">›</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════ SALES ORDER TAB ══════════════════════ -->
+    <div class="tab-panel" id="panel-sales-order">
+      <div class="stats-row-3">
+        <div class="stat-card">
+          <div class="stat-icon purple"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg></div>
+          <div><div class="stat-val">38</div><div class="stat-lbl">Pending Orders</div></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon green"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg></div>
+          <div><div class="stat-val">124</div><div class="stat-lbl">Fulfilled Orders</div></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon amber"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg></div>
+          <div><div class="stat-val">৳ 22.4L</div><div class="stat-lbl">Order Value (Pending)</div></div>
+        </div>
+      </div>
+      <div class="toolbar">
+        <div class="search-box">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+          <input type="text" id="sord_search" placeholder="Search by order no, customer..." oninput="applyFilter('sales-order')">
+        </div>
+        <div class="filter-group">
+          <select><option>All Status</option><option>Pending</option><option>Processing</option><option>Fulfilled</option><option>Cancelled</option></select>
+          <select><option>All Customers</option><option>Rahim Rice Traders</option></select>
+        </div>
+        <button class="btn btn-primary" onclick="openSalesOrderModal()">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+          New Order
+        </button>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <div><div class="card-title">Sales Orders</div><div class="card-meta">162 total orders</div></div>
+        </div>
+        <table>
+          <thead>
+            <tr><th>Order No</th><th>Date</th><th>Customer</th><th>Delivery Date</th><th>Items</th><th>Amount</th><th>Status</th><th>Actions</th></tr>
+          </thead>
+          <tbody id="salesOrderBody"></tbody>
+        </table>
+        <div class="pagination"><div class="pagination-info">1–15 of 162 orders</div><div class="pagination-btns"><div class="pg-btn active">1</div><div class="pg-btn">2</div><div class="pg-btn">3</div></div></div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════ SALES RETURN TAB ══════════════════════ -->
+    <div class="tab-panel" id="panel-sales-return">
+      <div class="stats-row-3">
+        <div class="stat-card">
+          <div class="stat-icon red"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6"/></svg></div>
+          <div><div class="stat-val">৳ 3.8L</div><div class="stat-lbl">Total Sales Returns</div></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon amber"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg></div>
+          <div><div class="stat-val">31</div><div class="stat-lbl">Return Entries</div></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon blue"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"/></svg></div>
+          <div><div class="stat-val">৳ 3.2L</div><div class="stat-lbl">Refund Adjusted</div></div>
+        </div>
+      </div>
+      <div class="toolbar">
+        <div class="search-box">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+          <input type="text" id="salret_search" placeholder="Search by return no, invoice no, customer..." oninput="applyFilter('sales-return')">
+        </div>
+        <div class="filter-group">
+          <select><option>All Customers</option></select>
+          <input type="date" class="form-control" style="padding:7px 10px;font-size:13px;width:140px">
+        </div>
+        <button class="btn btn-danger" onclick="openReturnModal('sales')">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+          New Sales Return
+        </button>
+      </div>
+      <div class="card">
+        <div class="card-header"><div><div class="card-title">Sales Returns</div><div class="card-meta">31 records</div></div></div>
+        <table>
+          <thead><tr><th>Return No</th><th>Date</th><th>Ref Invoice</th><th>Customer</th><th>Items</th><th>Return Amount</th><th>Reason</th><th>Actions</th></tr></thead>
+          <tbody id="salesReturnBody"></tbody>
+        </table>
+        <div class="pagination"><div class="pagination-info">1–10 of 31 records</div><div class="pagination-btns"><div class="pg-btn active">1</div><div class="pg-btn">2</div><div class="pg-btn">3</div><div class="pg-btn">4</div></div></div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════ PAYMENT IN TAB ══════════════════════ -->
+    <div class="tab-panel" id="panel-payment-in">
+      <div class="stats-row-3">
+        <div class="stat-card">
+          <div class="stat-icon green"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"/></svg></div>
+          <div><div class="stat-val">৳ 76.2L</div><div class="stat-lbl">Received This Month</div><div class="stat-trend up">↑ 14% vs last month</div></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon blue"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg></div>
+          <div><div class="stat-val">248</div><div class="stat-lbl">Total Receipts</div></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon amber"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg></div>
+          <div><div class="stat-val">৳ 48.6L</div><div class="stat-lbl">Still Outstanding</div></div>
+        </div>
+      </div>
+      <div class="toolbar">
+        <div class="search-box">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+          <input type="text" id="payin_search" placeholder="Search by receipt no, customer, amount..." oninput="applyFilter('payment-in')">
+        </div>
+        <div class="filter-group">
+          <select><option>All Method</option><option>Cash</option><option>Bank Transfer</option><option>Cheque</option><option>MFS (bKash/Nagad)</option></select>
+          <select><option>All Customers</option></select>
+          <input type="date" class="form-control" style="padding:7px 10px;font-size:13px;width:140px">
+        </div>
+        <button class="btn btn-primary" onclick="openPaymentModal('in')">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+          Record Payment
+        </button>
+      </div>
+      <div class="card">
+        <div class="card-header"><div><div class="card-title">Payments Received</div><div class="card-meta">248 receipts</div></div><button class="btn btn-outline btn-sm" onclick="showToast('Excel downloading...','success')">Excel</button></div>
+        <table>
+          <thead><tr><th><input type="checkbox"></th><th>Receipt No</th><th>Date</th><th>Customer</th><th>Invoice Ref</th><th>Method</th><th>Bank/Account</th><th>Amount</th><th>Note</th><th>Actions</th></tr></thead>
+          <tbody id="paymentInBody"></tbody>
+        </table>
+        <div class="pagination"><div class="pagination-info">1–15 of 248 receipts</div><div class="pagination-btns"><div class="pg-btn active">1</div><div class="pg-btn">2</div><div class="pg-btn">3</div><div class="pg-btn">...</div><div class="pg-btn">17</div></div></div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════ PAYMENT OUT TAB ══════════════════════ -->
+    <div class="tab-panel" id="panel-payment-out">
+      <div class="stats-row-3">
+        <div class="stat-card">
+          <div class="stat-icon red"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg></div>
+          <div><div class="stat-val">৳ 62.4L</div><div class="stat-lbl">Paid This Month</div></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon amber"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg></div>
+          <div><div class="stat-val">৳ 18.6L</div><div class="stat-lbl">Still Payable</div></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon blue"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg></div>
+          <div><div class="stat-val">183</div><div class="stat-lbl">Total Payments Sent</div></div>
+        </div>
+      </div>
+      <div class="toolbar">
+        <div class="search-box">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+          <input type="text" id="payout_search" placeholder="Search by payment no, supplier, amount..." oninput="applyFilter('payment-out')">
+        </div>
+        <div class="filter-group">
+          <select><option>All Method</option><option>Cash</option><option>Bank Transfer</option><option>Cheque</option></select>
+          <select><option>All Suppliers</option></select>
+          <input type="date" class="form-control" style="padding:7px 10px;font-size:13px;width:140px">
+        </div>
+        <button class="btn btn-danger" onclick="openPaymentModal('out')">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+          Record Payment
+        </button>
+      </div>
+      <div class="card">
+        <div class="card-header"><div><div class="card-title">Payments Sent</div><div class="card-meta">183 payments</div></div><button class="btn btn-outline btn-sm" onclick="showToast('Excel downloading...','success')">Excel</button></div>
+        <table>
+          <thead><tr><th><input type="checkbox"></th><th>Payment No</th><th>Date</th><th>Supplier</th><th>Invoice Ref</th><th>Method</th><th>Bank/Account</th><th>Amount</th><th>Note</th><th>Actions</th></tr></thead>
+          <tbody id="paymentOutBody"></tbody>
+        </table>
+        <div class="pagination"><div class="pagination-info">1–15 of 183 payments</div><div class="pagination-btns"><div class="pg-btn active">1</div><div class="pg-btn">2</div><div class="pg-btn">3</div><div class="pg-btn">...</div><div class="pg-btn">13</div></div></div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════ CONTRA TAB ══════════════════════ -->
+    <div class="tab-panel" id="panel-contra">
+      <div class="stats-row-3">
+        <div class="stat-card">
+          <div class="stat-icon blue"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/></svg></div>
+          <div><div class="stat-val">৳ 14.2L</div><div class="stat-lbl">Contra This Month</div></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon green"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg></div>
+          <div><div class="stat-val">56</div><div class="stat-lbl">Total Entries</div></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon amber"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 6l3 1m0 0l-3 9a5.002 5.002 0 006.001 0M6 7l3 9M6 7l6-2m6 2l3-1m-3 1l-3 9a5.002 5.002 0 006.001 0M18 7l3 9m-3-9l-6-2m0-2v2m0 16V5m0 16H9m3 0h3"/></svg></div>
+          <div><div class="stat-val">Cash ↔ Bank</div><div class="stat-lbl">Most Common Type</div></div>
+        </div>
+      </div>
+      <div class="toolbar">
+        <div class="search-box">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+          <input type="text" id="contra_search" placeholder="Search by voucher no, account, narration..." oninput="applyFilter('contra')">
+        </div>
+        <div class="filter-group">
+          <select id="contra_type" onchange="applyFilter('contra')">
+            <option value="">All Types</option>
+            <option>Cash to Bank</option>
+            <option>Bank to Cash</option>
+            <option>Bank to Bank</option>
+          </select>
+          <input type="date" id="contra_from" class="form-control" style="padding:7px 10px;font-size:13px;width:140px" onchange="applyFilter('contra')">
+        </div>
+        <button class="btn btn-info" onclick="openContraModal()">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+          New Contra Entry
+        </button>
+      </div>
+      <div class="card">
+        <div class="card-header"><div><div class="card-title">Contra Vouchers</div><div class="card-meta">56 entries</div></div></div>
+        <table>
+          <thead><tr><th>Voucher No</th><th>Date</th><th>From Account</th><th>To Account</th><th>Amount</th><th>Narration</th><th>Created By</th><th>Actions</th></tr></thead>
+          <tbody id="contraBody"></tbody>
+        </table>
+        <div class="pagination"><div class="pagination-info">1–15 of 56 entries</div><div class="pagination-btns"><div class="pg-btn active">1</div><div class="pg-btn">2</div><div class="pg-btn">3</div><div class="pg-btn">4</div></div></div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════ JOURNAL TAB ══════════════════════ -->
+    <div class="tab-panel" id="panel-journal">
+      <div class="stats-row-3">
+        <div class="stat-card">
+          <div class="stat-icon purple"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg></div>
+          <div><div class="stat-val">৳ 8.6L</div><div class="stat-lbl">Journal This Month</div></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon green"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg></div>
+          <div><div class="stat-val">42</div><div class="stat-lbl">Journal Vouchers</div></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon blue"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg></div>
+          <div><div class="stat-val">42</div><div class="stat-lbl">Balanced Entries</div></div>
+        </div>
+      </div>
+      <div class="toolbar">
+        <div class="search-box">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+          <input type="text" id="jrn_search" placeholder="Search by voucher no, narration, account..." oninput="applyFilter('journal')">
+        </div>
+        <div class="filter-group">
+          <input type="date" id="jrn_from" class="form-control" style="padding:7px 10px;font-size:13px;width:140px" onchange="applyFilter('journal')">
+          <input type="date" id="jrn_to"   class="form-control" style="padding:7px 10px;font-size:13px;width:140px" onchange="applyFilter('journal')">
+        </div>
+        <button class="btn btn-primary" style="background:var(--purple);border-color:var(--purple)" onclick="openJournalModal()">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+          New Journal Entry
+        </button>
+      </div>
+      <div class="card">
+        <div class="card-header"><div><div class="card-title">Journal Vouchers</div><div class="card-meta">42 vouchers</div></div></div>
+        <table>
+          <thead><tr><th>Voucher No</th><th>Date</th><th>Accounts (Dr/Cr)</th><th>Total Debit</th><th>Total Credit</th><th>Narration</th><th>Created By</th><th>Actions</th></tr></thead>
+          <tbody id="journalBody"></tbody>
+        </table>
+        <div class="pagination"><div class="pagination-info">1–15 of 42 entries</div><div class="pagination-btns"><div class="pg-btn active">1</div><div class="pg-btn">2</div><div class="pg-btn">3</div></div></div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════ POS TAB ══════════════════════ -->
+    <div class="tab-panel" id="panel-pos">
+      <div class="pos-search-bar">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" style="width:18px;height:18px;color:var(--text-muted);flex-shrink:0"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+        <input type="text" class="form-control" placeholder="Search or scan product barcode..." style="flex:1;border:none;background:transparent;font-size:14px" id="posSearch" oninput="filterPosProducts(this.value)">
+        <select class="form-control" style="width:180px" id="posCat" onchange="filterPosProducts(document.getElementById('posSearch').value)">
+          <option>All Categories</option>
+          <option>Rice (Processed)</option>
+          <option>Paddy</option>
+          <option>By-products</option>
+          <option>Bags</option>
+        </select>
+        <select class="form-control" style="width:160px">
+          <option>Walk-in Customer</option>
+          <option>Rahim Rice Traders</option>
+          <option>Karim Wholesale</option>
+        </select>
+      </div>
+
+      <div class="pos-layout">
+        <!-- Products -->
+        <div>
+          <div class="pos-products" id="posProducts"></div>
+        </div>
+        <!-- Cart -->
+        <div class="pos-cart">
+          <div class="pos-cart-header">
+            <div style="display:flex;align-items:center;justify-content:space-between">
+              <span>🛒 Cart (<span id="cartCount">0</span> items)</span>
+              <button class="btn btn-outline btn-sm" onclick="clearCart()">Clear</button>
+            </div>
+          </div>
+          <div class="pos-cart-items" id="cartItems">
+            <div style="text-align:center;padding:40px 20px;color:var(--text-muted)">
+              <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" style="width:48px;height:48px;margin:0 auto 12px;opacity:.3"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+              <p style="font-size:13px">Cart is empty<br>Click a product to add</p>
+            </div>
+          </div>
+          <div class="pos-cart-footer">
+            <div class="pos-total-row"><span>Subtotal</span><span id="cartSubtotal">৳ 0</span></div>
+            <div class="pos-total-row"><span>Discount</span>
+              <span><input type="number" id="posDiscount" placeholder="0" style="width:70px;padding:4px 6px;border:1px solid var(--border);border-radius:4px;font-size:13px;text-align:right" onchange="updateCartTotals()"> %</span>
+            </div>
+            <div class="pos-total-row grand"><span>Total</span><span id="cartTotal">৳ 0</span></div>
+            <div style="margin-top:10px">
+              <div style="font-size:12px;font-weight:600;color:var(--text-muted);margin-bottom:6px">PAYMENT METHOD</div>
+              <div class="payment-method-tabs">
+                <div class="pm-tab active" onclick="selectPM(this,'cash')">Cash</div>
+                <div class="pm-tab" onclick="selectPM(this,'bank')">Bank</div>
+                <div class="pm-tab" onclick="selectPM(this,'mfs')">MFS</div>
+                <div class="pm-tab" onclick="selectPM(this,'credit')">Credit</div>
+              </div>
+              <input type="number" class="form-control" placeholder="Received amount" id="posReceived" style="margin-bottom:6px" onchange="calcChange()">
+              <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:10px">
+                <span>Change</span><span id="posChange" style="font-weight:700;color:var(--primary)">৳ 0</span>
+              </div>
+            </div>
+            <button class="pos-checkout-btn" onclick="posCheckout()">
+              ✓ Complete Sale
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<!-- ══════════ PURCHASE MODAL ══════════ -->
+<div class="modal-overlay" id="purchaseModal">
+  <div class="modal modal-lg">
+    <div class="modal-header">
+      <div>
+        <div class="modal-title" id="purchaseModalTitle">New Purchase Invoice</div>
+        <div class="modal-title-sub">Create purchase entry with supplier details and items</div>
+      </div>
+      <button class="modal-close" onclick="closeModal('purchaseModal')">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-section-title">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+          Invoice Details
+        </div>
+        <div class="form-group">
+          <label>Invoice No <span class="req">*</span></label>
+          <input type="text" class="form-control" value="PUR-2026-0148" readonly>
+        </div>
+        <div class="form-group">
+          <label>Purchase Date <span class="req">*</span></label>
+          <input type="date" class="form-control" id="pur_date">
+        </div>
+        <div class="form-group">
+          <label>Supplier <span class="req">*</span></label>
+          <select class="form-control">
+            <option value="">— Select Supplier —</option>
+            <option>Paddy Farmers Cooperative</option>
+            <option>Abdul Karim & Sons</option>
+            <option>Bag Suppliers Ltd</option>
+            <option>Chemical & Spare Parts Store</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Mill / Godown <span class="req">*</span></label>
+          <select class="form-control">
+            <option>Soha Auto Unit 1</option>
+            <option>Soha Auto Unit 2</option>
+            <option>Vai Vai Auto</option>
+            <option>Soha Auto Atob Unit</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Gate Pass Ref</label>
+          <input type="text" class="form-control" placeholder="e.g. GP-MILL1-2026-0042">
+        </div>
+        <div class="form-group">
+          <label>Vehicle No</label>
+          <input type="text" class="form-control" placeholder="e.g. ঢাকা-গ 11-2233">
+        </div>
+
+        <div class="form-section-title">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
+          Purchase Items
+        </div>
+      </div>
+
+      <!-- Items table -->
+      <div class="items-table-wrap">
+        <table class="items-table">
+          <thead>
+            <tr>
+              <th style="width:35px">#</th>
+              <th>Item / Product</th>
+              <th>Category</th>
+              <th style="width:110px">Quantity</th>
+              <th style="width:80px">Unit</th>
+              <th style="width:120px">Rate (৳)</th>
+              <th style="width:130px">Amount (৳)</th>
+              <th style="width:36px"></th>
+            </tr>
+          </thead>
+          <tbody id="purchaseItemsBody">
+            <tr>
+              <td style="color:var(--text-muted);text-align:center;font-size:12px">1</td>
+              <td><select onchange="calcPurRow(this)"><option value="">— Select Item —</option><option data-rate="2200">Miniket Rice (50kg bag)</option><option data-rate="2100">Najirshail Rice (50kg bag)</option><option data-rate="1800">Paddy (Raw)</option><option data-rate="150">Bran (Kun)</option><option data-rate="200">Husk</option></select></td>
+              <td><select><option>Raw Material</option><option>Finished Goods</option><option>By-product</option><option>Bags</option></select></td>
+              <td><input type="number" placeholder="0" oninput="calcPurRow(this)"></td>
+              <td><select><option>Kg</option><option>Bag</option><option>Pcs</option><option>Ton</option></select></td>
+              <td><input type="number" placeholder="0.00" class="pur-rate" oninput="calcPurRow(this)"></td>
+              <td><input type="number" class="pur-amount" placeholder="0.00" readonly style="background:#f8fafc;font-weight:600"></td>
+              <td><button class="remove-row" onclick="removePurRow(this)"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg></button></td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="add-row-btn" onclick="addPurRow()">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+          Add Item Row
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start">
+        <div>
+          <div class="form-group" style="margin-bottom:12px">
+            <label>Note / Remarks</label>
+            <textarea class="form-control" rows="3" placeholder="Any additional note..."></textarea>
+          </div>
+          <div class="form-group">
+            <label>Payment Status</label>
+            <select class="form-control" id="pur_payment_status" onchange="togglePurPayment()">
+              <option value="unpaid">Unpaid (Credit)</option>
+              <option value="partial">Partial Payment</option>
+              <option value="paid">Fully Paid</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <div class="inv-summary">
+            <div class="inv-summary-row"><span>Subtotal</span><span id="purSubtotal">৳ 0.00</span></div>
+            <div class="inv-summary-row">
+              <span>Discount (%)</span>
+              <span><input type="number" id="purDiscount" placeholder="0" style="width:60px;padding:3px 6px;border:1px solid var(--border);border-radius:4px;text-align:right" oninput="calcPurTotal()"> %</span>
+            </div>
+            <div class="inv-summary-row">
+              <span>Vat / Tax (%)</span>
+              <span><input type="number" id="purVat" placeholder="0" style="width:60px;padding:3px 6px;border:1px solid var(--border);border-radius:4px;text-align:right" oninput="calcPurTotal()"> %</span>
+            </div>
+            <div class="inv-summary-row"><span style="font-size:15px;font-weight:700;color:var(--primary)">Grand Total</span><span id="purTotal" style="font-size:17px;font-weight:800;color:var(--primary)">৳ 0.00</span></div>
+          </div>
+          <div id="purPaymentFields" style="display:none;margin-top:12px">
+            <div class="form-group" style="margin-bottom:10px">
+              <label>Amount Paid <span class="req">*</span></label>
+              <input type="number" class="form-control" id="purPaidAmt" placeholder="0.00">
+            </div>
+            <div class="form-group">
+              <label>Payment Method</label>
+              <select class="form-control">
+                <option>Cash</option><option>Bank Transfer</option><option>Cheque</option><option>MFS</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('purchaseModal')">Cancel</button>
+      <button class="btn btn-outline" onclick="showToast('Draft saved','info')">Save as Draft</button>
+      <button class="btn btn-primary" onclick="savePurchase()">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+        Save Purchase
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ SALES MODAL ══════════ -->
+<div class="modal-overlay" id="salesModal">
+  <div class="modal modal-lg">
+    <div class="modal-header">
+      <div>
+        <div class="modal-title" id="salesModalTitle">New Sales Invoice</div>
+        <div class="modal-title-sub">Create sales entry — invoice will auto-generate Gate Pass reference</div>
+      </div>
+      <button class="modal-close" onclick="closeModal('salesModal')">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-section-title">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+          Invoice Details
+        </div>
+        <div class="form-group">
+          <label>Invoice No</label>
+          <input type="text" class="form-control" value="SAL-2026-0313" readonly>
+        </div>
+        <div class="form-group">
+          <label>Sales Date <span class="req">*</span></label>
+          <input type="date" class="form-control" id="sal_date">
+        </div>
+        <div class="form-group">
+          <label>Customer <span class="req">*</span></label>
+          <select class="form-control">
+            <option value="">— Select Customer —</option>
+            <option>Rahim Rice Traders</option>
+            <option>Karim Wholesale Market</option>
+            <option>Hasan Brothers Ltd</option>
+            <option>Green Valley Distributors</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Mill <span class="req">*</span></label>
+          <select class="form-control">
+            <option>Soha Auto Unit 1</option>
+            <option>Soha Auto Unit 2</option>
+            <option>Vai Vai Auto</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Delivery Date</label>
+          <input type="date" class="form-control">
+        </div>
+        <div class="form-group">
+          <label>Sales Reference (Order No)</label>
+          <input type="text" class="form-control" placeholder="e.g. ORD-2026-0038">
+        </div>
+        <div class="form-section-title">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
+          Sales Items
+        </div>
+      </div>
+
+      <div class="items-table-wrap">
+        <table class="items-table">
+          <thead>
+            <tr>
+              <th style="width:35px">#</th>
+              <th>Item / Product</th>
+              <th>Godown</th>
+              <th style="width:110px">Quantity</th>
+              <th style="width:80px">Unit</th>
+              <th style="width:120px">Rate (৳)</th>
+              <th style="width:70px">Disc%</th>
+              <th style="width:130px">Amount (৳)</th>
+              <th style="width:36px"></th>
+            </tr>
+          </thead>
+          <tbody id="salesItemsBody">
+            <tr>
+              <td style="color:var(--text-muted);text-align:center;font-size:12px">1</td>
+              <td><select onchange="calcSalRow(this)"><option value="">— Select Item —</option><option data-rate="3200">Miniket Rice Premium (50kg)</option><option data-rate="3000">Najirshail Rice (50kg)</option><option data-rate="2800">IRRI-6 Rice (50kg)</option><option data-rate="2600">Coarse Rice (50kg)</option><option data-rate="180">Bran Oil</option></select></td>
+              <td><select><option>Main Godown</option><option>Mill-1 Store</option><option>Mill-2 Store</option></select></td>
+              <td><input type="number" placeholder="0" oninput="calcSalRow(this)"></td>
+              <td><select><option>Bag</option><option>Kg</option><option>Ton</option></select></td>
+              <td><input type="number" placeholder="0.00" class="sal-rate" oninput="calcSalRow(this)"></td>
+              <td><input type="number" placeholder="0" class="sal-disc" oninput="calcSalRow(this)"></td>
+              <td><input type="number" class="sal-amount" placeholder="0.00" readonly style="background:#f8fafc;font-weight:600"></td>
+              <td><button class="remove-row" onclick="removeSalRow(this)"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg></button></td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="add-row-btn" onclick="addSalRow()">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+          Add Item Row
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start">
+        <div>
+          <div class="form-group" style="margin-bottom:12px">
+            <label>Note / Remarks</label>
+            <textarea class="form-control" rows="3" placeholder="Any delivery note or instruction..."></textarea>
+          </div>
+          <div class="form-group" style="margin-bottom:10px">
+            <label>Payment Status</label>
+            <select class="form-control" id="sal_payment_status" onchange="toggleSalPayment()">
+              <option value="unpaid">Unpaid (Credit)</option>
+              <option value="partial">Partial Payment</option>
+              <option value="paid">Fully Paid</option>
+            </select>
+          </div>
+          <div style="background:var(--info-light);border-radius:var(--radius-sm);padding:10px;font-size:12.5px;color:#0369a1;display:flex;gap:8px;align-items:flex-start">
+            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" style="width:15px;height:15px;flex-shrink:0;margin-top:1px"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            Gate Pass will be auto-generated from this invoice. You can find it in the Gate Pass module.
+          </div>
+        </div>
+        <div>
+          <div class="inv-summary">
+            <div class="inv-summary-row"><span>Subtotal</span><span id="salSubtotal">৳ 0.00</span></div>
+            <div class="inv-summary-row">
+              <span>Extra Discount (৳)</span>
+              <span><input type="number" id="salExtraDisc" placeholder="0" style="width:80px;padding:3px 6px;border:1px solid var(--border);border-radius:4px;text-align:right" oninput="calcSalTotal()"></span>
+            </div>
+            <div class="inv-summary-row">
+              <span>Vat / Tax (%)</span>
+              <span><input type="number" id="salVat" placeholder="0" style="width:60px;padding:3px 6px;border:1px solid var(--border);border-radius:4px;text-align:right" oninput="calcSalTotal()"> %</span>
+            </div>
+            <div class="inv-summary-row"><span style="font-size:15px;font-weight:700;color:var(--primary)">Grand Total</span><span id="salTotal" style="font-size:17px;font-weight:800;color:var(--primary)">৳ 0.00</span></div>
+          </div>
+          <div id="salPaymentFields" style="display:none;margin-top:12px">
+            <div class="form-group" style="margin-bottom:10px">
+              <label>Amount Paid <span class="req">*</span></label>
+              <input type="number" class="form-control" placeholder="0.00">
+            </div>
+            <div class="form-group">
+              <label>Payment Method</label>
+              <select class="form-control"><option>Cash</option><option>Bank Transfer</option><option>Cheque</option><option>MFS</option></select>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('salesModal')">Cancel</button>
+      <button class="btn btn-outline" onclick="showToast('Draft saved','info')">Save as Draft</button>
+      <button class="btn btn-primary" onclick="saveSales()">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+        Save & Generate Invoice
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ SALES ORDER MODAL ══════════ -->
+<div class="modal-overlay" id="salesOrderModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div><div class="modal-title">New Sales Order</div><div class="modal-title-sub">Create order — convert to invoice when ready</div></div>
+      <button class="modal-close" onclick="closeModal('salesOrderModal')"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-section-title"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>Order Details</div>
+        <div class="form-group"><label>Order No</label><input type="text" class="form-control" value="ORD-2026-0163" readonly></div>
+        <div class="form-group"><label>Order Date <span class="req">*</span></label><input type="date" class="form-control"></div>
+        <div class="form-group"><label>Customer <span class="req">*</span></label><select class="form-control"><option value="">— Select Customer —</option><option>Rahim Rice Traders</option><option>Karim Wholesale</option><option>Green Valley Distributors</option></select></div>
+        <div class="form-group"><label>Delivery Date <span class="req">*</span></label><input type="date" class="form-control"></div>
+        <div class="form-group"><label>Mill</label><select class="form-control"><option>Soha Auto Unit 1</option><option>Soha Auto Unit 2</option></select></div>
+        <div class="form-group"><label>Priority</label><select class="form-control"><option>Normal</option><option>High</option><option>Urgent</option></select></div>
+        <div class="form-section-title"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>Ordered Items</div>
+      </div>
+      <div class="items-table-wrap">
+        <table class="items-table">
+          <thead><tr><th>#</th><th>Item</th><th>Qty</th><th>Unit</th><th>Est. Rate (৳)</th><th>Est. Amount</th><th></th></tr></thead>
+          <tbody>
+            <tr>
+              <td style="color:var(--text-muted);text-align:center;font-size:12px">1</td>
+              <td><select><option value="">— Select Item —</option><option>Miniket Rice Premium</option><option>Najirshail Rice</option><option>IRRI-6 Rice</option></select></td>
+              <td><input type="number" placeholder="0"></td>
+              <td><select><option>Bag</option><option>Kg</option><option>Ton</option></select></td>
+              <td><input type="number" placeholder="0.00"></td>
+              <td><input type="number" placeholder="0.00" readonly style="background:#f8fafc"></td>
+              <td><button class="remove-row"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg></button></td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="add-row-btn"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>Add Item Row</div>
+      </div>
+      <div class="form-group full"><label>Special Instructions</label><textarea class="form-control" rows="2" placeholder="Delivery instructions, packaging notes..."></textarea></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('salesOrderModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="showToast('Sales order saved!','success');closeModal('salesOrderModal')">Save Order</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ RETURN MODAL (Purchase/Sales) ══════════ -->
+<div class="modal-overlay" id="returnModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div><div class="modal-title" id="returnModalTitle">New Purchase Return</div><div class="modal-title-sub" id="returnModalSub">Reference an existing invoice for return</div></div>
+      <button class="modal-close" onclick="closeModal('returnModal')"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-section-title"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6"/></svg>Return Details</div>
+        <div class="form-group"><label>Return No</label><input type="text" class="form-control" id="ret_no" readonly></div>
+        <div class="form-group"><label>Return Date <span class="req">*</span></label><input type="date" class="form-control"></div>
+        <div class="form-group"><label>Reference Invoice No <span class="req">*</span></label><input type="text" class="form-control" placeholder="e.g. PUR-2026-0148" id="ret_ref"></div>
+        <div class="form-group"><label id="ret_party_label">Supplier</label><select class="form-control"><option value="">— Select —</option><option>Paddy Farmers Cooperative</option><option>Abdul Karim & Sons</option></select></div>
+        <div class="form-group full"><label>Return Reason <span class="req">*</span></label><select class="form-control"><option>Quality Issue</option><option>Wrong Item Delivered</option><option>Quantity Mismatch</option><option>Damaged Goods</option><option>Price Dispute</option><option>Other</option></select></div>
+        <div class="form-section-title"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>Return Items</div>
+      </div>
+      <div class="items-table-wrap">
+        <table class="items-table">
+          <thead><tr><th>#</th><th>Item</th><th>Return Qty</th><th>Unit</th><th>Rate (৳)</th><th>Return Amount</th><th></th></tr></thead>
+          <tbody>
+            <tr>
+              <td style="color:var(--text-muted);text-align:center;font-size:12px">1</td>
+              <td><select><option value="">— Select Item —</option><option>Paddy (Raw)</option><option>Miniket Rice</option></select></td>
+              <td><input type="number" placeholder="0"></td>
+              <td><select><option>Kg</option><option>Bag</option></select></td>
+              <td><input type="number" placeholder="0.00"></td>
+              <td><input type="number" placeholder="0.00" readonly style="background:#f8fafc;font-weight:600"></td>
+              <td><button class="remove-row"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg></button></td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="add-row-btn"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>Add Row</div>
+      </div>
+      <div class="form-group"><label>Notes</label><textarea class="form-control" rows="2" placeholder="Additional notes about the return..."></textarea></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('returnModal')">Cancel</button>
+      <button class="btn btn-danger" onclick="showToast('Return entry saved!','error');closeModal('returnModal')">Save Return</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ PAYMENT MODAL ══════════ -->
+<div class="modal-overlay" id="paymentModal">
+  <div class="modal modal-sm">
+    <div class="modal-header">
+      <div><div class="modal-title" id="paymentModalTitle">Record Payment Received</div><div class="modal-title-sub" id="paymentModalSub">Link to invoice and record the transaction</div></div>
+      <button class="modal-close" onclick="closeModal('paymentModal')"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group"><label>Receipt No</label><input type="text" class="form-control" id="pay_no" readonly></div>
+        <div class="form-group"><label>Date <span class="req">*</span></label><input type="date" class="form-control"></div>
+        <div class="form-group full"><label id="pay_party_label">Customer <span class="req">*</span></label><select class="form-control"><option value="">— Select —</option><option>Rahim Rice Traders</option><option>Karim Wholesale</option></select></div>
+        <div class="form-group full"><label>Reference Invoice</label><input type="text" class="form-control" placeholder="e.g. SAL-2026-0310 (optional)"></div>
+        <div class="form-group full">
+          <label>Payment Method <span class="req">*</span></label>
+          <select class="form-control" onchange="toggleBankFields(this)">
+            <option value="cash">Cash</option>
+            <option value="bank">Bank Transfer</option>
+            <option value="cheque">Cheque</option>
+            <option value="mfs">MFS (bKash/Nagad)</option>
+          </select>
+        </div>
+        <div class="form-group full" id="bankFieldGroup" style="display:none">
+          <label>Bank Account / MFS Number</label>
+          <select class="form-control"><option>Sonali Bank — 012345678</option><option>Dutch Bangla Bank — 987654321</option><option>bKash — 01XXXXXXXXX</option></select>
+        </div>
+        <div class="form-group full" id="chequeFieldGroup" style="display:none">
+          <label>Cheque Number</label>
+          <input type="text" class="form-control" placeholder="Cheque #">
+        </div>
+        <div class="form-group full">
+          <label>Amount (৳) <span class="req">*</span></label>
+          <input type="number" class="form-control" placeholder="0.00">
+        </div>
+        <div class="form-group full"><label>Note</label><textarea class="form-control" rows="2" placeholder="Payment note or transaction ID..."></textarea></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('paymentModal')">Cancel</button>
+      <button class="btn btn-primary" id="paymentSaveBtn" onclick="savePayment()">Save Payment</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ CONTRA MODAL ══════════ -->
+<div class="modal-overlay" id="contraModal">
+  <div class="modal modal-sm">
+    <div class="modal-header">
+      <div><div class="modal-title">New Contra Entry</div><div class="modal-title-sub">Transfer between Cash and Bank accounts</div></div>
+      <button class="modal-close" onclick="closeModal('contraModal')"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group"><label>Voucher No</label><input type="text" class="form-control" value="CON-2026-0057" readonly></div>
+        <div class="form-group"><label>Date <span class="req">*</span></label><input type="date" class="form-control"></div>
+        <div class="form-group full">
+          <label>Transaction Type <span class="req">*</span></label>
+          <select class="form-control">
+            <option>Cash to Bank Deposit</option>
+            <option>Bank Withdrawal to Cash</option>
+            <option>Bank to Bank Transfer</option>
+          </select>
+        </div>
+        <div class="form-group full">
+          <label>From Account <span class="req">*</span></label>
+          <select class="form-control">
+            <option>Cash in Hand</option>
+            <option>Sonali Bank — Current A/C</option>
+            <option>Dutch Bangla Bank</option>
+            <option>Islami Bank</option>
+          </select>
+        </div>
+        <div class="form-group full">
+          <label>To Account <span class="req">*</span></label>
+          <select class="form-control">
+            <option>Sonali Bank — Current A/C</option>
+            <option>Dutch Bangla Bank</option>
+            <option>Cash in Hand</option>
+            <option>Islami Bank</option>
+          </select>
+        </div>
+        <div class="form-group full"><label>Amount (৳) <span class="req">*</span></label><input type="number" class="form-control" placeholder="0.00"></div>
+        <div class="form-group full"><label>Narration</label><textarea class="form-control" rows="2" placeholder="Reason for transfer..."></textarea></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('contraModal')">Cancel</button>
+      <button class="btn btn-info" onclick="showToast('Contra entry saved!','success');closeModal('contraModal')">Save Contra</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ JOURNAL MODAL ══════════ -->
+<div class="modal-overlay" id="journalModal">
+  <div class="modal modal-lg">
+    <div class="modal-header">
+      <div><div class="modal-title">New Journal Entry</div><div class="modal-title-sub">Multi-line Debit / Credit entry — total must balance</div></div>
+      <button class="modal-close" onclick="closeModal('journalModal')"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group"><label>Voucher No</label><input type="text" class="form-control" value="JRN-2026-0043" readonly></div>
+        <div class="form-group"><label>Date <span class="req">*</span></label><input type="date" class="form-control"></div>
+        <div class="form-group full"><label>Narration <span class="req">*</span></label><textarea class="form-control" rows="2" placeholder="Describe the nature of this journal entry..."></textarea></div>
+      </div>
+
+      <div class="items-table-wrap" style="margin-top:16px">
+        <table class="items-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Account (Ledger)</th>
+              <th>Type</th>
+              <th style="width:140px">Debit (৳)</th>
+              <th style="width:140px">Credit (৳)</th>
+              <th>Note</th>
+              <th style="width:36px"></th>
+            </tr>
+          </thead>
+          <tbody id="journalLinesBody">
+            <tr>
+              <td style="color:var(--text-muted);text-align:center;font-size:12px">1</td>
+              <td><select><option value="">— Select Ledger —</option><option>Cash in Hand</option><option>Sonali Bank</option><option>Sales Revenue</option><option>Purchase Account</option><option>Salary Expense</option><option>Rent Expense</option><option>Depreciation</option></select></td>
+              <td><select><option>Dr</option><option>Cr</option></select></td>
+              <td><input type="number" placeholder="0.00" oninput="calcJournalTotal()"></td>
+              <td><input type="number" placeholder="0.00" oninput="calcJournalTotal()"></td>
+              <td><input type="text" placeholder="Line note..."></td>
+              <td><button class="remove-row" onclick="removeJrnRow(this)"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg></button></td>
+            </tr>
+            <tr>
+              <td style="color:var(--text-muted);text-align:center;font-size:12px">2</td>
+              <td><select><option value="">— Select Ledger —</option><option>Cash in Hand</option><option>Sonali Bank</option><option>Sales Revenue</option><option>Purchase Account</option><option>Salary Expense</option></select></td>
+              <td><select><option>Cr</option><option>Dr</option></select></td>
+              <td><input type="number" placeholder="0.00" oninput="calcJournalTotal()"></td>
+              <td><input type="number" placeholder="0.00" oninput="calcJournalTotal()"></td>
+              <td><input type="text" placeholder="Line note..."></td>
+              <td><button class="remove-row" onclick="removeJrnRow(this)"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg></button></td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="add-row-btn" onclick="addJrnRow()">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+          Add Line
+        </div>
+      </div>
+
+      <div style="display:flex;justify-content:flex-end;gap:24px;padding:12px 0;font-size:14px;font-weight:700">
+        <span>Total Debit: <span id="jrnTotalDr" style="color:var(--primary)">৳ 0.00</span></span>
+        <span>Total Credit: <span id="jrnTotalCr" style="color:var(--danger)">৳ 0.00</span></span>
+        <span id="jrnBalance" style="color:var(--text-muted)">Balance: ৳ 0.00</span>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('journalModal')">Cancel</button>
+      <button class="btn btn-primary" style="background:var(--purple)" onclick="saveJournal()">Save Journal Entry</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ INVOICE VIEW DRAWER ══════════ -->
+<div class="drawer-overlay" id="viewDrawer">
+  <div class="drawer">
+    <div class="drawer-header">
+      <div style="font-size:15px;font-weight:700" id="drawerTitle">Invoice Detail</div>
+      <div style="display:flex;gap:8px">
+        <button class="btn btn-outline btn-sm" onclick="showToast('Printing invoice...','info')">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+          Print
+        </button>
+        <button class="modal-close" onclick="closeDrawer()"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg></button>
+      </div>
+    </div>
+    <div class="drawer-body" id="drawerContent"></div>
+    <div class="drawer-footer">
+      <button class="btn btn-outline" style="flex:1" onclick="closeDrawer()">Close</button>
+      <button class="btn btn-amber btn-sm" id="editFromDrawer">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+        Edit
+      </button>
+      <button class="btn btn-primary" onclick="showToast('PDF downloaded!','success')">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+        PDF
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- DELETE CONFIRM -->
+<div class="modal-overlay" id="deleteModal">
+  <div class="confirm-modal">
+    <div class="confirm-icon" style="background:var(--danger-light)"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg></div>
+    <div class="confirm-title">Delete Invoice?</div>
+    <div class="confirm-msg" id="deleteMsg">This invoice will be permanently deleted.</div>
+    <div class="confirm-btns">
+      <button class="btn btn-outline" onclick="closeModal('deleteModal')">Cancel</button>
+      <button class="btn btn-danger" onclick="confirmDelete()">Delete</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- LOGOUT MODAL -->
+<div class="logout-overlay" id="logoutOverlay" onclick="if(event.target===this)closeLogoutModal()">
+  <div class="logout-modal">
+    <div class="logout-modal-icon"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg></div>
+    <h3>Sign Out?</h3>
+    <p>Are you sure you want to sign out?<br>Your current session will be ended.</p>
+    <div class="logout-modal-btns">
+      <button class="logout-btn-cancel" onclick="closeLogoutModal()">Cancel</button>
+      <button class="logout-btn-confirm" onclick="confirmLogout()"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>Sign Out</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════════════════════
+// DATA
+// ══════════════════════════════════════════════════════════════
+const purchaseData = [
+  {id:'PUR-2026-0147',date:'2026-06-13',supplier:'Paddy Farmers Cooperative',items:3,qty:'48,000 Kg',total:1056000,paid:800000,due:256000,status:'partial',mill:'Soha Auto Unit 1'},
+  {id:'PUR-2026-0146',date:'2026-06-12',supplier:'Abdul Karim & Sons',items:2,qty:'12,500 Kg',total:275000,paid:275000,due:0,status:'paid',mill:'Soha Auto Unit 2'},
+  {id:'PUR-2026-0145',date:'2026-06-11',supplier:'Bag Suppliers Ltd',items:1,qty:'2,000 Pcs',total:180000,paid:0,due:180000,status:'unpaid',mill:'Vai Vai Auto'},
+  {id:'PUR-2026-0144',date:'2026-06-10',supplier:'Paddy Farmers Cooperative',items:4,qty:'62,000 Kg',total:1364000,paid:1364000,due:0,status:'paid',mill:'Soha Auto Unit 1'},
+  {id:'PUR-2026-0143',date:'2026-06-09',supplier:'Chemical & Spare Parts Store',items:2,qty:'—',total:42000,paid:42000,due:0,status:'paid',mill:'Soha Auto Unit 1'},
+  {id:'PUR-2026-0142',date:'2026-06-08',supplier:'Paddy Farmers Cooperative',items:3,qty:'35,000 Kg',total:770000,paid:400000,due:370000,status:'partial',mill:'Soha Auto Unit 2'},
+];
+const salesData = [
+  {id:'SAL-2026-0312',date:'2026-06-13',customer:'Rahim Rice Traders',items:2,qty:'200 Bag',total:640000,paid:640000,due:0,gp:'GP-M1-2026-0312',status:'paid',mill:'Soha Auto Unit 1'},
+  {id:'SAL-2026-0311',date:'2026-06-13',customer:'Karim Wholesale Market',items:3,qty:'350 Bag',total:1092000,paid:500000,due:592000,gp:'GP-M1-2026-0311',status:'partial',mill:'Soha Auto Unit 1'},
+  {id:'SAL-2026-0310',date:'2026-06-12',customer:'Green Valley Distributors',items:1,qty:'100 Bag',total:320000,paid:0,due:320000,gp:'GP-M2-2026-0310',status:'unpaid',mill:'Soha Auto Unit 2'},
+  {id:'SAL-2026-0309',date:'2026-06-12',customer:'Hasan Brothers Ltd',items:2,qty:'180 Bag',total:558000,paid:558000,due:0,gp:'GP-M2-2026-0309',status:'paid',mill:'Soha Auto Unit 2'},
+  {id:'SAL-2026-0308',date:'2026-06-11',customer:'Rahim Rice Traders',items:1,qty:'120 Bag',total:384000,paid:200000,due:184000,gp:'GP-M1-2026-0308',status:'partial',mill:'Soha Auto Unit 1'},
+];
+const paymentInData = [
+  {id:'REC-2026-0248',date:'2026-06-13',party:'Rahim Rice Traders',ref:'SAL-2026-0312',method:'Bank Transfer',bank:'Sonali Bank',amount:640000,note:'Full payment via NEFT'},
+  {id:'REC-2026-0247',date:'2026-06-13',party:'Karim Wholesale',ref:'SAL-2026-0311',method:'Cash',bank:'—',amount:500000,note:'Partial payment received'},
+  {id:'REC-2026-0246',date:'2026-06-12',party:'Hasan Brothers Ltd',ref:'SAL-2026-0309',method:'Cheque',bank:'DBBL Cheque #445566',amount:558000,note:'Cheque dated 12 Jun'},
+  {id:'REC-2026-0245',date:'2026-06-11',party:'Rahim Rice Traders',ref:'SAL-2026-0308',method:'MFS',bank:'bKash 01XXXXXXX',amount:200000,note:''},
+];
+const paymentOutData = [
+  {id:'PAY-2026-0183',date:'2026-06-13',party:'Paddy Farmers Cooperative',ref:'PUR-2026-0147',method:'Bank Transfer',bank:'Sonali Bank',amount:800000,note:'Partial payment'},
+  {id:'PAY-2026-0182',date:'2026-06-12',party:'Abdul Karim & Sons',ref:'PUR-2026-0146',method:'Cash',bank:'—',amount:275000,note:'Full payment in cash'},
+  {id:'PAY-2026-0181',date:'2026-06-12',party:'Chemical & Spare Parts Store',ref:'PUR-2026-0143',method:'Bank Transfer',bank:'Dutch Bangla Bank',amount:42000,note:''},
+];
+const contraData = [
+  {id:'CON-2026-0056',date:'2026-06-13',from:'Cash in Hand',to:'Sonali Bank',amount:500000,narration:'Daily cash deposit to bank'},
+  {id:'CON-2026-0055',date:'2026-06-12',from:'Sonali Bank',to:'Cash in Hand',amount:150000,narration:'Cash withdrawal for petty expenses'},
+  {id:'CON-2026-0054',date:'2026-06-11',from:'Sonali Bank',to:'Dutch Bangla Bank',amount:300000,narration:'Inter-bank transfer for supplier payment'},
+];
+const journalData = [
+  {id:'JRN-2026-0042',date:'2026-06-13',accounts:'Depreciation A/C Dr, Plant & Machinery Cr',dr:85000,cr:85000,narration:'Monthly depreciation entry for machinery'},
+  {id:'JRN-2026-0041',date:'2026-06-12',accounts:'Prepaid Rent Dr, Cash Cr',dr:120000,cr:120000,narration:'Advance rent paid for godown - 3 months'},
+  {id:'JRN-2026-0040',date:'2026-06-11',accounts:'Salary Expense Dr, Salary Payable Cr',dr:420000,cr:420000,narration:'June 2026 salary provision'},
+];
+const purchaseReturnData = [
+  {id:'RPUR-2026-0023',date:'2026-06-12',ref:'PUR-2026-0140',supplier:'Paddy Farmers Cooperative',items:'Paddy (Raw)',amount:55000,reason:'Quality Issue'},
+  {id:'RPUR-2026-0022',date:'2026-06-10',ref:'PUR-2026-0135',supplier:'Bag Suppliers Ltd',items:'Polythene Bags',amount:18000,reason:'Wrong Item Delivered'},
+];
+const salesReturnData = [
+  {id:'RSAL-2026-0031',date:'2026-06-12',ref:'SAL-2026-0302',customer:'Karim Wholesale Market',items:'IRRI-6 Rice (50kg)',amount:96000,reason:'Quality Issue'},
+  {id:'RSAL-2026-0030',date:'2026-06-11',ref:'SAL-2026-0298',customer:'Green Valley Distributors',items:'Miniket Rice',amount:64000,reason:'Damaged Goods'},
+];
+const salesOrderData = [
+  {id:'ORD-2026-0162',date:'2026-06-13',customer:'Rahim Rice Traders',delivery:'2026-06-20',items:'Miniket Rice x 200 Bag',amount:640000,status:'pending'},
+  {id:'ORD-2026-0161',date:'2026-06-12',customer:'Karim Wholesale',delivery:'2026-06-18',items:'Najirshail x 150 Bag',amount:468000,status:'processing'},
+  {id:'ORD-2026-0160',date:'2026-06-11',customer:'Hasan Brothers',delivery:'2026-06-16',items:'IRRI-6 x 100 Bag',amount:280000,status:'fulfilled'},
+];
+const posProducts = [
+  {id:'P001',name:'Miniket Rice Premium',cat:'Rice',stock:1200,unit:'Kg',price:64},
+  {id:'P002',name:'Najirshail Rice',cat:'Rice',stock:850,unit:'Kg',price:60},
+  {id:'P003',name:'IRRI-6 Rice',cat:'Rice',stock:2100,unit:'Kg',price:56},
+  {id:'P004',name:'Coarse Rice',cat:'Rice',stock:600,unit:'Kg',price:48},
+  {id:'P005',name:'Bran (Khoira)',cat:'By-product',stock:450,unit:'Kg',price:18},
+  {id:'P006',name:'Husk (Tus)',cat:'By-product',stock:800,unit:'Kg',price:8},
+  {id:'P007',name:'Bran Oil',cat:'By-product',stock:120,unit:'Litre',price:180},
+  {id:'P008',name:'Rice Bag 50kg',cat:'Bags',stock:3000,unit:'Pcs',price:35},
+  {id:'P009',name:'Rice Bag 25kg',cat:'Bags',stock:1500,unit:'Pcs',price:22},
+];
+let cart = {};
+
+// ══════════════════════════════════════════════════════════════
+// TAB SWITCHING
+// ══════════════════════════════════════════════════════════════
+function switchTab(name) {
+  document.querySelectorAll('.mod-tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('tab-'+name).classList.add('active');
+  document.getElementById('panel-'+name).classList.add('active');
+  const labels = {purchase:'Purchase',   'purchase-return':'Purchase Return',
+    sales:'Sales','sales-order':'Sales Orders','sales-return':'Sales Return',
+    'payment-in':'Payment Received','payment-out':'Payment Sent',
+    contra:'Contra Entry',journal:'Journal Entry',pos:'POS'};
+  document.getElementById('topbarCurrent').textContent = labels[name]||name;
+}
+
+// ══════════════════════════════════════════════════════════════
+// RENDER TABLES
+// ══════════════════════════════════════════════════════════════
+function statusBadge(s) {
+  const m = {paid:'badge-success',partial:'badge-warning',unpaid:'badge-danger',pending:'badge-warning',processing:'badge-info',fulfilled:'badge-success',cancelled:'badge-danger'};
+  return `<span class="badge-pill ${m[s]||'badge-gray'}"><span class="status-dot"></span>${s.charAt(0).toUpperCase()+s.slice(1)}</span>`;
+}
+function fmt(n) { return '৳ '+(+n).toLocaleString('en-BD'); }
+function actionBtns(type, id) {
+  return `<div class="action-btns">
+    <div class="icon-btn view" onclick="viewInvoice('${type}','${id}')" title="View"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg></div>
+    <div class="icon-btn edit" title="Edit"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg></div>
+    <div class="icon-btn print" title="Print" onclick="showToast('Printing...','info')"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg></div>
+    <div class="icon-btn delete" title="Delete" onclick="openModal('deleteModal')"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg></div>
+  </div>`;
+}
+
+function renderPurchase(data) {
+  const rows = data || purchaseData;
+  document.getElementById('purchaseBody').innerHTML = rows.map(r => renderPurchaseRow(r)).join('') || noResultsRow(12);
+}
+
+function renderSales(data) {
+  const rows = data || salesData;
+  document.getElementById('salesBody').innerHTML = rows.map(r => renderSalesRow(r)).join('') || noResultsRow(13);
+}
+
+function renderPaymentIn(data) {
+  const rows = data || paymentInData;
+  document.getElementById('paymentInBody').innerHTML = rows.map(r => renderPaymentInRow(r)).join('') || noResultsRow(10);
+}
+function renderPaymentOut(data) {
+  const rows = data || paymentOutData;
+  document.getElementById('paymentOutBody').innerHTML = rows.map(r => renderPaymentOutRow(r)).join('') || noResultsRow(10);
+}
+function renderContra(data) {
+  const rows = data || contraData;
+  document.getElementById('contraBody').innerHTML = rows.map(r => renderContraRow(r)).join('') || noResultsRow(8);
+}
+function renderJournal(data) {
+  const rows = data || journalData;
+  document.getElementById('journalBody').innerHTML = rows.map(r => renderJournalRow(r)).join('') || noResultsRow(8);
+}
+
+function renderPurchaseReturn(data) {
+  const rows = data || purchaseReturnData;
+  document.getElementById('purchaseReturnBody').innerHTML = rows.map(r => renderPurchaseReturnRow(r)).join('') || noResultsRow(8);
+}
+function renderSalesReturn(data) {
+  const rows = data || salesReturnData;
+  document.getElementById('salesReturnBody').innerHTML = rows.map(r => renderSalesReturnRow(r)).join('') || noResultsRow(8);
+}
+function renderSalesOrder(data) {
+  const rows = data || salesOrderData;
+  document.getElementById('salesOrderBody').innerHTML = rows.map(r => renderSalesOrderRow(r)).join('') || noResultsRow(8);
+}
+
+function renderPosProducts(filter='') {
+  const el = document.getElementById('posProducts');
+  const filtered = posProducts.filter(p => p.name.toLowerCase().includes(filter.toLowerCase()));
+  el.innerHTML = filtered.map(p => `
+    <div class="pos-product-card" onclick="addToCart('${p.id}')">
+      <div style="display:flex;justify-content:space-between;align-items:start;margin-bottom:6px">
+        <span class="badge-pill ${p.cat==='Rice'?'badge-success':p.cat==='By-product'?'badge-warning':'badge-gray'}" style="font-size:10px">${p.cat}</span>
+        <span style="font-size:11px;color:var(--text-muted)">${p.stock} ${p.unit}</span>
+      </div>
+      <div class="pos-product-name">${p.name}</div>
+      <div class="pos-product-price">৳ ${p.price}/${p.unit}</div>
+    </div>`).join('');
+}
+function filterPosProducts(v) {
+  const cat = document.getElementById('posCat') ? document.getElementById('posCat').value : '';
+  renderPosProducts(v, cat);
+}
+function addToCart(id) {
+  const p = posProducts.find(x=>x.id===id);
+  if (!cart[id]) cart[id]={...p,qty:0};
+  cart[id].qty++;
+  updateCartUI();
+}
+function removeFromCart(id) {
+  if (cart[id]) { cart[id].qty--; if(cart[id].qty<=0) delete cart[id]; }
+  updateCartUI();
+}
+function clearCart() { cart={}; updateCartUI(); }
+function selectPM(el,v) {
+  document.querySelectorAll('.pm-tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+}
+function updateCartUI() {
+  const items = Object.values(cart);
+  const count = items.reduce((a,i)=>a+i.qty,0);
+  const subtotal = items.reduce((a,i)=>a+i.qty*i.price,0);
+  document.getElementById('cartCount').textContent = count;
+  document.getElementById('cartSubtotal').textContent = '৳ '+subtotal.toLocaleString();
+  if (items.length===0) {
+    document.getElementById('cartItems').innerHTML = `<div style="text-align:center;padding:40px 20px;color:var(--text-muted)"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" style="width:48px;height:48px;margin:0 auto 12px;opacity:.3"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/></svg><p style="font-size:13px">Cart is empty</p></div>`;
+  } else {
+    document.getElementById('cartItems').innerHTML = items.map(i=>`
+      <div class="pos-cart-item">
+        <div style="flex:1">
+          <div class="pos-cart-item-name">${i.name}</div>
+          <div class="pos-cart-item-price">৳ ${i.price} × ${i.qty} = ৳ ${(i.price*i.qty).toLocaleString()}</div>
+        </div>
+        <div class="qty-control">
+          <div class="qty-btn" onclick="removeFromCart('${i.id}')">−</div>
+          <div class="qty-val">${i.qty}</div>
+          <div class="qty-btn" onclick="addToCart('${i.id}')">+</div>
+        </div>
+      </div>`).join('');
+  }
+  updateCartTotals();
+}
+function updateCartTotals() {
+  const items = Object.values(cart);
+  const subtotal = items.reduce((a,i)=>a+i.qty*i.price,0);
+  const disc = parseFloat(document.getElementById('posDiscount').value)||0;
+  const total = subtotal*(1-disc/100);
+  document.getElementById('cartTotal').textContent = '৳ '+total.toLocaleString();
+  calcChange();
+}
+function calcChange() {
+  const total = Object.values(cart).reduce((a,i)=>a+i.qty*i.price,0);
+  const disc = parseFloat(document.getElementById('posDiscount').value)||0;
+  const net = total*(1-disc/100);
+  const recv = parseFloat(document.getElementById('posReceived').value)||0;
+  const change = recv-net;
+  document.getElementById('posChange').textContent = '৳ '+(change>0?change:0).toLocaleString();
+}
+function posCheckout() {
+  if (!Object.keys(cart).length) { showToast('Cart is empty!','error'); return; }
+  showToast('Sale completed! Receipt printing...','success');
+  clearCart();
+}
+
+// ══════════════════════════════════════════════════════════════
+// MODALS
+// ══════════════════════════════════════════════════════════════
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+function openPurchaseModal() { openModal('purchaseModal'); setTodayDate('pur_date'); }
+function openSalesModal() { openModal('salesModal'); setTodayDate('sal_date'); }
+function openSalesOrderModal() { openModal('salesOrderModal'); }
+function openReturnModal(type) {
+  document.getElementById('returnModalTitle').textContent = type==='purchase'?'New Purchase Return':'New Sales Return';
+  document.getElementById('returnModalSub').textContent = type==='purchase'?'Reference a purchase invoice':'Reference a sales invoice';
+  document.getElementById('ret_no').value = type==='purchase'?'RPUR-2026-0024':'RSAL-2026-0032';
+  document.getElementById('ret_party_label').textContent = type==='purchase'?'Supplier':'Customer';
+  openModal('returnModal');
+}
+function openPaymentModal(dir) {
+  const isIn = dir==='in';
+  document.getElementById('paymentModalTitle').textContent = isIn?'Record Payment Received':'Record Payment Sent';
+  document.getElementById('paymentModalSub').textContent = isIn?'Log amount received from customer':'Log amount paid to supplier';
+  document.getElementById('pay_no').value = isIn?'REC-2026-0249':'PAY-2026-0184';
+  document.getElementById('pay_party_label').textContent = isIn?'Customer':'Supplier';
+  document.getElementById('paymentSaveBtn').textContent = isIn?'Save Receipt':'Save Payment';
+  document.getElementById('paymentSaveBtn').className = isIn?'btn btn-primary':'btn btn-danger';
+  openModal('paymentModal');
+}
+function openContraModal() { openModal('contraModal'); }
+function openJournalModal() { openModal('journalModal'); }
+function setTodayDate(id) {
+  const el = document.getElementById(id);
+  if (el) el.value = new Date().toISOString().split('T')[0];
+}
+
+// Payment fields toggle
+function togglePurPayment() {
+  const v = document.getElementById('pur_payment_status').value;
+  document.getElementById('purPaymentFields').style.display = v==='unpaid'?'none':'block';
+}
+function toggleSalPayment() {
+  const v = document.getElementById('sal_payment_status').value;
+  document.getElementById('salPaymentFields').style.display = v==='unpaid'?'none':'block';
+}
+function toggleBankFields(sel) {
+  document.getElementById('bankFieldGroup').style.display = ['bank','mfs'].includes(sel.value)?'block':'none';
+  document.getElementById('chequeFieldGroup').style.display = sel.value==='cheque'?'block':'none';
+}
+
+// ══════════════════════════════════════════════════════════════
+// PURCHASE ITEMS
+// ══════════════════════════════════════════════════════════════
+function calcPurRow(el) {
+  const row = el.closest('tr');
+  const sel = row.querySelector('select');
+  const opt = sel.options[sel.selectedIndex];
+  const rate = opt.dataset.rate||row.querySelector('.pur-rate').value||0;
+  row.querySelector('.pur-rate').value = rate;
+  const qty = row.querySelectorAll('input[type=number]')[0].value||0;
+  const amt = (+qty)*(+rate);
+  row.querySelector('.pur-amount').value = amt||'';
+  calcPurTotal();
+}
+function calcPurTotal() {
+  let sub = 0;
+  document.querySelectorAll('.pur-amount').forEach(i=>sub+=parseFloat(i.value)||0);
+  const disc = parseFloat(document.getElementById('purDiscount').value)||0;
+  const vat = parseFloat(document.getElementById('purVat').value)||0;
+  const total = sub*(1-disc/100)*(1+vat/100);
+  document.getElementById('purSubtotal').textContent = '৳ '+sub.toLocaleString();
+  document.getElementById('purTotal').textContent = '৳ '+total.toFixed(2);
+}
+function addPurRow() {
+  const tbody = document.getElementById('purchaseItemsBody');
+  const n = tbody.rows.length+1;
+  const r = tbody.insertRow();
+  r.innerHTML = `<td style="color:var(--text-muted);text-align:center;font-size:12px">${n}</td>
+    <td><select onchange="calcPurRow(this)"><option value="">— Select Item —</option><option data-rate="2200">Miniket Rice (50kg bag)</option><option data-rate="1800">Paddy (Raw)</option><option data-rate="150">Bran</option></select></td>
+    <td><select><option>Raw Material</option><option>Finished Goods</option><option>By-product</option></select></td>
+    <td><input type="number" placeholder="0" oninput="calcPurRow(this)"></td>
+    <td><select><option>Kg</option><option>Bag</option><option>Pcs</option></select></td>
+    <td><input type="number" placeholder="0.00" class="pur-rate" oninput="calcPurRow(this)"></td>
+    <td><input type="number" class="pur-amount" placeholder="0.00" readonly style="background:#f8fafc;font-weight:600"></td>
+    <td><button class="remove-row" onclick="removePurRow(this)"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg></button></td>`;
+}
+function removePurRow(btn) { btn.closest('tr').remove(); calcPurTotal(); }
+
+// ══════════════════════════════════════════════════════════════
+// SALES ITEMS
+// ══════════════════════════════════════════════════════════════
+function calcSalRow(el) {
+  const row = el.closest('tr');
+  const sel = row.querySelector('select');
+  const opt = sel.options[sel.selectedIndex];
+  const rate = opt.dataset.rate||row.querySelector('.sal-rate').value||0;
+  row.querySelector('.sal-rate').value = rate;
+  const qty = row.querySelectorAll('input[type=number]')[0].value||0;
+  const disc = parseFloat(row.querySelector('.sal-disc').value)||0;
+  const amt = (+qty)*(+rate)*(1-disc/100);
+  row.querySelector('.sal-amount').value = amt?amt.toFixed(2):'';
+  calcSalTotal();
+}
+function calcSalTotal() {
+  let sub = 0;
+  document.querySelectorAll('.sal-amount').forEach(i=>sub+=parseFloat(i.value)||0);
+  const extraDisc = parseFloat(document.getElementById('salExtraDisc').value)||0;
+  const vat = parseFloat(document.getElementById('salVat').value)||0;
+  const total = (sub-extraDisc)*(1+vat/100);
+  document.getElementById('salSubtotal').textContent = '৳ '+sub.toLocaleString();
+  document.getElementById('salTotal').textContent = '৳ '+total.toFixed(2);
+}
+function addSalRow() {
+  const tbody = document.getElementById('salesItemsBody');
+  const n = tbody.rows.length+1;
+  const r = tbody.insertRow();
+  r.innerHTML = `<td style="color:var(--text-muted);text-align:center;font-size:12px">${n}</td>
+    <td><select onchange="calcSalRow(this)"><option value="">— Select Item —</option><option data-rate="3200">Miniket Rice Premium (50kg)</option><option data-rate="3000">Najirshail Rice</option><option data-rate="2800">IRRI-6 Rice</option></select></td>
+    <td><select><option>Main Godown</option><option>Mill-1 Store</option></select></td>
+    <td><input type="number" placeholder="0" oninput="calcSalRow(this)"></td>
+    <td><select><option>Bag</option><option>Kg</option><option>Ton</option></select></td>
+    <td><input type="number" placeholder="0.00" class="sal-rate" oninput="calcSalRow(this)"></td>
+    <td><input type="number" placeholder="0" class="sal-disc" oninput="calcSalRow(this)"></td>
+    <td><input type="number" class="sal-amount" placeholder="0.00" readonly style="background:#f8fafc;font-weight:600"></td>
+    <td><button class="remove-row" onclick="removeSalRow(this)"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg></button></td>`;
+}
+function removeSalRow(btn) { btn.closest('tr').remove(); calcSalTotal(); }
+
+// ══════════════════════════════════════════════════════════════
+// JOURNAL LINES
+// ══════════════════════════════════════════════════════════════
+function calcJournalTotal() {
+  let dr=0, cr=0;
+  document.querySelectorAll('#journalLinesBody tr').forEach(row=>{
+    const inputs = row.querySelectorAll('input[type=number]');
+    dr += parseFloat(inputs[0]?.value)||0;
+    cr += parseFloat(inputs[1]?.value)||0;
+  });
+  document.getElementById('jrnTotalDr').textContent = '৳ '+dr.toLocaleString();
+  document.getElementById('jrnTotalCr').textContent = '৳ '+cr.toLocaleString();
+  const bal = dr-cr;
+  const balEl = document.getElementById('jrnBalance');
+  balEl.textContent = 'Balance: ৳ '+Math.abs(bal).toLocaleString();
+  balEl.style.color = bal===0?'var(--primary)':'var(--danger)';
+}
+function addJrnRow() {
+  const tbody = document.getElementById('journalLinesBody');
+  const n = tbody.rows.length+1;
+  const r = tbody.insertRow();
+  r.innerHTML = `<td style="color:var(--text-muted);text-align:center;font-size:12px">${n}</td>
+    <td><select><option value="">— Select Ledger —</option><option>Cash in Hand</option><option>Sonali Bank</option><option>Sales Revenue</option><option>Purchase Account</option><option>Salary Expense</option><option>Rent Expense</option></select></td>
+    <td><select><option>Dr</option><option>Cr</option></select></td>
+    <td><input type="number" placeholder="0.00" oninput="calcJournalTotal()"></td>
+    <td><input type="number" placeholder="0.00" oninput="calcJournalTotal()"></td>
+    <td><input type="text" placeholder="Line note..."></td>
+    <td><button class="remove-row" onclick="removeJrnRow(this)"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg></button></td>`;
+}
+function removeJrnRow(btn) { btn.closest('tr').remove(); calcJournalTotal(); }
+
+// ══════════════════════════════════════════════════════════════
+// SAVE ACTIONS
+// ══════════════════════════════════════════════════════════════
+function savePurchase() { showToast('Purchase PUR-2026-0148 saved!','success'); closeModal('purchaseModal'); }
+function saveSales() { showToast('Invoice SAL-2026-0313 saved! Gate Pass generated.','success'); closeModal('salesModal'); }
+function savePayment() { showToast('Payment recorded successfully!','success'); closeModal('paymentModal'); }
+function saveJournal() {
+  const dr = document.getElementById('jrnTotalDr').textContent;
+  const cr = document.getElementById('jrnTotalCr').textContent;
+  if (dr!==cr) { showToast('Journal is not balanced! Debit ≠ Credit','error'); return; }
+  showToast('Journal entry JRN-2026-0043 saved!','success'); closeModal('journalModal');
+}
+function confirmDelete() { closeModal('deleteModal'); showToast('Record deleted','error'); }
+
+// ══════════════════════════════════════════════════════════════
+// VIEW INVOICE DRAWER
+// ══════════════════════════════════════════════════════════════
+function viewInvoice(type, id) {
+  const isPurchase = type==='purchase';
+  const data = isPurchase ? purchaseData.find(r=>r.id===id) : salesData.find(r=>r.id===id);
+  if (!data) return;
+  document.getElementById('drawerTitle').textContent = isPurchase?'Purchase Invoice':'Sales Invoice';
+  document.getElementById('drawerContent').innerHTML = `
+    <div class="inv-preview-header">
+      <div class="inv-no">${data.id}</div>
+      <div class="inv-meta">${isPurchase?'Purchase':'Sales'} Invoice &nbsp;·&nbsp; ${data.date} &nbsp;·&nbsp; ${data.mill||''}</div>
+      <div style="margin-top:12px;display:flex;gap:8px">${statusBadge(data.status)}</div>
+    </div>
+    <div class="inv-party">
+      <div class="inv-party-box">
+        <div class="inv-party-label">${isPurchase?'From (Supplier)':'Bill To (Customer)'}</div>
+        <div class="inv-party-name">${isPurchase?data.supplier:data.customer}</div>
+        <div class="inv-party-info">Narayanganj, Dhaka</div>
+      </div>
+      <div class="inv-party-box">
+        <div class="inv-party-label">Bill From</div>
+        <div class="inv-party-name">Soha Food Industries</div>
+        <div class="inv-party-info">${data.mill||'Head Office'}</div>
+      </div>
+    </div>
+    <div class="inv-items-mini">
+      <table>
+        <thead><tr><th>Item</th><th>Qty</th><th>Rate</th><th>Amount</th></tr></thead>
+        <tbody>
+          <tr><td>Rice / Paddy (Processed)</td><td>${data.qty||'N/A'}</td><td>৳ 2,200</td><td>${fmt(data.total)}</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="inv-totals">
+      <div class="inv-total-row"><span>Subtotal</span><span>${fmt(data.total)}</span></div>
+      <div class="inv-total-row"><span>Discount</span><span>৳ 0</span></div>
+      <div class="inv-total-row grand"><span>Grand Total</span><span>${fmt(data.total)}</span></div>
+    </div>
+    <div class="section-divider"></div>
+    <div class="info-section">
+      <div class="info-section-title">Payment Info</div>
+      <div class="info-row"><span class="info-label">Total</span><span class="info-value fw-700 text-primary">${fmt(data.total)}</span></div>
+      <div class="info-row"><span class="info-label">Paid</span><span class="info-value fw-600" style="color:var(--primary)">${fmt(data.paid)}</span></div>
+      <div class="info-row"><span class="info-label">Due</span><span class="info-value fw-700" style="color:${data.due>0?'var(--danger)':'var(--text-muted)'}">${fmt(data.due)}</span></div>
+      ${!isPurchase&&data.gp?`<div class="info-row"><span class="info-label">Gate Pass</span><span class="info-value" style="color:var(--info);font-family:monospace">${data.gp}</span></div>`:''}
+    </div>
+    <div style="display:flex;gap:8px;margin-top:8px">
+      <button class="btn btn-outline btn-sm" style="flex:1" onclick="showToast('SMS sent!','success')">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" style="width:13px;height:13px"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/></svg>
+        Send SMS
+      </button>
+      <button class="btn btn-primary btn-sm" style="flex:1" onclick="showToast('Payment modal opening...','info')">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" style="width:13px;height:13px"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+        Record Payment
+      </button>
+    </div>`;
+  document.getElementById('viewDrawer').classList.add('open');
+}
+function closeDrawer() { document.getElementById('viewDrawer').classList.remove('open'); }
+
+// ══════════════════════════════════════════════════════════════
+// SIDEBAR
+// ══════════════════════════════════════════════════════════════
+function toggleSpLocDD() { document.getElementById('spLocDropdown').classList.toggle('open'); }
+function selectSpLoc(el, name) {
+  document.querySelectorAll('#spLocMenu .loc-option').forEach(o=>o.classList.remove('selected'));
+  el.classList.add('selected');
+  document.getElementById('spLocName').textContent = name;
+  document.getElementById('spLocDropdown').classList.remove('open');
+}
+document.addEventListener('click', e=>{
+  const dd = document.getElementById('spLocDropdown');
+  if (dd&&!dd.contains(e.target)) dd.classList.remove('open');
+});
+
+// ══════════════════════════════════════════════════════════════
+// TOAST
+// ══════════════════════════════════════════════════════════════
+function showToast(msg, type='success') {
+  const c = document.getElementById('toastContainer');
+  const t = document.createElement('div');
+  t.className = `toast ${type}`;
+  const icons = {success:`<svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>`,
+    error:`<svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>`,
+    info:`<svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>`};
+  t.innerHTML = `<div class="toast-icon">${icons[type]||icons.info}</div><div class="toast-text">${msg}</div>`;
+  c.appendChild(t);
+  setTimeout(()=>t.remove(), 3500);
+}
+
+// ══════════════════════════════════════════════════════════════
+// LOGOUT
+// ══════════════════════════════════════════════════════════════
+function openLogoutModal() { document.getElementById('logoutOverlay').classList.add('open'); }
+function closeLogoutModal() { document.getElementById('logoutOverlay').classList.remove('open'); }
+function confirmLogout() { closeLogoutModal(); alert('Signed out.'); }
+document.addEventListener('keydown', e=>{ if(e.key==='Escape') { closeLogoutModal(); } });
+
+// ══════════════════════════════════════════════════════════════
+// FILTER ENGINE — fully wired
+// ══════════════════════════════════════════════════════════════
+function gv(id) { const el=document.getElementById(id); return el ? el.value.trim() : ''; }
+function matchSearch(row, q) {
+  if (!q) return true;
+  return JSON.stringify(row).toLowerCase().includes(q.toLowerCase());
+}
+function matchDate(rowDate, from, to) {
+  if (!from && !to) return true;
+  const d = new Date(rowDate);
+  if (from && d < new Date(from)) return false;
+  if (to   && d > new Date(to))   return false;
+  return true;
+}
+function updateCount(bodyId, count, noun) {
+  const card = document.getElementById(bodyId).closest('.card');
+  if (card) {
+    const meta = card.querySelector('.card-meta');
+    if (meta) meta.textContent = count + ' ' + noun + ' found';
+  }
+}
+function noResultsRow(cols) {
+  return `<tr><td colspan="${cols}" style="text-align:center;padding:32px;color:var(--text-muted)">
+    <svg style="width:40px;height:40px;margin:0 auto 8px;display:block;color:#cbd5e1" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+    No records match your filter
+  </td></tr>`;
+}
+
+function applyFilter(type) {
+  if (type === 'purchase') {
+    const q    = gv('pur_search');
+    const sup  = gv('pur_supplier');
+    const stat = gv('pur_status');
+    const mill = gv('pur_mill');
+    const from = gv('pur_from');
+    const to   = gv('pur_to');
+    const rows = purchaseData.filter(r =>
+      matchSearch(r, q) &&
+      (!sup  || r.supplier === sup) &&
+      (!stat || r.status   === stat) &&
+      (!mill || r.mill     === mill) &&
+      matchDate(r.date, from, to)
+    );
+    document.getElementById('purchaseBody').innerHTML = rows.length
+      ? rows.map(r => renderPurchaseRow(r)).join('')
+      : noResultsRow(12);
+    updateCount('purchaseBody', rows.length, 'invoices');
+  }
+  else if (type === 'purchase-return') {
+    const q   = gv('purret_search');
+    const sup = gv('purret_supplier');
+    const from= gv('purret_from');
+    const rows = purchaseReturnData.filter(r =>
+      matchSearch(r, q) &&
+      (!sup  || r.supplier === sup) &&
+      matchDate(r.date, from, '')
+    );
+    document.getElementById('purchaseReturnBody').innerHTML = rows.length
+      ? rows.map(r => renderPurchaseReturnRow(r)).join('')
+      : noResultsRow(8);
+    updateCount('purchaseReturnBody', rows.length, 'records');
+  }
+  else if (type === 'sales') {
+    const q    = gv('sal_search');
+    const cust = gv('sal_customer');
+    const stat = gv('sal_status');
+    const mill = gv('sal_mill');
+    const from = gv('sal_from');
+    const to   = gv('sal_to');
+    const rows = salesData.filter(r =>
+      matchSearch(r, q) &&
+      (!cust || r.customer === cust) &&
+      (!stat || r.status   === stat) &&
+      (!mill || r.mill     === mill) &&
+      matchDate(r.date, from, to)
+    );
+    document.getElementById('salesBody').innerHTML = rows.length
+      ? rows.map(r => renderSalesRow(r)).join('')
+      : noResultsRow(13);
+    updateCount('salesBody', rows.length, 'invoices');
+  }
+  else if (type === 'sales-order') {
+    const q    = gv('sord_search');
+    const stat = gv('sord_status');
+    const from = gv('sord_from');
+    const rows = salesOrderData.filter(r =>
+      matchSearch(r, q) &&
+      (!stat || r.status === stat) &&
+      matchDate(r.date, from, '')
+    );
+    document.getElementById('salesOrderBody').innerHTML = rows.length
+      ? rows.map(r => renderSalesOrderRow(r)).join('')
+      : noResultsRow(8);
+    updateCount('salesOrderBody', rows.length, 'orders');
+  }
+  else if (type === 'sales-return') {
+    const q    = gv('salret_search');
+    const cust = gv('salret_customer');
+    const from = gv('salret_from');
+    const rows = salesReturnData.filter(r =>
+      matchSearch(r, q) &&
+      (!cust || r.customer === cust) &&
+      matchDate(r.date, from, '')
+    );
+    document.getElementById('salesReturnBody').innerHTML = rows.length
+      ? rows.map(r => renderSalesReturnRow(r)).join('')
+      : noResultsRow(8);
+    updateCount('salesReturnBody', rows.length, 'records');
+  }
+  else if (type === 'payment-in') {
+    const q      = gv('payin_search');
+    const method = gv('payin_method');
+    const from   = gv('payin_from');
+    const rows = paymentInData.filter(r =>
+      matchSearch(r, q) &&
+      (!method || r.method === method) &&
+      matchDate(r.date, from, '')
+    );
+    document.getElementById('paymentInBody').innerHTML = rows.length
+      ? rows.map(r => renderPaymentInRow(r)).join('')
+      : noResultsRow(10);
+    updateCount('paymentInBody', rows.length, 'payments');
+  }
+  else if (type === 'payment-out') {
+    const q      = gv('payout_search');
+    const method = gv('payout_method');
+    const from   = gv('payout_from');
+    const rows = paymentOutData.filter(r =>
+      matchSearch(r, q) &&
+      (!method || r.method === method) &&
+      matchDate(r.date, from, '')
+    );
+    document.getElementById('paymentOutBody').innerHTML = rows.length
+      ? rows.map(r => renderPaymentOutRow(r)).join('')
+      : noResultsRow(10);
+    updateCount('paymentOutBody', rows.length, 'payments');
+  }
+  else if (type === 'contra') {
+    const q    = gv('contra_search');
+    const typ  = gv('contra_type');
+    const from = gv('contra_from');
+    const rows = contraData.filter(r => {
+      const contraType = r.from + ' to ' + r.to;
+      return matchSearch(r, q) &&
+        (!typ  || contraType.toLowerCase().includes(typ.toLowerCase())) &&
+        matchDate(r.date, from, '');
+    });
+    document.getElementById('contraBody').innerHTML = rows.length
+      ? rows.map(r => renderContraRow(r)).join('')
+      : noResultsRow(8);
+    updateCount('contraBody', rows.length, 'entries');
+  }
+  else if (type === 'journal') {
+    const q    = gv('jrn_search');
+    const from = gv('jrn_from');
+    const to   = gv('jrn_to');
+    const rows = journalData.filter(r =>
+      matchSearch(r, q) &&
+      matchDate(r.date, from, to)
+    );
+    document.getElementById('journalBody').innerHTML = rows.length
+      ? rows.map(r => renderJournalRow(r)).join('')
+      : noResultsRow(8);
+    updateCount('journalBody', rows.length, 'vouchers');
+  }
+}
+
+function resetFilter(type) {
+  const ids = {
+    'purchase':       ['pur_search','pur_supplier','pur_status','pur_mill','pur_from','pur_to'],
+    'purchase-return':['purret_search','purret_supplier','purret_from'],
+    'sales':          ['sal_search','sal_customer','sal_status','sal_mill','sal_from','sal_to'],
+    'sales-order':    ['sord_search','sord_status','sord_from'],
+    'sales-return':   ['salret_search','salret_customer','salret_from'],
+    'payment-in':     ['payin_search','payin_method','payin_from'],
+    'payment-out':    ['payout_search','payout_method','payout_from'],
+    'contra':         ['contra_search','contra_type','contra_from'],
+    'journal':        ['jrn_search','jrn_from','jrn_to'],
+  };
+  (ids[type]||[]).forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.value = '';
+  });
+  applyFilter(type);
+  showToast('Filters cleared', 'info');
+}
+
+// ── Single-row render helpers (extracted from table render functions) ──────────
+function renderPurchaseRow(r) {
+  return `<tr>
+    <td><input type="checkbox"></td>
+    <td><span style="font-weight:600;color:var(--primary);font-family:monospace;font-size:12.5px">${r.id}</span></td>
+    <td>${r.date}</td>
+    <td>${r.supplier}</td>
+    <td style="text-align:center">${r.items}</td>
+    <td>${r.qty}</td>
+    <td>${fmt(r.total)}</td>
+    <td style="color:var(--success)">${fmt(r.paid)}</td>
+    <td style="color:${r.due>0?'var(--danger)':'var(--text-muted)'}">${r.due>0?fmt(r.due):'—'}</td>
+    <td>${statusBadge(r.status)}</td>
+    <td><span style="font-size:12px;color:var(--text-muted)">${r.mill}</span></td>
+    <td>${actionBtns('purchase',r.id)}</td>
+  </tr>`;
+}
+function renderPurchaseReturnRow(r) {
+  return `<tr>
+    <td><span style="font-weight:600;color:var(--danger);font-family:monospace;font-size:12.5px">${r.id}</span></td>
+    <td>${r.date}</td>
+    <td><span style="font-family:monospace;font-size:12px;color:var(--primary)">${r.ref}</span></td>
+    <td>${r.supplier}</td>
+    <td>${r.items}</td>
+    <td>${fmt(r.amount)}</td>
+    <td><span class="badge-pill badge-warning"><span class="status-dot"></span>${r.reason}</span></td>
+    <td>${actionBtns('purchase-return',r.id)}</td>
+  </tr>`;
+}
+function renderSalesRow(r) {
+  return `<tr>
+    <td><input type="checkbox"></td>
+    <td><span style="font-weight:600;color:var(--primary);font-family:monospace;font-size:12.5px">${r.id}</span></td>
+    <td>${r.date}</td>
+    <td>${r.customer}</td>
+    <td style="text-align:center">${r.items}</td>
+    <td>${r.qty}</td>
+    <td>${fmt(r.total)}</td>
+    <td style="color:var(--success)">${fmt(r.paid)}</td>
+    <td style="color:${r.due>0?'var(--danger)':'var(--text-muted)'}">${r.due>0?fmt(r.due):'—'}</td>
+    <td><span style="font-family:monospace;font-size:11.5px;color:var(--primary);background:var(--primary-light);padding:2px 6px;border-radius:4px">${r.gp}</span></td>
+    <td>${statusBadge(r.status)}</td>
+    <td><span style="font-size:12px;color:var(--text-muted)">${r.mill}</span></td>
+    <td>${actionBtns('sales',r.id)}</td>
+  </tr>`;
+}
+function renderSalesOrderRow(r) {
+  return `<tr>
+    <td><span style="font-weight:600;color:var(--purple);font-family:monospace;font-size:12.5px">${r.id}</span></td>
+    <td>${r.date}</td>
+    <td>${r.customer}</td>
+    <td>${r.delivery}</td>
+    <td>${r.items}</td>
+    <td>${fmt(r.amount)}</td>
+    <td>${statusBadge(r.status)}</td>
+    <td>${actionBtns('sales-order',r.id)}</td>
+  </tr>`;
+}
+function renderSalesReturnRow(r) {
+  return `<tr>
+    <td><span style="font-weight:600;color:var(--danger);font-family:monospace;font-size:12.5px">${r.id}</span></td>
+    <td>${r.date}</td>
+    <td><span style="font-family:monospace;font-size:12px;color:var(--primary)">${r.ref}</span></td>
+    <td>${r.customer}</td>
+    <td>${r.items}</td>
+    <td>${fmt(r.amount)}</td>
+    <td><span class="badge-pill badge-warning"><span class="status-dot"></span>${r.reason}</span></td>
+    <td>${actionBtns('sales-return',r.id)}</td>
+  </tr>`;
+}
+function renderPaymentInRow(r) {
+  return `<tr>
+    <td><input type="checkbox"></td>
+    <td><span style="font-weight:600;color:var(--success);font-family:monospace;font-size:12.5px">${r.id}</span></td>
+    <td>${r.date}</td>
+    <td>${r.party}</td>
+    <td><span style="font-family:monospace;font-size:12px;color:var(--primary)">${r.ref}</span></td>
+    <td><span class="badge-pill badge-info"><span class="status-dot"></span>${r.method}</span></td>
+    <td style="font-size:12px;color:var(--text-muted)">${r.bank}</td>
+    <td style="font-weight:700;color:var(--success)">${fmt(r.amount)}</td>
+    <td style="color:var(--text-muted);font-size:12px">${r.note||'—'}</td>
+    <td>${actionBtns('payment-in',r.id)}</td>
+  </tr>`;
+}
+function renderPaymentOutRow(r) {
+  return `<tr>
+    <td><input type="checkbox"></td>
+    <td><span style="font-weight:600;color:var(--danger);font-family:monospace;font-size:12.5px">${r.id}</span></td>
+    <td>${r.date}</td>
+    <td>${r.party}</td>
+    <td><span style="font-family:monospace;font-size:12px;color:var(--primary)">${r.ref}</span></td>
+    <td><span class="badge-pill badge-info"><span class="status-dot"></span>${r.method}</span></td>
+    <td style="font-size:12px;color:var(--text-muted)">${r.bank}</td>
+    <td style="font-weight:700;color:var(--danger)">${fmt(r.amount)}</td>
+    <td style="color:var(--text-muted);font-size:12px">${r.note||'—'}</td>
+    <td>${actionBtns('payment-out',r.id)}</td>
+  </tr>`;
+}
+function renderContraRow(r) {
+  return `<tr>
+    <td><span style="font-weight:600;color:var(--info);font-family:monospace;font-size:12.5px">${r.id}</span></td>
+    <td>${r.date}</td>
+    <td>${r.from}</td>
+    <td>${r.to}</td>
+    <td style="font-weight:700">${fmt(r.amount)}</td>
+    <td style="color:var(--text-muted);font-size:12.5px">${r.narration}</td>
+    <td style="color:var(--text-muted)">Admin</td>
+    <td>${actionBtns('contra',r.id)}</td>
+  </tr>`;
+}
+function renderJournalRow(r) {
+  return `<tr>
+    <td><span style="font-weight:600;color:var(--purple);font-family:monospace;font-size:12.5px">${r.id}</span></td>
+    <td>${r.date}</td>
+    <td style="font-size:12px">${r.accounts}</td>
+    <td>${fmt(r.dr)}</td>
+    <td>${fmt(r.cr)}</td>
+    <td style="color:var(--text-muted);font-size:12.5px">${r.narration}</td>
+    <td style="color:var(--text-muted)">Admin</td>
+    <td>${actionBtns('journal',r.id)}</td>
+  </tr>`;
+}
+
+// legacy stub kept for safety
+function filterList(type, val) { applyFilter(type); }
+
+// ══════════════════════════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════════════════════════
+document.getElementById('sp-copy-year').textContent = new Date().getFullYear();
+document.querySelectorAll('.modal-overlay').forEach(o=>o.addEventListener('click',e=>{if(e.target===o)o.classList.remove('open');}));
+document.getElementById('viewDrawer').addEventListener('click',e=>{if(e.target===document.getElementById('viewDrawer'))closeDrawer();});
+
+renderPurchase();
+renderSales();
+renderPaymentIn();
+renderPaymentOut();
+renderContra();
+renderJournal();
+renderPurchaseReturn();
+renderSalesReturn();
+renderSalesOrder();
+renderPosProducts();
+lucide.createIcons();
+
+/* ── Complaint Modal ───────────────────────────────── */
+const CM_ISSUE_LABELS = {
+  login:'Can\'t Login / Password', access:'Permission Denied',
+  account:'Account Locked', '2fa':'2FA Issue',
+  data:'Data / Report Error', module:'Module Not Working',
+  bug:'Software Bug', other:'Other'
+};
+const CM_PRIO_LABELS = { low:'🟢 Low', normal:'🟡 Normal', high:'🔴 Urgent' };
+let cmCurrentPrio = 'normal';
+
+function openCM() {
+  // reset form
+  ['cm_name','cm_empid','cm_email','cm_phone','cm_msg'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) { el.value = ''; el.classList.remove('err'); }
+  });
+  const sel = document.getElementById('cm_type');
+  if (sel) { sel.value = ''; sel.classList.remove('err'); }
+  document.querySelectorAll('.cm-err').forEach(e => e.classList.remove('show'));
+  document.getElementById('cmCharVal').textContent = '0';
+  setCmPrio('normal');
+  document.getElementById('cmFormBody').style.display = 'block';
+  document.getElementById('cmSuccessBody').style.display = 'none';
+  document.getElementById('cmFoot').innerHTML = `
+    <button class="cm-btn cm-btn-cancel" onclick="closeCM()">Cancel</button>
+    <button class="cm-btn cm-btn-submit" onclick="submitCM()">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" style="width:14px;height:14px"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>
+      Send to Admin
+    </button>`;
+  document.getElementById('cmOverlay').classList.add('open');
+}
+
+function closeCM() {
+  document.getElementById('cmOverlay').classList.remove('open');
+}
+
+function setCmPrio(p) {
+  cmCurrentPrio = p;
+  document.getElementById('cmPLow').className = 'cm-prio' + (p === 'low' ? ' sel' : '');
+  document.getElementById('cmPNormal').className = 'cm-prio' + (p === 'normal' ? ' sel' : '');
+  document.getElementById('cmPHigh').className = 'cm-prio' + (p === 'high' ? ' sel-red' : '');
+}
+
+function cmCharCount() {
+  const v = document.getElementById('cm_msg').value;
+  if (v.length > 500) document.getElementById('cm_msg').value = v.slice(0, 500);
+  document.getElementById('cmCharVal').textContent = document.getElementById('cm_msg').value.length;
+}
+
+function submitCM() {
+  const name = document.getElementById('cm_name').value.trim();
+  const email = document.getElementById('cm_email').value.trim();
+  const type = document.getElementById('cm_type').value;
+  const msg = document.getElementById('cm_msg').value.trim();
+  let ok = true;
+
+  ['cme_name','cme_email','cme_type','cme_msg'].forEach(id => document.getElementById(id).classList.remove('show'));
+  ['cm_name','cm_email','cm_type','cm_msg'].forEach(id => document.getElementById(id).classList.remove('err'));
+
+  if (!name) { document.getElementById('cme_name').classList.add('show'); document.getElementById('cm_name').classList.add('err'); ok = false; }
+  if (!email || !email.includes('@')) { document.getElementById('cme_email').classList.add('show'); document.getElementById('cm_email').classList.add('err'); ok = false; }
+  if (!type) { document.getElementById('cme_type').classList.add('show'); document.getElementById('cm_type').classList.add('err'); ok = false; }
+  if (!msg || msg.length < 10) { document.getElementById('cme_msg').classList.add('show'); document.getElementById('cm_msg').classList.add('err'); ok = false; }
+  if (!ok) return;
+
+  const ticketId = 'TKT-' + new Date().getFullYear() + String(Math.floor(Math.random()*9000)+1000);
+  const now = new Date().toLocaleString('en-BD', { dateStyle:'medium', timeStyle:'short' });
+
+  document.getElementById('cmTicketId').textContent = ticketId;
+  document.getElementById('cmSumType').textContent = CM_ISSUE_LABELS[type] || type;
+  document.getElementById('cmSumPrio').textContent = CM_PRIO_LABELS[cmCurrentPrio];
+  document.getElementById('cmSumTime').textContent = now;
+
+  document.getElementById('cmFormBody').style.display = 'none';
+  document.getElementById('cmSuccessBody').style.display = 'block';
+  document.getElementById('cmFoot').innerHTML =
+    '<button class="cm-btn cm-btn-submit" onclick="closeCM()"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" style="width:14px;height:14px"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg> Done</button>';
+}
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeCM();
+});
+/* ─────────────────────────────────────────────────── */
+
+</script>
+
+<!-- ══ COMPLAINT FAB ══ -->
+<button id="complaintFab" onclick="openCM()" title="Submit a Complaint">
+  <svg fill="none" viewBox="0 0 24 24" stroke="currentColor">
+    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+      d="M18.364 5.636l-3.536 3.536m0 5.656l3.536 3.536M9.172 9.172L5.636 5.636m3.536 9.192l-3.536 3.536M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-5 0a4 4 0 11-8 0 4 4 0 018 0z"/>
+  </svg>
+</button>
+<div id="fabTooltip">Submit a Complaint</div>
+
+<!-- ══ COMPLAINT MODAL ══ -->
+<div class="cm-overlay" id="cmOverlay" onclick="if(event.target===this)closeCM()">
+  <div class="cm-box">
+    <div class="cm-head">
+      <div class="cm-head-left">
+        <div class="cm-head-icon">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M18.364 5.636l-3.536 3.536m0 5.656l3.536 3.536M9.172 9.172L5.636 5.636m3.536 9.192l-3.536 3.536M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-5 0a4 4 0 11-8 0 4 4 0 018 0z"/>
+          </svg>
+        </div>
+        <div>
+          <div class="cm-head-title">Complaints &amp; Support</div>
+          <div class="cm-head-sub">Your message goes directly to the Super Admin</div>
+        </div>
+      </div>
+      <button class="cm-close" onclick="closeCM()">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+        </svg>
+      </button>
+    </div>
+
+    <!-- FORM BODY -->
+    <div class="cm-body" id="cmFormBody">
+      <div class="cm-grid2">
+
+        <div class="cm-fg">
+          <label class="cm-label">Full Name <span class="req">*</span></label>
+          <input type="text" class="cm-input" id="cm_name" placeholder="Your full name">
+          <span class="cm-err" id="cme_name">Name is required</span>
+        </div>
+
+        <div class="cm-fg">
+          <label class="cm-label">Employee / User ID</label>
+          <input type="text" class="cm-input" id="cm_empid" placeholder="EMP-1042 or USR-005">
+        </div>
+
+        <div class="cm-fg">
+          <label class="cm-label">Email <span class="req">*</span></label>
+          <input type="email" class="cm-input" id="cm_email" placeholder="you@sohafood.com">
+          <span class="cm-err" id="cme_email">Valid email required</span>
+        </div>
+
+        <div class="cm-fg">
+          <label class="cm-label">Phone</label>
+          <input type="text" class="cm-input" id="cm_phone" placeholder="01XXXXXXXXX">
+        </div>
+
+        <div class="cm-fg cm-full">
+          <label class="cm-label">Issue Type <span class="req">*</span></label>
+          <select class="cm-select" id="cm_type">
+            <option value="">— Select issue type —</option>
+            <option value="login">Can't Login / Password Problem</option>
+            <option value="access">Permission / Access Denied</option>
+            <option value="account">Account Locked / Inactive</option>
+            <option value="2fa">Two-Factor Authentication Issue</option>
+            <option value="data">Data Entry or Report Error</option>
+            <option value="module">Module / Feature Not Working</option>
+            <option value="bug">Software Bug / System Error</option>
+            <option value="other">Other</option>
+          </select>
+          <span class="cm-err" id="cme_type">Please select an issue type</span>
+        </div>
+
+        <div class="cm-fg cm-full">
+          <label class="cm-label">Priority</label>
+          <div class="cm-priority-row">
+            <div class="cm-prio" id="cmPLow" onclick="setCmPrio('low')">🟢 Low</div>
+            <div class="cm-prio sel" id="cmPNormal" onclick="setCmPrio('normal')">🟡 Normal</div>
+            <div class="cm-prio" id="cmPHigh" onclick="setCmPrio('high')">🔴 Urgent</div>
+          </div>
+        </div>
+
+        <div class="cm-fg cm-full">
+          <label class="cm-label">Message / Details <span class="req">*</span></label>
+          <textarea class="cm-textarea" id="cm_msg" placeholder="Describe the issue in detail — what happened, what page, and when…" oninput="cmCharCount()"></textarea>
+          <div class="cm-char"><span id="cmCharVal">0</span>/500 characters</div>
+          <span class="cm-err" id="cme_msg">Please describe the issue (min 10 chars)</span>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- SUCCESS BODY -->
+    <div class="cm-body cm-success" id="cmSuccessBody" style="display:none">
+      <div class="cm-success-ring">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+      </div>
+      <h3 style="font-size:19px;font-weight:700;color:var(--text);margin-bottom:6px">Complaint Submitted!</h3>
+      <p style="font-size:13px;color:var(--text-muted);line-height:1.7;margin-bottom:16px">
+        Your message has been delivered to the <strong style="color:var(--text)">Super Admin</strong>.<br>
+        Expected response within <strong style="color:var(--primary)">24 hours</strong> via email.
+      </p>
+      <div class="cm-ticket-box">
+        <p style="font-size:11.5px;font-weight:700;color:var(--primary);margin-bottom:8px;text-transform:uppercase;letter-spacing:.05em">Ticket Summary</p>
+        <div class="cm-ticket-row"><span class="cm-ticket-label">Ticket ID</span><span class="cm-ticket-val" id="cmTicketId" style="font-family:monospace;color:var(--primary)">—</span></div>
+        <div class="cm-ticket-row"><span class="cm-ticket-label">Issue</span><span class="cm-ticket-val" id="cmSumType">—</span></div>
+        <div class="cm-ticket-row"><span class="cm-ticket-label">Priority</span><span class="cm-ticket-val" id="cmSumPrio">—</span></div>
+        <div class="cm-ticket-row"><span class="cm-ticket-label">Submitted</span><span class="cm-ticket-val" id="cmSumTime">—</span></div>
+      </div>
+      <p style="font-size:12px;color:var(--text-muted)">
+        Need urgent help?<br>
+        <strong style="color:var(--primary)">admin@sohafood.com</strong>
+      </p>
+    </div>
+
+    <div class="cm-foot" id="cmFoot">
+      <button class="cm-btn cm-btn-cancel" onclick="closeCM()">Cancel</button>
+      <button class="cm-btn cm-btn-submit" onclick="submitCM()">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>
+        Send to Admin
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ===== Global Branch/Unit Filter Engine (SARM) =====
+   Keeps the Head Office / Soha Auto Unit 1 / Soha Auto Unit 2 / Vai Vai Auto
+   selection in sync across every page of the app, and (where a page already
+   has its own mill/branch filter) drives that filter automatically. */
+(function () {
+  var STORAGE_KEY = 'sarmSelectedBranch';
+  var CANON = ['Head Office', 'Soha Auto Unit 1', 'Soha Auto Unit 2', 'Vai Vai Auto'];
+  var ALIASES = {
+    'Head Office': ['head office', 'all', 'all mills', 'all mills (consolidated)', ''],
+    'Soha Auto Unit 1': ['soha auto unit 1', 'soha auto', 'soha auto rice mill'],
+    'Soha Auto Unit 2': ['soha auto unit 2', 'soha atob', 'soha auto atob unit', 'dinajpur', 'dinajpur ind.'],
+    'Vai Vai Auto': ['vai vai auto', 'vai vai']
+  };
+
+  function getSavedBranch() {
+    try {
+      var v = localStorage.getItem(STORAGE_KEY);
+      if (v && CANON.indexOf(v) !== -1) return v;
+    } catch (e) {}
+    return 'Head Office';
+  }
+
+  function saveBranch(name) {
+    try { localStorage.setItem(STORAGE_KEY, name); } catch (e) {}
+  }
+
+  // Sync any existing page-level mill/branch filter dropdown (millFilter) with the
+  // globally chosen branch, by matching aliases, then firing its change handler.
+  function applyMillFilterSelect(branch) {
+    var sel = document.getElementById('millFilter');
+    if (!sel) return;
+    var candidates = (ALIASES[branch] || [branch.toLowerCase()]);
+    var matchedOption = null;
+    for (var i = 0; i < sel.options.length; i++) {
+      var opt = sel.options[i];
+      var val = (opt.value || '').trim().toLowerCase();
+      var label = (opt.textContent || '').trim().toLowerCase();
+      if (candidates.indexOf(val) !== -1 || candidates.indexOf(label) !== -1) {
+        matchedOption = opt;
+        break;
+      }
+    }
+    if (matchedOption && sel.value !== matchedOption.value) {
+      sel.value = matchedOption.value;
+      sel.dispatchEvent(new Event('change', { bubbles: true }));
+      sel.dispatchEvent(new Event('input', { bubbles: true }));
+    } else if (matchedOption) {
+      // Already correct, but make sure dependent views are in sync on first load.
+      sel.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+  }
+
+  // Generic show/hide for any element explicitly tagged data-branch="...".
+  // Supports comma separated lists, e.g. data-branch="Soha Auto Unit 1,Vai Vai Auto"
+  function applyDataBranchTags(branch) {
+    var nodes = document.querySelectorAll('[data-branch]');
+    nodes.forEach(function (el) {
+      if (branch === 'Head Office') {
+        el.style.display = '';
+        return;
+      }
+      var tags = el.getAttribute('data-branch').split(',').map(function (s) { return s.trim(); });
+      el.style.display = (tags.indexOf(branch) !== -1) ? '' : 'none';
+    });
+  }
+
+  // Restore the visual state of THIS page's own dropdown (each page uses its
+  // own uniquely-named click handler, so we just reuse it by clicking the
+  // matching option programmatically).
+  function syncDropdownVisual(branch) {
+    var options = document.querySelectorAll('.loc-option');
+    for (var i = 0; i < options.length; i++) {
+      var text = options[i].textContent.replace(/\s+/g, ' ').trim();
+      if (text === branch) {
+        if (!options[i].classList.contains('selected')) {
+          options[i].click();
+        }
+        return;
+      }
+    }
+  }
+
+  window.applyGlobalBranch = function (branch, opts) {
+    opts = opts || {};
+    if (CANON.indexOf(branch) === -1) branch = 'Head Office';
+    saveBranch(branch);
+    if (!opts.skipVisualSync) syncDropdownVisual(branch);
+    applyMillFilterSelect(branch);
+    applyDataBranchTags(branch);
+    document.dispatchEvent(new CustomEvent('branchchange', { detail: { branch: branch } }));
+  };
+
+  // Wire up every loc-option so a real click also persists + filters
+  // (in addition to whatever the page's own onclick already does).
+  document.addEventListener('click', function (e) {
+    var opt = e.target.closest ? e.target.closest('.loc-option') : null;
+    if (!opt) return;
+    var branch = opt.textContent.replace(/\s+/g, ' ').trim();
+    if (CANON.indexOf(branch) === -1) return;
+    saveBranch(branch);
+    applyMillFilterSelect(branch);
+    applyDataBranchTags(branch);
+    document.dispatchEvent(new CustomEvent('branchchange', { detail: { branch: branch } }));
+  });
+
+  // This script runs right before the closing body tag, so the DOM (including any
+  // page-specific renderTable() calls already triggered above it) is ready.
+  // Restore whatever branch was selected elsewhere in the app.
+  window.applyGlobalBranch(getSavedBranch());
+})();
+</script>
+</body>
+</html>

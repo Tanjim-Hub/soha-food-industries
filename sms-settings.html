@@ -1,0 +1,2404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SMS Settings — RiceMill ERP</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/lucide@latest/dist/umd/lucide.min.js"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+  :root {
+    --primary: #1a6b3a;
+    --primary-dark: #144f2b;
+    --primary-light: #e8f5ee;
+    --accent: #f59e0b;
+    --accent-light: #fef3c7;
+    --danger: #dc2626;
+    --danger-light: #fee2e2;
+    --info: #0ea5e9;
+    --info-light: #e0f2fe;
+    --text: #1e293b;
+    --text-muted: #64748b;
+    --border: #e2e8f0;
+    --bg: #f8fafc;
+    --white: #ffffff;
+    --shadow-sm: 0 1px 3px rgba(0,0,0,.08);
+    --shadow: 0 4px 16px rgba(0,0,0,.10);
+    --shadow-lg: 0 8px 32px rgba(0,0,0,.13);
+    --radius: 10px;
+    --radius-sm: 6px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  /* SIDEBAR */
+  .menu-group-title {
+    font-size: 10px; letter-spacing: .1em; text-transform: uppercase;
+    color: rgba(255,255,255,.35); font-weight: 600;
+  }
+  .menu-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 9px 18px;
+    font-size: 13px; color: rgba(255,255,255,.65); cursor: pointer;
+    transition: all .18s ease; text-decoration: none;
+    border-right: 3px solid transparent;
+  }
+  .menu-item:hover { background: rgba(255,255,255,.08); color: #fff; }
+  .menu-item.active-item {
+    background: rgba(255,255,255,.13); color: #fff;
+    border-right-color: #D9A441;
+  }
+  .menu-item i, .menu-item svg { width: 16px; height: 16px; flex-shrink: 0; }
+  .menu-item .badge {
+    margin-left: auto; background: #D9A441; color: #fff;
+    font-size: 10px; padding: 1px 6px; border-radius: 99px; font-weight: 600;
+  }
+  .new-pill-sb {
+    font-size: 9.5px; font-weight: 700; letter-spacing: .06em;
+    color: #F0CE89; background: rgba(240,206,137,.15); border-radius: 999px;
+    padding: 1px 8px; margin-left: 6px;
+  }
+
+  .loc-dropdown { position: relative; display: block; }
+  .loc-trigger {
+    display: flex; align-items: center; gap: 10px;
+    padding: 9px 16px 9px 14px; border-radius: 10px;
+    background: rgba(255,255,255,.10); border: 1px solid rgba(255,255,255,.18);
+    cursor: pointer; transition: .15s; justify-content: space-between;
+  }
+  .loc-trigger:hover { background: rgba(255,255,255,.16); }
+  .loc-trigger-left { display: flex; align-items: center; gap: 9px; }
+  .loc-trigger-dot { width: 8px; height: 8px; border-radius: 999px; background: #F0CE89; flex-shrink: 0; }
+  .loc-trigger-name { font-size: 13px; font-weight: 600; color: #fff; }
+  .loc-trigger-chevron { width: 14px; height: 14px; color: rgba(255,255,255,.55); transition: transform .2s; flex-shrink: 0; }
+  .loc-dropdown.open .loc-trigger-chevron { transform: rotate(180deg); }
+  .loc-menu {
+    position: absolute; top: calc(100% + 6px); left: 0; right: 0;
+    background: #fff; border-radius: 10px; border: 1px solid #E8E3D8;
+    box-shadow: 0 8px 24px rgba(0,0,0,.13);
+    padding: 6px; z-index: 999;
+    opacity: 0; pointer-events: none; transform: translateY(-6px);
+    transition: opacity .18s, transform .18s;
+  }
+  .loc-dropdown.open .loc-menu { opacity: 1; pointer-events: all; transform: translateY(0); }
+  .loc-option {
+    display: flex; align-items: center; gap: 10px;
+    padding: 9px 12px; border-radius: 7px; cursor: pointer;
+    font-size: 13px; font-weight: 500; color: #4A463E; transition: .13s;
+  }
+  .loc-option:hover { background: #EAF1E7; color: #2F5233; }
+  .loc-option.selected { background: #2F5233; color: #fff; font-weight: 600; }
+  .loc-option .opt-dot { width: 7px; height: 7px; border-radius: 999px; background: #C9C2AE; flex-shrink: 0; }
+  .loc-option.selected .opt-dot { background: #F0CE89; }
+  .loc-option .opt-check { margin-left: auto; width: 14px; height: 14px; opacity: 0; }
+  .loc-option.selected .opt-check { opacity: 1; }
+
+  .sidebar-user {
+    padding: 14px 18px;
+    border-top: 1px solid rgba(255,255,255,.1);
+    display: flex; align-items: center; gap: 11px;
+  }
+  .sidebar-user-avatar {
+    width: 36px; height: 36px; border-radius: 50%;
+    background: rgba(255,255,255,.2);
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; color: #fff; font-size: 13px; flex-shrink: 0;
+  }
+  .sidebar-user-name { font-size: 13px; font-weight: 600; color: #fff; }
+  .sidebar-user-role { font-size: 11px; color: rgba(255,255,255,.45); margin-top: 1px; }
+  .sidebar-user-logout {
+    margin-left: auto; color: rgba(255,255,255,.35); flex-shrink: 0;
+    cursor: pointer; padding: 6px; border-radius: 6px; transition: background .15s, color .15s;
+  }
+  .sidebar-user-logout:hover { background: rgba(255,255,255,.1); color: #fff; }
+  .sidebar-user-logout svg { width: 16px; height: 16px; }
+  .sidebar-copyright {
+    padding: 10px 14px;
+    border-top: 1px solid rgba(255,255,255,.07);
+    background: rgba(0,0,0,.15);
+    text-align: center;
+  }
+  .sidebar-copyright p { font-size: 10px; color: rgba(255,255,255,.28); line-height: 1.7; }
+  .sidebar-copyright .dev-name { font-weight: 600; color: rgba(255,255,255,.55); }
+  #sm-nav-scroll::-webkit-scrollbar { width: 0; }
+
+  /* TOPBAR */
+  .topbar {
+    position: fixed; left: 300px; right: 0; top: 0; height: 58px;
+    background: var(--white); border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; padding: 0 24px; gap: 14px;
+    z-index: 90; box-shadow: var(--shadow-sm);
+  }
+  .topbar-breadcrumb { flex: 1; display: flex; align-items: center; gap: 6px; }
+  .topbar-breadcrumb span { color: var(--text-muted); font-size: 13px; }
+  .topbar-breadcrumb .current { color: var(--text); font-weight: 600; }
+  .topbar-quick { display: flex; gap: 8px; }
+  .btn-quick {
+    display: flex; align-items: center; gap: 6px;
+    padding: 7px 13px; border-radius: var(--radius-sm);
+    font-size: 12.5px; font-weight: 500; cursor: pointer;
+    border: 1px solid var(--border); background: var(--white);
+    color: var(--text-muted); transition: all .16s;
+  }
+  .btn-quick:hover { background: var(--bg); color: var(--text); }
+  .btn-quick.green { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .btn-quick.green:hover { background: var(--primary-dark); }
+  .topbar-user { display: flex; align-items: center; gap: 10px; cursor: pointer; }
+  .topbar-user .avatar {
+    width: 34px; height: 34px; border-radius: 50%;
+    background: var(--primary-light); display: flex; align-items: center;
+    justify-content: center; font-weight: 700; color: var(--primary); font-size: 13px;
+  }
+
+  /* MAIN */
+  .main { margin-left: 300px; padding-top: 58px; min-height: 100vh; }
+  .page-body { padding: 24px; }
+
+  /* STATS */
+  .stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 22px; }
+  .stat-card {
+    background: var(--white); border-radius: var(--radius);
+    padding: 18px 20px; box-shadow: var(--shadow-sm);
+    border: 1px solid var(--border);
+    display: flex; align-items: center; gap: 14px;
+  }
+  .stat-icon {
+    width: 44px; height: 44px; border-radius: var(--radius-sm);
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .stat-icon.green { background: var(--primary-light); }
+  .stat-icon.amber { background: var(--accent-light); }
+  .stat-icon.blue { background: var(--info-light); }
+  .stat-icon.red { background: var(--danger-light); }
+  .stat-icon svg { width: 22px; height: 22px; }
+  .stat-icon.green svg { color: var(--primary); }
+  .stat-icon.amber svg { color: var(--accent); }
+  .stat-icon.blue svg { color: var(--info); }
+  .stat-icon.red svg { color: var(--danger); }
+  .stat-val { font-size: 22px; font-weight: 700; color: var(--text); line-height: 1.1; }
+  .stat-lbl { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+
+  /* TOOLBAR */
+  .toolbar {
+    background: var(--white); border-radius: var(--radius);
+    padding: 14px 18px; box-shadow: var(--shadow-sm);
+    border: 1px solid var(--border); margin-bottom: 16px;
+    display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+  }
+  .search-box { position: relative; flex: 1; min-width: 220px; }
+  .search-box input {
+    width: 100%; padding: 8px 12px 8px 36px;
+    border: 1px solid var(--border); border-radius: var(--radius-sm);
+    font-size: 13.5px; outline: none; transition: border .16s;
+    background: var(--bg);
+  }
+  .search-box input:focus { border-color: var(--primary); background: #fff; }
+  .search-box svg {
+    position: absolute; left: 10px; top: 50%; transform: translateY(-50%);
+    width: 16px; height: 16px; color: var(--text-muted);
+  }
+  .filter-group { display: flex; gap: 8px; align-items: center; }
+  select {
+    padding: 8px 12px; border: 1px solid var(--border);
+    border-radius: var(--radius-sm); font-size: 13px;
+    outline: none; background: var(--bg); color: var(--text); cursor: pointer;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+  }
+  select:focus { border-color: var(--primary); }
+  .btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 8px 16px; border-radius: var(--radius-sm);
+    font-size: 13px; font-weight: 500; cursor: pointer;
+    border: none; transition: all .16s; white-space: nowrap;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+  }
+  .btn svg { width: 15px; height: 15px; }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-primary:hover { background: var(--primary-dark); }
+  .btn-outline { background: var(--white); color: var(--text); border: 1px solid var(--border); }
+  .btn-outline:hover { background: var(--bg); }
+  .btn-danger { background: var(--danger); color: #fff; }
+  .btn-danger:hover { background: #b91c1c; }
+  .btn-sm { padding: 5px 10px; font-size: 12px; }
+  .btn-warning { background: var(--accent); color: #fff; border: none; }
+  .btn-warning:hover { background: #d97706; }
+
+  /* CARD */
+  .card {
+    background: var(--white); border-radius: var(--radius);
+    box-shadow: var(--shadow-sm); border: 1px solid var(--border); overflow: hidden;
+  }
+  .card-header {
+    padding: 14px 20px; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .card-title { font-size: 14.5px; font-weight: 600; color: var(--text); }
+  .card-meta { font-size: 12.5px; color: var(--text-muted); }
+
+  table { width: 100%; border-collapse: collapse; }
+  thead th {
+    padding: 11px 14px; text-align: left;
+    background: var(--bg); font-size: 12px; font-weight: 600;
+    color: var(--text-muted); text-transform: uppercase; letter-spacing: .5px;
+    border-bottom: 1px solid var(--border); white-space: nowrap;
+  }
+  tbody td {
+    padding: 12px 14px; border-bottom: 1px solid var(--border);
+    font-size: 13.5px; vertical-align: middle;
+  }
+  tbody tr:last-child td { border-bottom: none; }
+  tbody tr:hover { background: #fafbfc; }
+
+  .status-badge {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 3px 10px; border-radius: 99px; font-size: 12px; font-weight: 500;
+  }
+  .status-active { background: var(--primary-light); color: var(--primary); }
+  .status-inactive { background: #f1f5f9; color: var(--text-muted); }
+  .status-dot { width: 6px; height: 6px; border-radius: 50%; }
+  .status-active .status-dot { background: var(--primary); }
+  .status-inactive .status-dot { background: #94a3b8; }
+
+  .action-btns { display: flex; gap: 6px; }
+  .icon-btn {
+    width: 30px; height: 30px; display: flex; align-items: center;
+    justify-content: center; border-radius: var(--radius-sm);
+    cursor: pointer; border: 1px solid var(--border); background: var(--white);
+    transition: all .16s;
+  }
+  .icon-btn svg { width: 14px; height: 14px; }
+  .icon-btn.view svg { color: var(--info); }
+  .icon-btn.edit svg { color: var(--accent); }
+  .icon-btn.delete svg { color: var(--danger); }
+  .icon-btn.test svg { color: var(--primary); }
+  .icon-btn.view:hover { background: var(--info-light); border-color: var(--info); }
+  .icon-btn.edit:hover { background: var(--accent-light); border-color: var(--accent); }
+  .icon-btn.delete:hover { background: var(--danger-light); border-color: var(--danger); }
+  .icon-btn.test:hover { background: var(--primary-light); border-color: var(--primary); }
+
+  /* PAGINATION */
+  .pagination {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 20px; border-top: 1px solid var(--border);
+  }
+  .pagination-info { font-size: 13px; color: var(--text-muted); }
+  .pagination-btns { display: flex; gap: 4px; }
+  .pg-btn {
+    width: 32px; height: 32px; display: flex; align-items: center;
+    justify-content: center; border-radius: var(--radius-sm);
+    cursor: pointer; border: 1px solid var(--border); font-size: 13px;
+    background: var(--white); color: var(--text); transition: all .15s;
+  }
+  .pg-btn:hover { background: var(--bg); }
+  .pg-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+  /* MODAL */
+  .modal-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,.45);
+    z-index: 200; display: flex; align-items: center; justify-content: center;
+    padding: 20px;
+    opacity: 0; pointer-events: none; transition: opacity .2s;
+  }
+  .modal-overlay.open { opacity: 1; pointer-events: all; }
+  .modal {
+    background: var(--white); border-radius: 12px;
+    width: 100%; max-width: 680px; max-height: 90vh;
+    display: flex; flex-direction: column;
+    box-shadow: var(--shadow-lg);
+    transform: scale(.96); transition: transform .2s;
+  }
+  .modal-overlay.open .modal { transform: scale(1); }
+  .modal-header {
+    padding: 18px 22px; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .modal-title { font-size: 16px; font-weight: 700; color: var(--text); }
+  .modal-close {
+    width: 32px; height: 32px; display: flex; align-items: center;
+    justify-content: center; border-radius: 50%; cursor: pointer;
+    border: none; background: var(--bg); transition: background .15s;
+  }
+  .modal-close:hover { background: var(--danger-light); }
+  .modal-close svg { width: 16px; height: 16px; color: var(--text-muted); }
+  .modal-body { padding: 22px; overflow-y: auto; flex: 1; }
+  .modal-footer {
+    padding: 14px 22px; border-top: 1px solid var(--border);
+    display: flex; justify-content: flex-end; gap: 10px;
+  }
+
+  /* FORM */
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .form-group { display: flex; flex-direction: column; gap: 5px; }
+  .form-group.full { grid-column: 1 / -1; }
+  label { font-size: 12.5px; font-weight: 600; color: var(--text-muted); }
+  label .req { color: var(--danger); }
+  .form-control {
+    padding: 9px 12px; border: 1px solid var(--border);
+    border-radius: var(--radius-sm); font-size: 13.5px;
+    outline: none; transition: all .16s; background: var(--white);
+    color: var(--text); font-family: 'Plus Jakarta Sans', sans-serif;
+  }
+  .form-control:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(26,107,58,.1); }
+  .form-control.error { border-color: var(--danger); }
+  textarea.form-control { resize: vertical; min-height: 80px; }
+  .form-hint { font-size: 11.5px; color: var(--text-muted); }
+  .form-error { font-size: 11.5px; color: var(--danger); }
+  .form-section-title {
+    font-size: 13px; font-weight: 700; color: var(--primary);
+    margin: 6px 0 12px; padding-bottom: 8px;
+    border-bottom: 2px solid var(--primary-light);
+    grid-column: 1 / -1;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .form-section-title svg { width: 16px; height: 16px; }
+
+  /* DRAWER */
+  .drawer-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,.35);
+    z-index: 200; opacity: 0; pointer-events: none; transition: opacity .2s;
+  }
+  .drawer-overlay.open { opacity: 1; pointer-events: all; }
+  .drawer {
+    position: fixed; right: 0; top: 0; bottom: 0; width: 460px;
+    background: var(--white); z-index: 201;
+    display: flex; flex-direction: column;
+    box-shadow: -8px 0 40px rgba(0,0,0,.15);
+    transform: translateX(100%); transition: transform .25s cubic-bezier(.4,0,.2,1);
+  }
+  .drawer-overlay.open .drawer { transform: translateX(0); }
+  .drawer-header {
+    padding: 18px 20px; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .drawer-body { flex: 1; overflow-y: auto; padding: 20px; }
+  .drawer-footer {
+    padding: 14px 20px; border-top: 1px solid var(--border);
+    display: flex; gap: 10px;
+  }
+
+  /* Info sections in drawer */
+  .gateway-profile {
+    display: flex; align-items: center; gap: 16px;
+    padding: 18px; background: var(--primary-light);
+    border-radius: var(--radius); margin-bottom: 20px;
+  }
+  .gateway-avatar {
+    width: 54px; height: 54px; border-radius: 50%;
+    background: var(--primary); display: flex; align-items: center;
+    justify-content: center; font-size: 18px; font-weight: 700; color: #fff;
+    flex-shrink: 0;
+  }
+  .gateway-profile-name { font-size: 16px; font-weight: 700; }
+  .gateway-profile-id { font-size: 12px; color: var(--text-muted); font-family: monospace; margin-top: 2px; }
+  .gateway-profile-badges { display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
+
+  .info-section { margin-bottom: 20px; }
+  .info-section-title {
+    font-size: 12px; font-weight: 700; color: var(--text-muted);
+    text-transform: uppercase; letter-spacing: .6px; margin-bottom: 12px;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .info-row {
+    display: flex; align-items: flex-start; gap: 10px;
+    padding: 9px 0; border-bottom: 1px solid var(--border);
+    font-size: 13.5px;
+  }
+  .info-row:last-child { border-bottom: none; }
+  .info-label { color: var(--text-muted); min-width: 140px; flex-shrink: 0; }
+  .info-value { font-weight: 500; color: var(--text); word-break: break-all; }
+
+  /* SMS Log table inside drawer */
+  .log-mini {
+    background: var(--bg); border-radius: var(--radius-sm);
+    overflow: hidden; margin-top: 4px; border: 1px solid var(--border);
+  }
+  .log-row {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 9px 12px; font-size: 12.5px;
+    border-bottom: 1px solid var(--border);
+  }
+  .log-row:last-child { border-bottom: none; }
+  .log-row .log-lbl { color: var(--text-muted); }
+  .log-row .log-val { font-weight: 600; }
+
+  /* DELETE CONFIRM */
+  .confirm-modal {
+    background: var(--white); border-radius: 12px;
+    width: 100%; max-width: 420px; padding: 28px;
+    box-shadow: var(--shadow-lg); text-align: center;
+    transform: scale(.94); transition: transform .2s;
+  }
+  .modal-overlay.open .confirm-modal { transform: scale(1); }
+  .confirm-icon {
+    width: 56px; height: 56px; border-radius: 50%;
+    background: var(--danger-light); margin: 0 auto 16px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .confirm-icon svg { width: 28px; height: 28px; color: var(--danger); }
+  .confirm-title { font-size: 17px; font-weight: 700; margin-bottom: 8px; }
+  .confirm-msg { font-size: 13.5px; color: var(--text-muted); margin-bottom: 22px; line-height: 1.6; }
+  .confirm-btns { display: flex; gap: 10px; justify-content: center; }
+
+  /* TOAST */
+  .toast-container { position: fixed; bottom: 24px; right: 24px; z-index: 999; display: flex; flex-direction: column; gap: 8px; }
+  .toast {
+    display: flex; align-items: center; gap: 12px;
+    padding: 13px 18px; border-radius: var(--radius);
+    background: var(--white); box-shadow: var(--shadow);
+    border: 1px solid var(--border); min-width: 280px;
+    animation: slideIn .3s ease-out;
+  }
+  @keyframes slideIn { from { transform: translateX(40px); opacity: 0; } to { transform: none; opacity: 1; } }
+  .toast.success { border-left: 4px solid var(--primary); }
+  .toast.error { border-left: 4px solid var(--danger); }
+  .toast.warning { border-left: 4px solid var(--accent); }
+  .toast-icon svg { width: 18px; height: 18px; }
+  .toast.success .toast-icon svg { color: var(--primary); }
+  .toast.error .toast-icon svg { color: var(--danger); }
+  .toast.warning .toast-icon svg { color: var(--accent); }
+  .toast-text { font-size: 13.5px; font-weight: 500; flex: 1; }
+
+  /* SMS specific badges */
+  .type-badge {
+    display: inline-block; padding: 2px 9px;
+    border-radius: 99px; font-size: 11.5px; font-weight: 500;
+  }
+  .type-general { background: #dbeafe; color: #1d4ed8; }
+  .type-transactional { background: #dcfce7; color: #15803d; }
+  .type-otp { background: #fef9c3; color: #a16207; }
+  .type-bulk { background: #ede9fe; color: #6d28d9; }
+  .type-alert { background: #fee2e2; color: #b91c1c; }
+
+  .provider-chip {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 3px 9px; border-radius: 99px;
+    font-size: 11.5px; font-weight: 600;
+    background: #f1f5f9; color: #475569;
+  }
+  .provider-chip.bsms { background: #ecfdf5; color: #059669; }
+  .provider-chip.alpha { background: #eff6ff; color: #2563eb; }
+  .provider-chip.sslwireless { background: #fdf4ff; color: #9333ea; }
+  .provider-chip.robi { background: #fff7ed; color: #c2410c; }
+
+  .default-badge {
+    display: inline-block; padding: 2px 8px;
+    border-radius: 99px; font-size: 11px; font-weight: 700;
+    background: #D9A441; color: #fff; letter-spacing: .04em;
+  }
+
+  /* Tabs */
+  .tab-bar {
+    display: flex; gap: 0; border-bottom: 2px solid var(--border);
+    margin-bottom: 20px;
+  }
+  .tab-btn {
+    padding: 10px 20px; font-size: 13.5px; font-weight: 600;
+    color: var(--text-muted); cursor: pointer; border: none; background: none;
+    border-bottom: 2px solid transparent; margin-bottom: -2px;
+    transition: all .16s; font-family: 'Plus Jakarta Sans', sans-serif;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .tab-btn svg { width: 15px; height: 15px; }
+  .tab-btn:hover { color: var(--primary); }
+  .tab-btn.active { color: var(--primary); border-bottom-color: var(--primary); }
+  .tab-pane { display: none; }
+  .tab-pane.active { display: block; }
+
+  /* Code block */
+  .code-block {
+    background: #1e293b; color: #94a3b8;
+    border-radius: var(--radius-sm); padding: 14px 16px;
+    font-family: 'Courier New', monospace; font-size: 12.5px;
+    line-height: 1.7; position: relative; overflow-x: auto;
+  }
+  .code-block .key { color: #7dd3fc; }
+  .code-block .val { color: #86efac; }
+  .code-block .str { color: #fbbf24; }
+
+  /* Toggle switch */
+  .toggle-switch {
+    position: relative; display: inline-block;
+    width: 42px; height: 24px; flex-shrink: 0;
+  }
+  .toggle-switch input { opacity: 0; width: 0; height: 0; }
+  .toggle-slider {
+    position: absolute; cursor: pointer; inset: 0;
+    background: #cbd5e1; border-radius: 24px;
+    transition: .2s;
+  }
+  .toggle-slider:before {
+    content: ''; position: absolute;
+    width: 18px; height: 18px; border-radius: 50%;
+    background: #fff; left: 3px; bottom: 3px;
+    transition: .2s; box-shadow: 0 1px 3px rgba(0,0,0,.2);
+  }
+  .toggle-switch input:checked + .toggle-slider { background: var(--primary); }
+  .toggle-switch input:checked + .toggle-slider:before { transform: translateX(18px); }
+
+  /* Setting rows */
+  .setting-row {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 0; border-bottom: 1px solid var(--border);
+  }
+  .setting-row:last-child { border-bottom: none; }
+  .setting-label { font-size: 13.5px; font-weight: 600; color: var(--text); }
+  .setting-desc { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+
+  /* Send SMS modal wider */
+  .modal.wide { max-width: 560px; }
+
+  /* Alert banner */
+  .alert-banner {
+    display: flex; align-items: flex-start; gap: 12px;
+    padding: 14px 18px; border-radius: var(--radius);
+    margin-bottom: 20px; font-size: 13.5px;
+  }
+  .alert-banner.info { background: var(--info-light); border: 1px solid #bae6fd; color: #0c4a6e; }
+  .alert-banner.warning { background: var(--accent-light); border: 1px solid #fde68a; color: #78350f; }
+  .alert-banner svg { width: 18px; height: 18px; flex-shrink: 0; margin-top: 1px; }
+
+  /* ── Logout Confirmation Modal ── */
+  .logout-overlay{
+    position:fixed; inset:0; background:rgba(0,0,0,.50);
+    z-index:9999; display:flex; align-items:center; justify-content:center;
+    opacity:0; pointer-events:none;
+    transition:opacity .22s ease;
+  }
+  .logout-overlay.open{ opacity:1; pointer-events:all; }
+  .logout-modal{
+    background:#fff; border-radius:20px; width:100%; max-width:400px;
+    padding:36px 32px 28px;
+    box-shadow:0 24px 60px rgba(0,0,0,.20);
+    transform:scale(.92) translateY(12px);
+    transition:transform .25s cubic-bezier(.34,1.56,.64,1), opacity .22s ease;
+    opacity:0; text-align:center;
+    font-family:'Plus Jakarta Sans',sans-serif;
+  }
+  .logout-overlay.open .logout-modal{ transform:scale(1) translateY(0); opacity:1; }
+  .logout-modal-icon{
+    width:64px; height:64px; border-radius:50%;
+    background:linear-gradient(135deg,#fee2e2,#fecaca);
+    display:flex; align-items:center; justify-content:center;
+    margin:0 auto 20px; flex-shrink:0;
+  }
+  .logout-modal-icon svg{ width:30px; height:30px; color:#dc2626; }
+  .logout-modal h3{ font-size:20px; font-weight:700; color:var(--text); margin-bottom:8px; }
+  .logout-modal p{ font-size:13.5px; color:var(--text-muted); line-height:1.6; margin-bottom:28px; }
+  .logout-modal-btns{ display:flex; gap:10px; }
+  .logout-btn-cancel{
+    flex:1; padding:11px 0; border-radius:10px;
+    border:1.5px solid var(--border); background:#fff;
+    font-size:13.5px; font-weight:600; color:var(--text);
+    cursor:pointer; transition:.16s; font-family:'Plus Jakarta Sans',sans-serif;
+  }
+  .logout-btn-cancel:hover{ background:var(--primary-light); border-color:var(--primary); color:var(--primary); }
+  .logout-btn-confirm{
+    flex:1; padding:11px 0; border-radius:10px;
+    border:none; background:#dc2626; color:#fff;
+    font-size:13.5px; font-weight:600; cursor:pointer; transition:.16s;
+    font-family:'Plus Jakarta Sans',sans-serif;
+    display:flex; align-items:center; justify-content:center; gap:7px;
+  }
+  .logout-btn-confirm:hover{ background:#b91c1c; }
+  .logout-btn-confirm svg{ width:15px; height:15px; }
+
+  /* ── COMPLAINT FLOATING BTN ── */
+  #complaintFab {
+    position: fixed; bottom: 28px; right: 28px; z-index: 8000;
+    width: 52px; height: 52px; border-radius: 50%;
+    background: var(--primary); color: #fff; border: none; cursor: pointer;
+    box-shadow: 0 6px 24px rgba(26,107,58,.35);
+    display: flex; align-items: center; justify-content: center;
+    transition: all .2s; font-family: 'Plus Jakarta Sans', sans-serif;
+  }
+  #complaintFab:hover { background: var(--primary-dark); transform: scale(1.1); }
+  #complaintFab svg { width: 22px; height: 22px; }
+  #fabTooltip {
+    position: fixed; bottom: 90px; right: 28px; z-index: 8001;
+    background: var(--text); color: #fff; font-size: 12px; font-weight: 600;
+    padding: 5px 12px; border-radius: 8px; white-space: nowrap;
+    opacity: 0; pointer-events: none; transition: opacity .2s;
+  }
+  #complaintFab:hover + #fabTooltip,
+  #fabTooltip:hover { opacity: 1; }
+
+  /* ── COMPLAINT OVERLAY ── */
+  .cm-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,.48);
+    backdrop-filter: blur(3px); z-index: 9000;
+    display: flex; align-items: center; justify-content: center; padding: 20px;
+    opacity: 0; pointer-events: none; transition: opacity .22s;
+  }
+  .cm-overlay.open { opacity: 1; pointer-events: all; }
+  .cm-box {
+    background: #fff; border-radius: 18px; width: 100%; max-width: 540px;
+    max-height: 92vh; display: flex; flex-direction: column;
+    box-shadow: 0 24px 60px rgba(0,0,0,.20);
+    transform: scale(.94) translateY(10px);
+    transition: transform .26s cubic-bezier(.34,1.56,.64,1), opacity .22s;
+    opacity: 0;
+  }
+  .cm-overlay.open .cm-box { transform: scale(1) translateY(0); opacity: 1; }
+  .cm-head {
+    padding: 18px 22px 16px; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .cm-head-left { display: flex; align-items: center; gap: 11px; }
+  .cm-head-icon {
+    width: 36px; height: 36px; border-radius: 10px;
+    background: var(--primary-light); display: flex; align-items: center; justify-content: center;
+  }
+  .cm-head-icon svg { width: 18px; height: 18px; color: var(--primary); }
+  .cm-head-title { font-size: 15px; font-weight: 700; color: var(--text); }
+  .cm-head-sub { font-size: 11.5px; color: var(--text-muted); margin-top: 1px; }
+  .cm-close {
+    width: 30px; height: 30px; border-radius: 50%; border: none;
+    background: var(--bg); cursor: pointer; display: flex; align-items: center; justify-content: center;
+    transition: background .15s;
+  }
+  .cm-close:hover { background: var(--danger-light); }
+  .cm-close svg { width: 14px; height: 14px; color: var(--text-muted); }
+  .cm-body { padding: 20px 22px; overflow-y: auto; flex: 1; }
+  .cm-foot {
+    padding: 14px 22px; border-top: 1px solid var(--border);
+    display: flex; justify-content: flex-end; gap: 10px;
+  }
+  .cm-btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 9px 18px; border-radius: 9px;
+    font-size: 13px; font-weight: 600; cursor: pointer;
+    border: none; transition: all .16s;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+  }
+  .cm-btn svg { width: 14px; height: 14px; }
+  .cm-btn-cancel { background: var(--bg); color: var(--text); border: 1px solid var(--border); }
+  .cm-btn-cancel:hover { background: var(--border); }
+  .cm-btn-submit { background: var(--primary); color: #fff; box-shadow: 0 4px 14px rgba(26,107,58,.22); }
+  .cm-btn-submit:hover { background: var(--primary-dark); }
+  .cm-fg { display: flex; flex-direction: column; gap: 5px; margin-bottom: 14px; }
+  .cm-label { font-size: 12px; font-weight: 600; color: var(--text-muted); }
+  .cm-label .req { color: var(--danger); }
+  .cm-input, .cm-select, .cm-textarea {
+    padding: 9px 12px; border: 1.5px solid var(--border); border-radius: 9px;
+    font-size: 13.5px; outline: none; transition: all .15s;
+    background: #fff; color: var(--text); font-family: 'Plus Jakarta Sans', sans-serif; width: 100%;
+  }
+  .cm-input:focus, .cm-select:focus, .cm-textarea:focus {
+    border-color: var(--primary); box-shadow: 0 0 0 3px rgba(26,107,58,.10);
+  }
+  .cm-input.err, .cm-select.err, .cm-textarea.err { border-color: var(--danger); }
+  .cm-textarea { resize: vertical; min-height: 90px; }
+  .cm-err { font-size: 11.5px; color: var(--danger); display: none; margin-top: 3px; }
+  .cm-err.show { display: block; }
+  .cm-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .cm-full { grid-column: 1 / -1; }
+  .cm-priority-row { display: flex; gap: 8px; }
+  .cm-prio {
+    flex: 1; display: flex; align-items: center; gap: 6px;
+    padding: 8px 12px; border-radius: 9px; border: 1.5px solid var(--border);
+    cursor: pointer; font-size: 12.5px; font-weight: 500; transition: all .15s;
+  }
+  .cm-prio.sel { border-color: var(--primary); background: var(--primary-light); }
+  .cm-prio.sel-red { border-color: var(--danger); background: var(--danger-light); }
+  .cm-char { font-size: 11px; color: var(--text-muted); text-align: right; }
+
+  /* success */
+  .cm-success { text-align: center; padding: 10px 0 4px; }
+  .cm-success-ring {
+    width: 72px; height: 72px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--primary), #4C7A52);
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 18px; box-shadow: 0 10px 30px rgba(26,107,58,.28);
+  }
+  @keyframes cmPop { 0%{transform:scale(.4);opacity:0} 70%{transform:scale(1.08)} 100%{transform:scale(1);opacity:1} }
+  .cm-success-ring { animation: cmPop .45s cubic-bezier(.34,1.56,.64,1); }
+  .cm-success-ring svg { width: 32px; height: 32px; color: #fff; }
+  .cm-ticket-box {
+    background: var(--primary-light); border-radius: 10px;
+    padding: 14px 16px; text-align: left; margin: 16px 0;
+  }
+  .cm-ticket-row { display: flex; justify-content: space-between; font-size: 12.5px; padding: 4px 0; }
+  .cm-ticket-label { color: var(--text-muted); }
+  .cm-ticket-val { font-weight: 600; color: var(--text); }
+
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside style="width:300px;flex-shrink:0;display:flex;flex-direction:column;height:100vh;position:fixed;top:0;left:0;background:#1F3A2C;box-shadow:4px 0 20px rgba(0,0,0,.18);z-index:100;">
+
+  <!-- Brand -->
+  <div style="padding:28px 24px 20px;border-bottom:1px solid rgba(255,255,255,.1)">
+    <div style="display:flex;align-items:center;gap:12px">
+      <div style="width:44px;height:44px;border-radius:16px;overflow:hidden;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.15);flex-shrink:0;">
+        <img src="logo.png" alt="Logo" style="width:44px;height:44px;object-fit:cover;"
+             onerror="this.style.display='none';document.getElementById('sm-logo-fb').style.display='flex';">
+        <span id="sm-logo-fb" style="display:none;width:100%;height:100%;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:15px;font-family:'Plus Jakarta Sans',sans-serif">SF</span>
+      </div>
+      <div>
+        <p style="font-family:'Fraunces',serif;font-size:16px;font-weight:600;color:#fff;line-height:1.2">Soha Food <span style="color:#F0CE89">Industries</span></p>
+        <p style="font-size:11px;color:rgba(255,255,255,.5);margin-top:2px;letter-spacing:.03em">Rice Mill Management</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mill switcher -->
+  <div style="padding:12px 16px;border-bottom:1px solid rgba(255,255,255,.08)">
+    <div class="loc-dropdown" id="smLocDropdown">
+      <div class="loc-trigger" onclick="toggleSmLocDD()">
+        <div class="loc-trigger-left">
+          <span class="loc-trigger-dot"></span>
+          <span class="loc-trigger-name" id="smLocName">Head Office</span>
+        </div>
+        <svg class="loc-trigger-chevron" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+      </div>
+      <div class="loc-menu" id="smLocMenu">
+        <div class="loc-option selected" onclick="selectSmLoc(this,'Head Office')">
+          <span class="opt-dot"></span> Head Office
+          <svg class="opt-check" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+        </div>
+        <div class="loc-option" onclick="selectSmLoc(this,'Soha Auto Unit 1')">
+          <span class="opt-dot"></span> Soha Auto Unit 1
+          <svg class="opt-check" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+        </div>
+        <div class="loc-option" onclick="selectSmLoc(this,'Soha Auto Unit 2')">
+          <span class="opt-dot"></span> Soha Auto Unit 2
+          <svg class="opt-check" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+        </div>
+        <div class="loc-option" onclick="selectSmLoc(this,'Vai Vai Auto')">
+          <span class="opt-dot"></span> Vai Vai Auto
+          <svg class="opt-check" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Nav -->
+  <nav style="flex:1;overflow-y:auto;padding:16px 0;" id="sm-nav-scroll">
+    <a href="dashboard.html" class="menu-item"><i data-lucide="layout-dashboard"></i> Dashboard</a>
+
+    <p class="menu-group-title" style="padding:20px 18px 4px">Contacts</p>
+    <a href="customer-module.html" class="menu-item"><i data-lucide="users"></i> Customers <span class="badge">248</span></a>
+    <a href="suppliers.html" class="menu-item"><i data-lucide="truck"></i> Suppliers</a>
+    <a href="contact-groups.html" class="menu-item"><i data-lucide="folder-tree"></i> Contact Groups</a>
+
+    <p class="menu-group-title" style="padding:20px 18px 4px">Inventory</p>
+    <a href="item-categories.html" class="menu-item"><i data-lucide="tags"></i> Item Categories</a>
+    <a href="items-module.html" class="menu-item"><i data-lucide="package"></i> Items</a>
+    <a href="units-module.html" class="menu-item"><i data-lucide="ruler"></i> Units</a>
+    <a href="godowns-module.html" class="menu-item"><i data-lucide="warehouse"></i> Godowns</a>
+    <a href="stock-transfer.html" class="menu-item"><i data-lucide="arrow-left-right"></i> Stock Transfer</a>
+    <a href="damage-entry.html" class="menu-item"><i data-lucide="alert-triangle"></i> Damage Entry</a>
+    <a href="stock-adjustment.html" class="menu-item"><i data-lucide="sliders-horizontal"></i> Stock Adjustment</a>
+
+    <p class="menu-group-title" style="padding:20px 18px 4px">Transactions</p>
+    <a href="purchase-module.html" class="menu-item"><i data-lucide="shopping-cart"></i> Purchase</a>
+    <a href="purchase-return.html" class="menu-item"><i data-lucide="undo-2"></i> Purchase Return</a>
+    <a href="sales-module.html" class="menu-item"><i data-lucide="receipt"></i> Sales</a>
+    <a href="sales-orders-module.html" class="menu-item"><i data-lucide="clipboard-list"></i> Sales Orders</a>
+    <a href="sales-return.html" class="menu-item"><i data-lucide="corner-up-left"></i> Sales Return</a>
+    <a href="pos-module.html" class="menu-item"><i data-lucide="store"></i> POS</a>
+    <a href="payments-received-module.html" class="menu-item"><i data-lucide="arrow-down-circle"></i> Payments Received</a>
+    <a href="payments-sent.html" class="menu-item"><i data-lucide="arrow-up-circle"></i> Payments Sent</a>
+    <a href="contra-entry.html" class="menu-item"><i data-lucide="repeat"></i> Contra Entry</a>
+    <a href="journal-entry.html" class="menu-item"><i data-lucide="book-open"></i> Journal Entry</a>
+
+    <p class="menu-group-title" style="padding:20px 18px 4px">Production</p>
+    <a href="working-orders.html" class="menu-item"><i data-lucide="settings-2"></i> Working Orders</a>
+    <a href="finished-product.html" class="menu-item"><i data-lucide="package-check"></i> Finished Products</a>
+    <a href="production-report.html" class="menu-item"><i data-lucide="bar-chart-3"></i> Production Report</a>
+
+    <p class="menu-group-title" style="padding:20px 18px 4px">Rent Milling</p>
+    <a href="rent-purchase.html" class="menu-item"><i data-lucide="log-in"></i> Rent Purchase</a>
+    <a href="rent-sale.html" class="menu-item"><i data-lucide="log-out"></i> Rent Sale</a>
+    <a href="rent-adjustment.html" class="menu-item"><i data-lucide="sliders-horizontal"></i> Rent Adjustment</a>
+    <a href="rent-voucher.html" class="menu-item"><i data-lucide="file-text"></i> Rent Voucher</a>
+    <a href="rent-report.html" class="menu-item"><i data-lucide="bar-chart-2"></i> Rent Report</a>
+
+    <p class="menu-group-title" style="padding:20px 18px 4px">Spare Parts</p>
+    <a href="parts-catalog-module.html" class="menu-item"><i data-lucide="wrench"></i> Parts Catalog</a>
+    <a href="issue-purchase.html" class="menu-item"><i data-lucide="package-plus"></i> Issue / Purchase</a>
+    <a href="maintenance-log.html" class="menu-item"><i data-lucide="wrench"></i> Maintenance Log</a>
+
+    <p class="menu-group-title" style="padding:20px 18px 4px;display:flex;align-items:center">Gate Pass <span class="new-pill-sb">NEW</span></p>
+    <a href="vehicle-entry.html" class="menu-item"><i data-lucide="truck"></i> Vehicle Entry</a>
+    <a href="vehicle-exit.html" class="menu-item"><i data-lucide="log-out"></i> Vehicle Exit</a>
+    <a href="weighbridge.html" class="menu-item"><i data-lucide="scale"></i> Weighbridge</a>
+    <a href="gate-pass-history.html" class="menu-item"><i data-lucide="history"></i> Gate Pass History</a>
+
+    <p class="menu-group-title" style="padding:20px 18px 4px;display:flex;align-items:center">Attendance <span class="new-pill-sb">NEW</span></p>
+    <a href="device-sync.html" class="menu-item"><i data-lucide="fingerprint"></i> Device Sync</a>
+    <a href="daily-attendance-module.html" class="menu-item"><i data-lucide="calendar-check"></i> Daily Attendance</a>
+    <a href="roster.html" class="menu-item"><i data-lucide="calendar-days"></i> Roster</a>
+    <a href="timesheet.html" class="menu-item"><i data-lucide="clock"></i> Timesheet</a>
+
+    <p class="menu-group-title" style="padding:20px 18px 4px">Payroll &amp; HR</p>
+    <a href="departments.html" class="menu-item"><i data-lucide="building-2"></i> Departments</a>
+    <a href="designations.html" class="menu-item"><i data-lucide="id-card"></i> Designations</a>
+    <a href="shifts.html" class="menu-item"><i data-lucide="sun"></i> Shifts</a>
+    <a href="employees.html" class="menu-item"><i data-lucide="user-round"></i> Employees</a>
+    <a href="advance-bonus.html" class="menu-item"><i data-lucide="hand-coins"></i> Advance &amp; Bonus</a>
+    <a href="salary-generation-module.html" class="menu-item"><i data-lucide="wallet"></i> Salary Generation</a>
+    <a href="labour-bills.html" class="menu-item"><i data-lucide="hard-hat"></i> Labour Bills</a>
+
+    <p class="menu-group-title" style="padding:20px 18px 4px">Accounts</p>
+    <a href="chart-of-accounts.html" class="menu-item"><i data-lucide="layers"></i> Chart of Accounts</a>
+    <a href="ledgers.html" class="menu-item"><i data-lucide="book"></i> Ledgers</a>
+    <a href="daybook-module.html" class="menu-item"><i data-lucide="calendar"></i> Day Book</a>
+    <a href="trial-balance.html" class="menu-item"><i data-lucide="scale-3d"></i> Trial Balance</a>
+    <a href="detail-trial-balance.html" class="menu-item"><i data-lucide="file-spreadsheet"></i> Detail Trial Balance</a>
+    <a href="balance-sheet.html" class="menu-item"><i data-lucide="landmark"></i> Balance Sheet</a>
+    <a href="profit-loss-module.html" class="menu-item"><i data-lucide="trending-up"></i> Profit &amp; Loss</a>
+
+    <p class="menu-group-title" style="padding:20px 18px 4px">Reports</p>
+    <a href="stock-report-module.html" class="menu-item"><i data-lucide="boxes"></i> Stock Report</a>
+    <a href="sales-purchase-module.html" class="menu-item"><i data-lucide="line-chart"></i> Sales &amp; Purchase</a>
+    <a href="payroll-report.html" class="menu-item"><i data-lucide="file-bar-chart"></i> Payroll Report</a>
+
+    <p class="menu-group-title" style="padding:20px 18px 4px">Communication</p>
+    <a href="sms-settings.html" class="menu-item active-item"><i data-lucide="message-square"></i> SMS Settings</a>
+    <a href="notifications-module.html" class="menu-item"><i data-lucide="bell"></i> Notifications <span class="badge">12</span></a>
+    <a href="complaint-module.html" class="menu-item"><i data-lucide="ticket"></i> Complaints / Support <span class="badge" id="sidebarOpenCount">3</span></a>
+
+    <p class="menu-group-title" style="padding:20px 18px 4px">Administration</p>
+    <a href="users-roles.html" class="menu-item"><i data-lucide="shield-check"></i> Users &amp; Roles</a>
+    <a href="mills-branches.html" class="menu-item"><i data-lucide="map-pin"></i> Mills &amp; Branches</a>
+    <a href="activity-log.html" class="menu-item"><i data-lucide="activity"></i> Activity Log</a>
+    <a href="system-settings.html" class="menu-item"><i data-lucide="settings"></i> System Settings</a>
+
+    <div style="height:24px"></div>
+  </nav>
+
+  <!-- User -->
+  <div class="sidebar-user">
+    <div class="sidebar-user-avatar">SF</div>
+    <div>
+      <div class="sidebar-user-name">Soha Food Industries</div>
+      <div class="sidebar-user-role">Super Admin</div>
+    </div>
+    <div class="sidebar-user-logout" onclick="openLogoutModal()">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+    </div>
+  </div>
+
+  <!-- Copyright -->
+  <div class="sidebar-copyright">
+    <p>Developed by <span class="dev-name">Tanjim Patwary</span><br>
+    Software Version <strong style="color:rgba(255,255,255,.45)">1.0.0</strong> &nbsp;·&nbsp; &copy; <span id="sm-copy-year"></span> All rights reserved</p>
+  </div>
+
+</aside>
+
+<!-- TOPBAR -->
+<header class="topbar">
+  <nav class="topbar-breadcrumb">
+    <span>Communication</span>
+    <span>›</span>
+    <span class="current">SMS Settings</span>
+  </nav>
+  <div class="topbar-quick">
+    <button class="btn-quick" onclick="openSendSmsModal()">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" style="width:14px;height:14px"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>
+      Send SMS
+    </button>
+    <button class="btn-quick" onclick="openSmsLogModal()">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" style="width:14px;height:14px"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+      SMS Log
+    </button>
+    <button class="btn-quick green" onclick="openAddModal()">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" style="width:14px;height:14px"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+      Add Gateway
+    </button>
+  </div>
+  <div class="topbar-user">
+    <div class="avatar">SA</div>
+    <div style="display:flex;flex-direction:column">
+      <span style="font-size:13px;font-weight:600">Super Admin</span>
+      <span style="font-size:11px;color:var(--text-muted)">Soha Auto Mill</span>
+    </div>
+  </div>
+</header>
+
+<!-- MAIN -->
+<main class="main">
+  <div class="page-body">
+
+    <!-- Stats -->
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-icon green">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/></svg>
+        </div>
+        <div><div class="stat-val" id="statTotal">4</div><div class="stat-lbl">Total Gateways</div></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon green">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        </div>
+        <div><div class="stat-val" id="statActive">2</div><div class="stat-lbl">Active Gateways</div></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon blue">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+        </div>
+        <div><div class="stat-val">12,840</div><div class="stat-lbl">SMS Sent (This Month)</div></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon amber">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        </div>
+        <div><div class="stat-val">৳ 2,568</div><div class="stat-lbl">SMS Cost (This Month)</div></div>
+      </div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="tab-bar">
+      <button class="tab-btn active" onclick="switchTab('gateways', this)">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14M5 12a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v4a2 2 0 01-2 2M5 12a2 2 0 00-2 2v4a2 2 0 002 2h14a2 2 0 002-2v-4a2 2 0 00-2-2m-2-4h.01M17 16h.01"/></svg>
+        SMS Gateways
+      </button>
+      <button class="tab-btn" onclick="switchTab('templates', this)">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+        SMS Templates
+      </button>
+      <button class="tab-btn" onclick="switchTab('automation', this)">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+        Automation Rules
+      </button>
+      <button class="tab-btn" onclick="switchTab('global', this)">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+        Global Settings
+      </button>
+    </div>
+
+    <!-- ── TAB 1: SMS Gateways ── -->
+    <div id="tab-gateways" class="tab-pane active">
+
+      <!-- Toolbar -->
+      <div class="toolbar">
+        <div class="search-box">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+          <input type="text" placeholder="Search by gateway name, provider..." id="gwSearch" oninput="filterGateways()">
+        </div>
+        <div class="filter-group">
+          <select id="gwStatusFilter" onchange="filterGateways()">
+            <option value="">All Status</option>
+            <option value="active">Active</option>
+            <option value="inactive">Inactive</option>
+          </select>
+          <select id="gwProviderFilter" onchange="filterGateways()">
+            <option value="">All Providers</option>
+            <option value="Bulk SMS BD">Bulk SMS BD</option>
+            <option value="Alphanumeric SMS">Alphanumeric SMS</option>
+            <option value="SSL Wireless">SSL Wireless</option>
+            <option value="Robi Axiata">Robi Axiata</option>
+          </select>
+        </div>
+        <button class="btn btn-outline" onclick="resetGwFilters()">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+          Reset
+        </button>
+      </div>
+
+      <!-- Gateway Table -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">SMS Gateway List</div>
+            <div class="card-meta" id="gwTableCount">Showing 4 gateways</div>
+          </div>
+          <div style="display:flex;gap:8px">
+            <button class="btn btn-outline btn-sm" onclick="showToast('Gateway list exported','success')">
+              <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+              Export
+            </button>
+          </div>
+        </div>
+
+        <table id="gwTable">
+          <thead>
+            <tr>
+              <th>Gateway Name</th>
+              <th>Provider</th>
+              <th>Sender ID</th>
+              <th>SMS Type</th>
+              <th>Balance / Credit</th>
+              <th>Status</th>
+              <th>Default</th>
+              <th style="width:130px">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="gwBody"></tbody>
+        </table>
+
+        <div class="pagination">
+          <div class="pagination-info" id="gwPageInfo">1–4 of 4 gateways</div>
+          <div class="pagination-btns">
+            <div class="pg-btn">‹</div>
+            <div class="pg-btn active">1</div>
+            <div class="pg-btn">›</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── TAB 2: SMS Templates ── -->
+    <div id="tab-templates" class="tab-pane">
+
+      <!-- Toolbar -->
+      <div class="toolbar">
+        <div class="search-box">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+          <input type="text" placeholder="Search templates..." id="tplSearch" oninput="filterTemplates()">
+        </div>
+        <div class="filter-group">
+          <select id="tplTypeFilter" onchange="filterTemplates()">
+            <option value="">All Types</option>
+            <option value="General">General</option>
+            <option value="Transactional">Transactional</option>
+            <option value="OTP">OTP</option>
+            <option value="Bulk">Bulk</option>
+            <option value="Alert">Alert</option>
+          </select>
+        </div>
+        <button class="btn btn-outline" onclick="resetTplFilters()">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+          Reset
+        </button>
+        <button class="btn btn-primary" onclick="openAddTemplateModal()">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+          Add Template
+        </button>
+      </div>
+
+      <!-- Templates Table -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">SMS Template List</div>
+            <div class="card-meta" id="tplTableCount">Showing 6 templates</div>
+          </div>
+        </div>
+        <table id="tplTable">
+          <thead>
+            <tr>
+              <th>Template Name</th>
+              <th>Type</th>
+              <th>Message Preview</th>
+              <th>Variables</th>
+              <th>Status</th>
+              <th style="width:100px">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="tplBody"></tbody>
+        </table>
+        <div class="pagination">
+          <div class="pagination-info" id="tplPageInfo">1–6 of 6 templates</div>
+          <div class="pagination-btns">
+            <div class="pg-btn">‹</div>
+            <div class="pg-btn active">1</div>
+            <div class="pg-btn">›</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── TAB 3: Automation Rules ── -->
+    <div id="tab-automation" class="tab-pane">
+
+      <div class="alert-banner info">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        <div>Automation rules trigger SMS automatically when specific events occur in the system (e.g. a payment is received, a sale is completed). Use the <strong>template variables</strong> like <code>&#123;&#123;name&#125;&#125;</code>, <code>&#123;&#123;amount&#125;&#125;</code>, <code>&#123;&#123;date&#125;&#125;</code> to personalise messages.</div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Automation Event Rules</div>
+          <button class="btn btn-primary btn-sm" onclick="showToast('New automation rule added','success')">
+            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+            Add Rule
+          </button>
+        </div>
+        <div style="padding:0 20px 20px">
+          <div id="autoRuleList"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── TAB 4: Global Settings ── -->
+    <div id="tab-global" class="tab-pane">
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
+
+        <!-- General SMS Settings -->
+        <div class="card" style="overflow:visible">
+          <div class="card-header">
+            <div class="card-title">General SMS Settings</div>
+          </div>
+          <div style="padding:20px">
+            <div class="setting-row">
+              <div>
+                <div class="setting-label">Enable SMS System</div>
+                <div class="setting-desc">Globally enable or disable all SMS sending</div>
+              </div>
+              <label class="toggle-switch">
+                <input type="checkbox" id="smsEnabled" checked onchange="showToast('SMS system status updated','success')">
+                <span class="toggle-slider"></span>
+              </label>
+            </div>
+            <div class="setting-row">
+              <div>
+                <div class="setting-label">SMS Queue (Laravel Queue)</div>
+                <div class="setting-desc">Send SMS via background job queue</div>
+              </div>
+              <label class="toggle-switch">
+                <input type="checkbox" id="smsQueue" checked onchange="showToast('Queue setting saved','success')">
+                <span class="toggle-slider"></span>
+              </label>
+            </div>
+            <div class="setting-row">
+              <div>
+                <div class="setting-label">Alphanumeric Sender ID</div>
+                <div class="setting-desc">Use company name as Sender ID (e.g. SohaFood)</div>
+              </div>
+              <label class="toggle-switch">
+                <input type="checkbox" id="alphaSender" onchange="showToast('Sender ID setting updated','success')">
+                <span class="toggle-slider"></span>
+              </label>
+            </div>
+            <div class="setting-row">
+              <div>
+                <div class="setting-label">Daily SMS Limit</div>
+                <div class="setting-desc">Max SMS per day (0 = unlimited)</div>
+              </div>
+              <input type="number" class="form-control" style="width:100px;text-align:right" value="500" onblur="showToast('Daily limit saved','success')">
+            </div>
+            <div class="setting-row">
+              <div>
+                <div class="setting-label">Retry on Failure</div>
+                <div class="setting-desc">Number of retry attempts if SMS fails</div>
+              </div>
+              <input type="number" class="form-control" style="width:100px;text-align:right" value="3" onblur="showToast('Retry setting saved','success')">
+            </div>
+          </div>
+        </div>
+
+        <!-- API Health / Test Panel -->
+        <div class="card" style="overflow:visible">
+          <div class="card-header">
+            <div class="card-title">Gateway Health &amp; Test</div>
+          </div>
+          <div style="padding:20px">
+            <div class="alert-banner warning" style="margin-bottom:16px">
+              <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+              <div>Send a test SMS to verify your active gateway is working correctly before going live.</div>
+            </div>
+            <div class="form-group" style="margin-bottom:12px">
+              <label>Select Gateway <span class="req">*</span></label>
+              <select class="form-control" id="testGateway">
+                <option>Bulk SMS BD — (Default)</option>
+                <option>Alphanumeric SMS</option>
+              </select>
+            </div>
+            <div class="form-group" style="margin-bottom:12px">
+              <label>Test Phone Number <span class="req">*</span></label>
+              <input type="text" class="form-control" placeholder="e.g. 01700000000" id="testPhone">
+            </div>
+            <div class="form-group" style="margin-bottom:16px">
+              <label>Test Message</label>
+              <textarea class="form-control" rows="3" id="testMessage">This is a test SMS from RiceMill ERP (Soha Food Industries). Please ignore.</textarea>
+            </div>
+            <button class="btn btn-primary" style="width:100%" onclick="sendTestSms()">
+              <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>
+              Send Test SMS
+            </button>
+            <div id="testResult" style="margin-top:12px;display:none;padding:10px 14px;border-radius:8px;font-size:13px;font-weight:500"></div>
+          </div>
+        </div>
+
+        <!-- API Configuration Code Block -->
+        <div class="card" style="grid-column:1/-1;overflow:visible">
+          <div class="card-header">
+            <div class="card-title">BD SMS API — Integration Reference</div>
+            <span style="font-size:12px;color:var(--text-muted)">Read-only reference for developers</span>
+          </div>
+          <div style="padding:20px">
+            <p style="font-size:13px;color:var(--text-muted);margin-bottom:14px">This is the default API endpoint format used by the system (Bulk SMS BD / bulksmsbdbd). Adjust <code>api_key</code>, <code>senderid</code>, and <code>msg</code> per gateway config.</p>
+            <div class="code-block">
+              <span class="key">POST</span> <span class="str">https://bulksmsbd.net/api/smsapi</span><br><br>
+              {<br>
+              &nbsp;&nbsp;<span class="key">"api_key"</span>: <span class="str">"{{ config('sms.api_key') }}"</span>,<br>
+              &nbsp;&nbsp;<span class="key">"senderid"</span>: <span class="str">"{{ config('sms.sender_id') }}"</span>,<br>
+              &nbsp;&nbsp;<span class="key">"number"</span>: <span class="str">"{{ $recipient }}"</span>,<br>
+              &nbsp;&nbsp;<span class="key">"message"</span>: <span class="str">"{{ $message }}"</span>,<br>
+              &nbsp;&nbsp;<span class="key">"type"</span>: <span class="val">0</span><br>
+              }<br><br>
+              <span style="color:#64748b">// Response</span><br>
+              { <span class="key">"response_code"</span>: <span class="val">202</span>, <span class="key">"success_message"</span>: <span class="str">"Submit Successfully"</span>, <span class="key">"error_message"</span>: <span class="str">""</span> }
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<!-- ══ MODALS ══ -->
+
+<!-- Add / Edit Gateway Modal -->
+<div class="modal-overlay" id="addModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="modalTitle">Add SMS Gateway</div>
+      <button class="modal-close" onclick="closeModal('addModal')">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+
+        <div class="form-section-title">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14M5 12a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v4a2 2 0 01-2 2M5 12a2 2 0 00-2 2v4a2 2 0 002 2h14a2 2 0 002-2v-4a2 2 0 00-2-2m-2-4h.01M17 16h.01"/></svg>
+          Gateway Information
+        </div>
+
+        <div class="form-group">
+          <label>Gateway Name <span class="req">*</span></label>
+          <input type="text" class="form-control" id="f_gwName" placeholder="e.g. Main BD SMS Gateway">
+          <span class="form-error" id="e_gwName" style="display:none">Name is required</span>
+        </div>
+        <div class="form-group">
+          <label>Provider <span class="req">*</span></label>
+          <select class="form-control" id="f_provider">
+            <option value="">— Select Provider —</option>
+            <option value="Bulk SMS BD">Bulk SMS BD (bulksmsbdbd)</option>
+            <option value="Alphanumeric SMS">Alphanumeric SMS</option>
+            <option value="SSL Wireless">SSL Wireless</option>
+            <option value="Robi Axiata">Robi Axiata</option>
+          </select>
+          <span class="form-error" id="e_provider" style="display:none">Provider is required</span>
+        </div>
+        <div class="form-group">
+          <label>API Key / Token <span class="req">*</span></label>
+          <input type="text" class="form-control" id="f_apiKey" placeholder="Paste your API key here">
+        </div>
+        <div class="form-group">
+          <label>Sender ID / Masking</label>
+          <input type="text" class="form-control" id="f_senderId" placeholder="e.g. SohaFood or 01700000000">
+          <span class="form-hint">Alphanumeric if approved by BTRC</span>
+        </div>
+        <div class="form-group">
+          <label>API Base URL <span class="req">*</span></label>
+          <input type="url" class="form-control" id="f_apiUrl" placeholder="https://bulksmsbd.net/api/smsapi">
+        </div>
+        <div class="form-group">
+          <label>SMS Type</label>
+          <select class="form-control" id="f_smsType">
+            <option value="General">General</option>
+            <option value="Transactional">Transactional</option>
+            <option value="OTP">OTP</option>
+            <option value="Bulk">Bulk</option>
+            <option value="Alert">Alert</option>
+          </select>
+        </div>
+
+        <div class="form-section-title">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+          Configuration &amp; Status
+        </div>
+
+        <div class="form-group">
+          <label>Per SMS Cost (৳)</label>
+          <input type="number" step="0.01" class="form-control" id="f_smsCost" placeholder="e.g. 0.20">
+        </div>
+        <div class="form-group">
+          <label>Starting Credit / Balance</label>
+          <input type="number" class="form-control" id="f_credit" placeholder="e.g. 10000">
+        </div>
+        <div class="form-group">
+          <label>Status</label>
+          <select class="form-control" id="f_gwStatus">
+            <option value="active">Active</option>
+            <option value="inactive">Inactive</option>
+          </select>
+        </div>
+        <div class="form-group" style="display:flex;align-items:center;gap:12px;padding-top:20px">
+          <label class="toggle-switch">
+            <input type="checkbox" id="f_isDefault">
+            <span class="toggle-slider"></span>
+          </label>
+          <div>
+            <div style="font-size:13.5px;font-weight:600;color:var(--text)">Set as Default Gateway</div>
+            <div class="form-hint">All outgoing SMS will use this gateway</div>
+          </div>
+        </div>
+        <div class="form-group full">
+          <label>Notes / Description</label>
+          <textarea class="form-control" id="f_gwNotes" rows="2" placeholder="Optional notes about this gateway..."></textarea>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('addModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveGateway()">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+        Save Gateway
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Add / Edit Template Modal -->
+<div class="modal-overlay" id="addTemplateModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="tplModalTitle">Add SMS Template</div>
+      <button class="modal-close" onclick="closeModal('addTemplateModal')">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-section-title">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+          Template Details
+        </div>
+        <div class="form-group">
+          <label>Template Name <span class="req">*</span></label>
+          <input type="text" class="form-control" id="f_tplName" placeholder="e.g. Payment Received Alert">
+        </div>
+        <div class="form-group">
+          <label>SMS Type <span class="req">*</span></label>
+          <select class="form-control" id="f_tplType">
+            <option value="General">General</option>
+            <option value="Transactional">Transactional</option>
+            <option value="OTP">OTP</option>
+            <option value="Bulk">Bulk</option>
+            <option value="Alert">Alert</option>
+          </select>
+        </div>
+        <div class="form-group full">
+          <label>Message Body <span class="req">*</span></label>
+          <textarea class="form-control" id="f_tplBody" rows="4" placeholder="e.g. Dear {{name}}, আপনার ৳{{amount}} পেমেন্ট সফলভাবে গ্রহণ করা হয়েছে। ধন্যবাদ — Soha Food Industries" oninput="updateCharCount()"></textarea>
+          <div style="display:flex;justify-content:space-between;margin-top:4px">
+            <span class="form-hint">Variables: <code>&#123;&#123;name&#125;&#125;</code> <code>&#123;&#123;amount&#125;&#125;</code> <code>&#123;&#123;date&#125;&#125;</code> <code>&#123;&#123;mill&#125;&#125;</code> <code>&#123;&#123;invoice&#125;&#125;</code></span>
+            <span class="form-hint" id="charCount">0 / 160 chars</span>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Status</label>
+          <select class="form-control" id="f_tplStatus">
+            <option value="active">Active</option>
+            <option value="inactive">Inactive</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Language</label>
+          <select class="form-control" id="f_tplLang">
+            <option value="en">English</option>
+            <option value="bn">Bangla</option>
+            <option value="mixed">Mixed (En + Bn)</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('addTemplateModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveTemplate()">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+        Save Template
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Send SMS Modal -->
+<div class="modal-overlay" id="sendSmsModal">
+  <div class="modal wide">
+    <div class="modal-header">
+      <div class="modal-title">Send General SMS</div>
+      <button class="modal-close" onclick="closeModal('sendSmsModal')">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-section-title">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>
+          Compose &amp; Send
+        </div>
+        <div class="form-group">
+          <label>Gateway <span class="req">*</span></label>
+          <select class="form-control" id="f_sendGateway">
+            <option>Bulk SMS BD — (Default)</option>
+            <option>Alphanumeric SMS</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Template (optional)</label>
+          <select class="form-control" id="f_sendTemplate" onchange="loadTemplateBody()">
+            <option value="">— Select a Template —</option>
+            <option value="Payment Received Alert">Payment Received Alert</option>
+            <option value="Salary Disbursement Notice">Salary Disbursement Notice</option>
+            <option value="Purchase Confirmation">Purchase Confirmation</option>
+            <option value="Gate Pass Notification">Gate Pass Notification</option>
+          </select>
+        </div>
+        <div class="form-group full">
+          <label>Recipient Numbers <span class="req">*</span></label>
+          <textarea class="form-control" id="f_sendNumbers" rows="2" placeholder="01700000000, 01800000000, 01900000000 — comma separated"></textarea>
+          <span class="form-hint">Separate multiple numbers with commas. Max 100 numbers per send.</span>
+        </div>
+        <div class="form-group full">
+          <label>Message <span class="req">*</span></label>
+          <textarea class="form-control" id="f_sendMsg" rows="4" placeholder="Type your message here..." oninput="updateSendCharCount()"></textarea>
+          <div style="display:flex;justify-content:flex-end;margin-top:4px">
+            <span class="form-hint" id="sendCharCount">0 / 160 chars</span>
+          </div>
+        </div>
+        <div class="form-group full">
+          <label style="display:flex;align-items:center;gap:10px;cursor:pointer">
+            <input type="checkbox" id="f_scheduleCheck" onchange="toggleSchedule()">
+            Schedule for later
+          </label>
+          <input type="datetime-local" class="form-control" id="f_scheduleTime" style="display:none;margin-top:8px">
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('sendSmsModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="sendSms()">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>
+        Send Now
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- SMS Log Modal -->
+<div class="modal-overlay" id="smsLogModal">
+  <div class="modal" style="max-width:820px">
+    <div class="modal-header">
+      <div class="modal-title">SMS Send Log</div>
+      <button class="modal-close" onclick="closeModal('smsLogModal')">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="modal-body" style="padding:0">
+      <div style="padding:16px 20px;border-bottom:1px solid var(--border);display:flex;gap:10px;align-items:center">
+        <div class="search-box" style="flex:1">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+          <input type="text" placeholder="Search by number, message, gateway...">
+        </div>
+        <select style="padding:8px 12px;border:1px solid var(--border);border-radius:6px;font-size:13px;background:var(--bg)">
+          <option>All Status</option>
+          <option>Delivered</option>
+          <option>Failed</option>
+          <option>Pending</option>
+        </select>
+        <select style="padding:8px 12px;border:1px solid var(--border);border-radius:6px;font-size:13px;background:var(--bg)">
+          <option>Today</option>
+          <option>Last 7 Days</option>
+          <option>This Month</option>
+        </select>
+        <button class="btn btn-outline btn-sm" onclick="showToast('SMS log exported','success')">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+          Excel
+        </button>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Date &amp; Time</th>
+            <th>Recipient</th>
+            <th>Message</th>
+            <th>Gateway</th>
+            <th>Status</th>
+            <th>Cost</th>
+          </tr>
+        </thead>
+        <tbody id="logBody"></tbody>
+      </table>
+    </div>
+    <div class="modal-footer" style="justify-content:space-between">
+      <span style="font-size:13px;color:var(--text-muted)">Showing 10 of 12,840 records</span>
+      <div style="display:flex;gap:8px">
+        <div class="pg-btn">‹</div>
+        <div class="pg-btn active">1</div>
+        <div class="pg-btn">2</div>
+        <div class="pg-btn">›</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Delete Confirm Modal -->
+<div class="modal-overlay" id="deleteModal">
+  <div class="confirm-modal">
+    <div class="confirm-icon">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+    </div>
+    <div class="confirm-title">Delete Gateway?</div>
+    <p class="confirm-msg" id="deleteMsg">This gateway will be permanently removed and all associated settings will be lost.</p>
+    <div class="confirm-btns">
+      <button class="btn btn-outline" onclick="closeModal('deleteModal')">Cancel</button>
+      <button class="btn btn-danger" onclick="confirmDelete()">Yes, Delete</button>
+    </div>
+  </div>
+</div>
+
+<!-- View Gateway Drawer -->
+<div class="drawer-overlay" id="viewDrawer">
+  <div class="drawer">
+    <div class="drawer-header">
+      <div class="modal-title">Gateway Details</div>
+      <button class="modal-close" onclick="closeDrawer()">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="drawer-body" id="drawerContent"></div>
+    <div class="drawer-footer">
+      <button class="btn btn-outline" style="flex:1" id="editFromDrawer">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+        Edit Gateway
+      </button>
+      <button class="btn btn-primary" style="flex:1" onclick="sendTestFromDrawer()">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>
+        Send Test SMS
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast Container -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- Logout Modal -->
+<div class="logout-overlay" id="logoutOverlay" onclick="handleLogoutOverlayClick(event)">
+  <div class="logout-modal" id="logoutModal">
+    <div class="logout-modal-icon">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+          d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
+      </svg>
+    </div>
+    <h3>Sign Out?</h3>
+    <p>Are you sure you want to sign out?<br>Your current session will be ended.</p>
+    <div class="logout-modal-btns">
+      <button class="logout-btn-cancel" onclick="closeLogoutModal()">Cancel</button>
+      <button class="logout-btn-confirm" onclick="confirmLogout()">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+            d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
+        </svg>
+        Sign Out
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── DATA ────────────────────────────────────────────────────────────────────
+const gateways = [
+  { id: 'GW-001', name: 'Bulk SMS BD (Primary)', provider: 'Bulk SMS BD', sender: 'SohaFood', type: 'General', credit: 8420, costPerSms: 0.20, status: 'active', isDefault: true, apiUrl: 'https://bulksmsbd.net/api/smsapi', notes: 'Primary gateway for all outgoing SMS including transactional and bulk.' },
+  { id: 'GW-002', name: 'Alpha Numeric Gateway', provider: 'Alphanumeric SMS', sender: 'SOHA-ERP', type: 'Transactional', credit: 3200, costPerSms: 0.25, status: 'active', isDefault: false, apiUrl: 'https://api.alphanumeric.com.bd/sms', notes: 'Used for transactional alerts with alphanumeric masking.' },
+  { id: 'GW-003', name: 'SSL Wireless Backup', provider: 'SSL Wireless', sender: '01700000000', type: 'Bulk', credit: 0, costPerSms: 0.18, status: 'inactive', isDefault: false, apiUrl: 'https://sms.sslwireless.com/pushapi/dynamic/server.php', notes: 'Backup gateway, currently inactive.' },
+  { id: 'GW-004', name: 'Robi OTP Gateway', provider: 'Robi Axiata', sender: 'SohaOTP', type: 'OTP', credit: 500, costPerSms: 0.30, status: 'inactive', isDefault: false, apiUrl: 'https://api.robi.com.bd/sms/otp', notes: 'Dedicated OTP gateway for 2FA and user verification.' },
+];
+
+const templates = [
+  { id: 'TPL-001', name: 'Payment Received Alert', type: 'Transactional', body: 'প্রিয় {{name}}, আপনার ৳{{amount}} পেমেন্ট সফলভাবে গ্রহণ করা হয়েছে। তারিখ: {{date}}। ধন্যবাদ — Soha Food Industries', vars: ['name','amount','date'], status: 'active', lang: 'Mixed' },
+  { id: 'TPL-002', name: 'Salary Disbursement Notice', type: 'General', body: 'Dear {{name}}, your salary of ৳{{amount}} for {{month}} has been disbursed. Please collect from accounts. — Soha Food Industries', vars: ['name','amount','month'], status: 'active', lang: 'English' },
+  { id: 'TPL-003', name: 'Gate Pass Entry Alert', type: 'Alert', body: 'Gate Pass {{gp_no}} issued. Vehicle: {{vehicle_no}}, Driver: {{driver}}, Entry: {{time}}. — Soha ERP', vars: ['gp_no','vehicle_no','driver','time'], status: 'active', lang: 'English' },
+  { id: 'TPL-004', name: 'Purchase Confirmation', type: 'Transactional', body: 'Purchase confirmed! Supplier: {{name}}, Amount: ৳{{amount}}, Date: {{date}}, Mill: {{mill}}. Ref: {{invoice}}. — Soha ERP', vars: ['name','amount','date','mill','invoice'], status: 'active', lang: 'Mixed' },
+  { id: 'TPL-005', name: 'User OTP Verification', type: 'OTP', body: 'Your RiceMill ERP OTP is {{otp}}. Valid for 5 minutes. Do not share this code. — Soha Food Industries', vars: ['otp'], status: 'active', lang: 'English' },
+  { id: 'TPL-006', name: 'Low Stock Alert', type: 'Alert', body: 'ALERT: {{item}} stock is low at {{mill}}. Current: {{qty}} {{unit}}. Please reorder. — ERP System', vars: ['item','mill','qty','unit'], status: 'inactive', lang: 'English' },
+];
+
+const autoRules = [
+  { event: 'Payment Received', trigger: 'When a customer payment is recorded', template: 'Payment Received Alert', gateway: 'Bulk SMS BD (Primary)', enabled: true },
+  { event: 'Salary Disbursed', trigger: 'When monthly salary is processed & paid', template: 'Salary Disbursement Notice', gateway: 'Bulk SMS BD (Primary)', enabled: true },
+  { event: 'Gate Pass Issued', trigger: 'On vehicle gate pass entry creation', template: 'Gate Pass Entry Alert', gateway: 'Alpha Numeric Gateway', enabled: true },
+  { event: 'Purchase Confirmed', trigger: 'When a purchase order is finalized', template: 'Purchase Confirmation', gateway: 'Bulk SMS BD (Primary)', enabled: false },
+  { event: 'User Login OTP', trigger: 'On 2FA login attempt for admin users', template: 'User OTP Verification', gateway: 'Robi OTP Gateway', enabled: false },
+  { event: 'Low Stock Alert', trigger: 'When item stock falls below minimum level', template: 'Low Stock Alert', gateway: 'Alpha Numeric Gateway', enabled: false },
+];
+
+const smsLogs = [
+  { id: 1, datetime: '2026-06-14 09:42', number: '01711223344', message: 'প্রিয় Rahim, আপনার ৳12,500 পেমেন্ট সফলভাবে গ্রহণ করা হয়েছে।', gateway: 'Bulk SMS BD', status: 'delivered', cost: '৳0.20' },
+  { id: 2, datetime: '2026-06-14 09:38', number: '01800112233', message: 'Gate Pass GP-MILL1-2026-0092 issued. Vehicle: DHA-GA-1234, Entry: 09:35.', gateway: 'Alpha Numeric', status: 'delivered', cost: '৳0.25' },
+  { id: 3, datetime: '2026-06-14 09:15', number: '01900554433', message: 'Dear Karim, your salary of ৳18,000 for June has been disbursed.', gateway: 'Bulk SMS BD', status: 'failed', cost: '৳0.00' },
+  { id: 4, datetime: '2026-06-14 08:55', number: '01711001122', message: 'Purchase confirmed! Supplier: Alam Rice, Amount: ৳85,000, Date: 14 Jun 2026.', gateway: 'Bulk SMS BD', status: 'delivered', cost: '৳0.20' },
+  { id: 5, datetime: '2026-06-14 08:30', number: '01600334455', message: 'Your RiceMill ERP OTP is 482910. Valid for 5 minutes.', gateway: 'Robi OTP', status: 'pending', cost: '৳0.30' },
+  { id: 6, datetime: '2026-06-13 16:20', number: '01722334455', message: 'ALERT: Rice Bran stock is low at Soha Auto Unit 1. Current: 120 Kg.', gateway: 'Alpha Numeric', status: 'delivered', cost: '৳0.25' },
+  { id: 7, datetime: '2026-06-13 14:10', number: '01811223355', message: 'প্রিয় Hossain, আপনার ৳8,200 পেমেন্ট সফলভাবে গ্রহণ করা হয়েছে।', gateway: 'Bulk SMS BD', status: 'delivered', cost: '৳0.20' },
+  { id: 8, datetime: '2026-06-13 11:45', number: '01933445566', message: 'Dear Rashid, your salary of ৳15,500 for June has been disbursed.', gateway: 'Bulk SMS BD', status: 'delivered', cost: '৳0.20' },
+  { id: 9, datetime: '2026-06-13 10:22', number: '01611223344', message: 'Gate Pass GP-MILL2-2026-0088 issued. Vehicle: RJH-NA-5678.', gateway: 'Alpha Numeric', status: 'delivered', cost: '৳0.25' },
+  { id: 10, datetime: '2026-06-13 09:00', number: '01500998877', message: 'Purchase confirmed! Supplier: Paddy House, Amount: ৳1,20,000.', gateway: 'Bulk SMS BD', status: 'delivered', cost: '৳0.20' },
+];
+
+let deletingId = null;
+let filteredGateways = [...gateways];
+let filteredTemplates = [...templates];
+
+// ── RENDER GATEWAYS ─────────────────────────────────────────────────────────
+function renderGatewayTable() {
+  const tbody = document.getElementById('gwBody');
+  if (filteredGateways.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;padding:32px;color:var(--text-muted)">No gateways found</td></tr>`;
+    document.getElementById('gwTableCount').textContent = 'No gateways found';
+    document.getElementById('gwPageInfo').textContent = '0 gateways';
+    return;
+  }
+  const providerClass = { 'Bulk SMS BD': 'bsms', 'Alphanumeric SMS': 'alpha', 'SSL Wireless': 'sslwireless', 'Robi Axiata': 'robi' };
+  tbody.innerHTML = filteredGateways.map(g => `
+    <tr>
+      <td>
+        <div style="font-weight:600;color:var(--text)">${g.name}</div>
+        <div style="font-size:11px;color:var(--text-muted);font-family:monospace">${g.id}</div>
+      </td>
+      <td><span class="provider-chip ${providerClass[g.provider]||''}">${g.provider}</span></td>
+      <td style="font-family:monospace;font-size:13px">${g.sender}</td>
+      <td><span class="type-badge type-${g.type.toLowerCase()}">${g.type}</span></td>
+      <td>
+        <div style="font-weight:600">${g.credit.toLocaleString()} SMS</div>
+        <div style="font-size:11.5px;color:var(--text-muted)">৳${g.costPerSms.toFixed(2)}/SMS</div>
+      </td>
+      <td>
+        <span class="status-badge ${g.status==='active'?'status-active':'status-inactive'}">
+          <span class="status-dot"></span>${g.status==='active'?'Active':'Inactive'}
+        </span>
+      </td>
+      <td>${g.isDefault ? '<span class="default-badge">DEFAULT</span>' : '<span style="color:var(--text-muted);font-size:13px">—</span>'}</td>
+      <td>
+        <div class="action-btns">
+          <div class="icon-btn view" title="View Details" onclick="viewGateway('${g.id}')">
+            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+          </div>
+          <div class="icon-btn edit" title="Edit" onclick="editGateway('${g.id}')">
+            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+          </div>
+          <div class="icon-btn test" title="Test SMS" onclick="quickTestGateway('${g.id}')">
+            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>
+          </div>
+          <div class="icon-btn delete" title="Delete" onclick="deleteGateway('${g.id}')">
+            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+          </div>
+        </div>
+      </td>
+    </tr>
+  `).join('');
+  document.getElementById('gwTableCount').textContent = `Showing ${filteredGateways.length} gateway${filteredGateways.length!==1?'s':''}`;
+  document.getElementById('gwPageInfo').textContent = `1–${filteredGateways.length} of ${filteredGateways.length} gateways`;
+}
+
+function filterGateways() {
+  const search = document.getElementById('gwSearch').value.toLowerCase();
+  const status = document.getElementById('gwStatusFilter').value;
+  const provider = document.getElementById('gwProviderFilter').value;
+  filteredGateways = gateways.filter(g =>
+    (!search || g.name.toLowerCase().includes(search) || g.provider.toLowerCase().includes(search) || g.sender.toLowerCase().includes(search)) &&
+    (!status || g.status === status) &&
+    (!provider || g.provider === provider)
+  );
+  renderGatewayTable();
+}
+
+function resetGwFilters() {
+  document.getElementById('gwSearch').value = '';
+  document.getElementById('gwStatusFilter').value = '';
+  document.getElementById('gwProviderFilter').value = '';
+  filteredGateways = [...gateways];
+  renderGatewayTable();
+}
+
+// ── RENDER TEMPLATES ────────────────────────────────────────────────────────
+function renderTemplateTable() {
+  const tbody = document.getElementById('tplBody');
+  const typeClassMap = { General:'type-general', Transactional:'type-transactional', OTP:'type-otp', Bulk:'type-bulk', Alert:'type-alert' };
+  if (filteredTemplates.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;padding:32px;color:var(--text-muted)">No templates found</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = filteredTemplates.map(t => {
+    const preview = t.body.length > 70 ? t.body.substring(0, 70) + '…' : t.body;
+    return `
+      <tr>
+        <td>
+          <div style="font-weight:600">${t.name}</div>
+          <div style="font-size:11px;color:var(--text-muted);font-family:monospace">${t.id}</div>
+        </td>
+        <td><span class="type-badge ${typeClassMap[t.type]||''}">${t.type}</span></td>
+        <td style="max-width:260px;font-size:12.5px;color:var(--text-muted)">${preview}</td>
+        <td style="font-size:12px">${t.vars.map(v=>`<code style="background:#f1f5f9;padding:1px 5px;border-radius:4px;font-size:11.5px">{{${v}}}</code>`).join(' ')}</td>
+        <td><span class="status-badge ${t.status==='active'?'status-active':'status-inactive'}"><span class="status-dot"></span>${t.status==='active'?'Active':'Inactive'}</span></td>
+        <td>
+          <div class="action-btns">
+            <div class="icon-btn edit" title="Edit Template" onclick="editTemplate('${t.id}')">
+              <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+            </div>
+            <div class="icon-btn delete" title="Delete" onclick="deleteGateway('${t.id}')">
+              <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+            </div>
+          </div>
+        </td>
+      </tr>`;
+  }).join('');
+  document.getElementById('tplTableCount').textContent = `Showing ${filteredTemplates.length} template${filteredTemplates.length!==1?'s':''}`;
+}
+
+function filterTemplates() {
+  const search = document.getElementById('tplSearch').value.toLowerCase();
+  const type = document.getElementById('tplTypeFilter').value;
+  filteredTemplates = templates.filter(t =>
+    (!search || t.name.toLowerCase().includes(search) || t.body.toLowerCase().includes(search)) &&
+    (!type || t.type === type)
+  );
+  renderTemplateTable();
+}
+function resetTplFilters() {
+  document.getElementById('tplSearch').value = '';
+  document.getElementById('tplTypeFilter').value = '';
+  filteredTemplates = [...templates];
+  renderTemplateTable();
+}
+
+// ── RENDER AUTOMATION RULES ─────────────────────────────────────────────────
+function renderAutoRules() {
+  const container = document.getElementById('autoRuleList');
+  container.innerHTML = autoRules.map((r, i) => `
+    <div class="setting-row" style="align-items:flex-start;padding:16px 0;">
+      <div style="flex:1">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px">
+          <span style="font-size:13.5px;font-weight:700;color:var(--text)">${r.event}</span>
+          <span class="type-badge type-${r.enabled?'transactional':'general'}" style="font-size:11px">${r.enabled?'ON':'OFF'}</span>
+        </div>
+        <div style="font-size:12.5px;color:var(--text-muted);margin-bottom:6px">${r.trigger}</div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <span style="font-size:12px;color:var(--text-muted)">Template: <strong style="color:var(--text)">${r.template}</strong></span>
+          <span style="font-size:12px;color:var(--text-muted)">Gateway: <strong style="color:var(--text)">${r.gateway}</strong></span>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;flex-shrink:0;margin-left:16px">
+        <button class="btn btn-outline btn-sm" onclick="showToast('Rule edited','success')">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+          Edit
+        </button>
+        <label class="toggle-switch">
+          <input type="checkbox" ${r.enabled?'checked':''} onchange="toggleAutoRule(${i}, this.checked)">
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+    </div>
+  `).join('');
+}
+
+function toggleAutoRule(i, val) {
+  autoRules[i].enabled = val;
+  showToast(`"${autoRules[i].event}" rule ${val?'enabled':'disabled'}`, 'success');
+}
+
+// ── RENDER SMS LOG ──────────────────────────────────────────────────────────
+function renderSmsLog() {
+  const statusClass = { delivered: 'status-active', failed: 'status-inactive', pending: 'status-badge' };
+  const statusColor = { delivered: 'var(--primary)', failed: 'var(--danger)', pending: 'var(--accent)' };
+  document.getElementById('logBody').innerHTML = smsLogs.map(l => `
+    <tr>
+      <td style="font-size:12px;color:var(--text-muted)">${l.id}</td>
+      <td style="font-size:12.5px;white-space:nowrap">${l.datetime}</td>
+      <td style="font-family:monospace;font-size:13px">${l.number}</td>
+      <td style="max-width:220px;font-size:12.5px;color:var(--text-muted)">${l.message.length>60?l.message.substring(0,60)+'…':l.message}</td>
+      <td style="font-size:12.5px">${l.gateway}</td>
+      <td>
+        <span style="display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:99px;font-size:12px;font-weight:500;color:${statusColor[l.status]};background:${l.status==='delivered'?'var(--primary-light)':l.status==='failed'?'var(--danger-light)':'var(--accent-light)'}">
+          <span style="width:5px;height:5px;border-radius:50%;background:${statusColor[l.status]};display:inline-block"></span>
+          ${l.status.charAt(0).toUpperCase()+l.status.slice(1)}
+        </span>
+      </td>
+      <td style="font-weight:600;font-size:13px">${l.cost}</td>
+    </tr>
+  `).join('');
+}
+
+// ── TABS ────────────────────────────────────────────────────────────────────
+function switchTab(name, btn) {
+  document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  btn.classList.add('active');
+}
+
+// ── GATEWAY CRUD ─────────────────────────────────────────────────────────────
+function openAddModal() {
+  document.getElementById('modalTitle').textContent = 'Add SMS Gateway';
+  ['f_gwName','f_apiKey','f_senderId','f_apiUrl','f_smsCost','f_credit','f_gwNotes'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('f_provider').value = '';
+  document.getElementById('f_smsType').value = 'General';
+  document.getElementById('f_gwStatus').value = 'active';
+  document.getElementById('f_isDefault').checked = false;
+  openModal('addModal');
+}
+
+function editGateway(id) {
+  const g = gateways.find(x => x.id === id);
+  document.getElementById('modalTitle').textContent = 'Edit SMS Gateway';
+  document.getElementById('f_gwName').value = g.name;
+  document.getElementById('f_provider').value = g.provider;
+  document.getElementById('f_apiKey').value = '••••••••••••••••••••';
+  document.getElementById('f_senderId').value = g.sender;
+  document.getElementById('f_apiUrl').value = g.apiUrl;
+  document.getElementById('f_smsType').value = g.type;
+  document.getElementById('f_smsCost').value = g.costPerSms;
+  document.getElementById('f_credit').value = g.credit;
+  document.getElementById('f_gwStatus').value = g.status;
+  document.getElementById('f_isDefault').checked = g.isDefault;
+  document.getElementById('f_gwNotes').value = g.notes;
+  openModal('addModal');
+}
+
+function saveGateway() {
+  const name = document.getElementById('f_gwName').value.trim();
+  const provider = document.getElementById('f_provider').value;
+  if (!name) { document.getElementById('e_gwName').style.display = 'block'; document.getElementById('f_gwName').classList.add('error'); return; }
+  if (!provider) { showToast('Please select a provider','error'); return; }
+  document.getElementById('e_gwName').style.display = 'none';
+  document.getElementById('f_gwName').classList.remove('error');
+  closeModal('addModal');
+  showToast(`Gateway "${name}" saved successfully`, 'success');
+}
+
+function viewGateway(id) {
+  const g = gateways.find(x => x.id === id);
+  const providerClass = { 'Bulk SMS BD': 'bsms', 'Alphanumeric SMS': 'alpha', 'SSL Wireless': 'sslwireless', 'Robi Axiata': 'robi' };
+  document.getElementById('drawerContent').innerHTML = `
+    <div class="gateway-profile">
+      <div class="gateway-avatar">${g.name.charAt(0)}</div>
+      <div>
+        <div class="gateway-profile-name">${g.name}</div>
+        <div class="gateway-profile-id">${g.id}</div>
+        <div class="gateway-profile-badges">
+          <span class="provider-chip ${providerClass[g.provider]||''}">${g.provider}</span>
+          <span class="status-badge ${g.status==='active'?'status-active':'status-inactive'}">
+            <span class="status-dot"></span>${g.status==='active'?'Active':'Inactive'}
+          </span>
+          ${g.isDefault?'<span class="default-badge">DEFAULT</span>':''}
+        </div>
+      </div>
+    </div>
+    <div class="info-section">
+      <div class="info-section-title">Gateway Configuration</div>
+      <div class="info-row"><span class="info-label">Provider</span><span class="info-value">${g.provider}</span></div>
+      <div class="info-row"><span class="info-label">Sender ID</span><span class="info-value" style="font-family:monospace">${g.sender}</span></div>
+      <div class="info-row"><span class="info-label">SMS Type</span><span class="info-value"><span class="type-badge type-${g.type.toLowerCase()}">${g.type}</span></span></div>
+      <div class="info-row"><span class="info-label">API URL</span><span class="info-value" style="font-size:12px;font-family:monospace;word-break:break-all">${g.apiUrl}</span></div>
+    </div>
+    <div class="info-section">
+      <div class="info-section-title">Usage &amp; Billing</div>
+      <div class="log-mini">
+        <div class="log-row"><span class="log-lbl">Remaining Credit</span><span class="log-val" style="color:var(--primary)">${g.credit.toLocaleString()} SMS</span></div>
+        <div class="log-row"><span class="log-lbl">Cost per SMS</span><span class="log-val">৳${g.costPerSms.toFixed(2)}</span></div>
+        <div class="log-row"><span class="log-lbl">Sent This Month</span><span class="log-val">—</span></div>
+      </div>
+    </div>
+    ${g.notes ? `<div class="info-section"><div class="info-section-title">Notes</div><div style="font-size:13.5px;color:var(--text-muted);line-height:1.6">${g.notes}</div></div>` : ''}
+  `;
+  document.getElementById('editFromDrawer').onclick = () => { closeDrawer(); setTimeout(() => editGateway(g.id), 200); };
+  document.getElementById('viewDrawer').classList.add('open');
+}
+
+function closeDrawer() { document.getElementById('viewDrawer').classList.remove('open'); }
+
+function deleteGateway(id) {
+  deletingId = id;
+  openModal('deleteModal');
+}
+function confirmDelete() {
+  closeModal('deleteModal');
+  showToast('Entry deleted successfully', 'error');
+  deletingId = null;
+}
+
+function quickTestGateway(id) {
+  const g = gateways.find(x => x.id === id);
+  showToast(`Test SMS sent via "${g.name}" — check your phone`, 'success');
+}
+function sendTestFromDrawer() {
+  showToast('Test SMS sent via active gateway', 'success');
+}
+
+// ── TEMPLATE CRUD ─────────────────────────────────────────────────────────────
+function openAddTemplateModal() {
+  document.getElementById('tplModalTitle').textContent = 'Add SMS Template';
+  ['f_tplName','f_tplBody'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('f_tplType').value = 'General';
+  document.getElementById('f_tplStatus').value = 'active';
+  document.getElementById('f_tplLang').value = 'en';
+  document.getElementById('charCount').textContent = '0 / 160 chars';
+  openModal('addTemplateModal');
+}
+
+function editTemplate(id) {
+  const t = templates.find(x => x.id === id);
+  document.getElementById('tplModalTitle').textContent = 'Edit SMS Template';
+  document.getElementById('f_tplName').value = t.name;
+  document.getElementById('f_tplType').value = t.type;
+  document.getElementById('f_tplBody').value = t.body;
+  document.getElementById('f_tplStatus').value = t.status;
+  document.getElementById('charCount').textContent = `${t.body.length} / 160 chars`;
+  openModal('addTemplateModal');
+}
+
+function saveTemplate() {
+  const name = document.getElementById('f_tplName').value.trim();
+  const body = document.getElementById('f_tplBody').value.trim();
+  if (!name || !body) { showToast('Name and message body are required', 'error'); return; }
+  closeModal('addTemplateModal');
+  showToast(`Template "${name}" saved successfully`, 'success');
+}
+
+function updateCharCount() {
+  const len = document.getElementById('f_tplBody').value.length;
+  document.getElementById('charCount').textContent = `${len} / 160 chars`;
+}
+function updateSendCharCount() {
+  const len = document.getElementById('f_sendMsg').value.length;
+  document.getElementById('sendCharCount').textContent = `${len} / 160 chars`;
+}
+
+// ── SEND SMS ─────────────────────────────────────────────────────────────────
+function openSendSmsModal() { openModal('sendSmsModal'); }
+function sendSms() {
+  const nums = document.getElementById('f_sendNumbers').value.trim();
+  const msg = document.getElementById('f_sendMsg').value.trim();
+  if (!nums || !msg) { showToast('Recipient number and message are required', 'error'); return; }
+  closeModal('sendSmsModal');
+  showToast('SMS queued and sending...', 'success');
+}
+function loadTemplateBody() {
+  const sel = document.getElementById('f_sendTemplate').value;
+  if (!sel) return;
+  const t = templates.find(x => x.name === sel);
+  if (t) { document.getElementById('f_sendMsg').value = t.body; updateSendCharCount(); }
+}
+function toggleSchedule() {
+  const el = document.getElementById('f_scheduleTime');
+  el.style.display = document.getElementById('f_scheduleCheck').checked ? 'block' : 'none';
+}
+
+// ── SMS LOG ──────────────────────────────────────────────────────────────────
+function openSmsLogModal() { renderSmsLog(); openModal('smsLogModal'); }
+
+// ── TEST SMS ─────────────────────────────────────────────────────────────────
+function sendTestSms() {
+  const phone = document.getElementById('testPhone').value.trim();
+  const msg = document.getElementById('testMessage').value.trim();
+  if (!phone) { showToast('Please enter a phone number', 'error'); return; }
+  const el = document.getElementById('testResult');
+  el.style.display = 'block';
+  el.style.background = 'var(--primary-light)';
+  el.style.color = 'var(--primary)';
+  el.textContent = '⏳ Sending test SMS...';
+  setTimeout(() => {
+    el.style.background = 'var(--primary-light)';
+    el.style.color = 'var(--primary)';
+    el.textContent = '✓ Test SMS delivered to ' + phone + '. Gateway response: 202 Submit Successfully.';
+    showToast('Test SMS sent successfully', 'success');
+  }, 1400);
+}
+
+// ── MODAL / DRAWER HELPERS ────────────────────────────────────────────────────
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+document.querySelectorAll('.modal-overlay').forEach(o => o.addEventListener('click', e => {
+  if (e.target === o) o.classList.remove('open');
+}));
+document.getElementById('viewDrawer').addEventListener('click', e => {
+  if (e.target === document.getElementById('viewDrawer')) closeDrawer();
+});
+
+// ── TOAST ─────────────────────────────────────────────────────────────────────
+function showToast(msg, type = 'success') {
+  const container = document.getElementById('toastContainer');
+  const toast = document.createElement('div');
+  toast.className = `toast ${type}`;
+  const icons = {
+    success: `<svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>`,
+    error: `<svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>`,
+    warning: `<svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>`,
+  };
+  toast.innerHTML = `<div class="toast-icon">${icons[type]||icons.success}</div><div class="toast-text">${msg}</div>`;
+  container.appendChild(toast);
+  setTimeout(() => toast.remove(), 3500);
+}
+
+// ── SIDEBAR ───────────────────────────────────────────────────────────────────
+function toggleSmLocDD() { document.getElementById('smLocDropdown').classList.toggle('open'); }
+function selectSmLoc(el, name) {
+  document.querySelectorAll('#smLocMenu .loc-option').forEach(o => o.classList.remove('selected'));
+  el.classList.add('selected');
+  document.getElementById('smLocName').textContent = name;
+  document.getElementById('smLocDropdown').classList.remove('open');
+}
+document.addEventListener('click', e => {
+  const dd = document.getElementById('smLocDropdown');
+  if (dd && !dd.contains(e.target)) dd.classList.remove('open');
+});
+
+// ── LOGOUT ────────────────────────────────────────────────────────────────────
+function openLogoutModal() { document.getElementById('logoutOverlay').classList.add('open'); }
+function closeLogoutModal() { document.getElementById('logoutOverlay').classList.remove('open'); }
+function handleLogoutOverlayClick(e) { if (e.target === document.getElementById('logoutOverlay')) closeLogoutModal(); }
+function confirmLogout() { closeLogoutModal(); alert('You have been signed out.'); }
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLogoutModal(); });
+
+// ── INIT ──────────────────────────────────────────────────────────────────────
+document.getElementById('sm-copy-year').textContent = new Date().getFullYear();
+renderGatewayTable();
+renderTemplateTable();
+renderAutoRules();
+lucide.createIcons();
+
+/* ── Complaint Modal ───────────────────────────────── */
+const CM_ISSUE_LABELS = {
+  login:'Can\'t Login / Password', access:'Permission Denied',
+  account:'Account Locked', '2fa':'2FA Issue',
+  data:'Data / Report Error', module:'Module Not Working',
+  bug:'Software Bug', other:'Other'
+};
+const CM_PRIO_LABELS = { low:'🟢 Low', normal:'🟡 Normal', high:'🔴 Urgent' };
+let cmCurrentPrio = 'normal';
+
+function openCM() {
+  // reset form
+  ['cm_name','cm_empid','cm_email','cm_phone','cm_msg'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) { el.value = ''; el.classList.remove('err'); }
+  });
+  const sel = document.getElementById('cm_type');
+  if (sel) { sel.value = ''; sel.classList.remove('err'); }
+  document.querySelectorAll('.cm-err').forEach(e => e.classList.remove('show'));
+  document.getElementById('cmCharVal').textContent = '0';
+  setCmPrio('normal');
+  document.getElementById('cmFormBody').style.display = 'block';
+  document.getElementById('cmSuccessBody').style.display = 'none';
+  document.getElementById('cmFoot').innerHTML = `
+    <button class="cm-btn cm-btn-cancel" onclick="closeCM()">Cancel</button>
+    <button class="cm-btn cm-btn-submit" onclick="submitCM()">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" style="width:14px;height:14px"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>
+      Send to Admin
+    </button>`;
+  document.getElementById('cmOverlay').classList.add('open');
+}
+
+function closeCM() {
+  document.getElementById('cmOverlay').classList.remove('open');
+}
+
+function setCmPrio(p) {
+  cmCurrentPrio = p;
+  document.getElementById('cmPLow').className = 'cm-prio' + (p === 'low' ? ' sel' : '');
+  document.getElementById('cmPNormal').className = 'cm-prio' + (p === 'normal' ? ' sel' : '');
+  document.getElementById('cmPHigh').className = 'cm-prio' + (p === 'high' ? ' sel-red' : '');
+}
+
+function cmCharCount() {
+  const v = document.getElementById('cm_msg').value;
+  if (v.length > 500) document.getElementById('cm_msg').value = v.slice(0, 500);
+  document.getElementById('cmCharVal').textContent = document.getElementById('cm_msg').value.length;
+}
+
+function submitCM() {
+  const name = document.getElementById('cm_name').value.trim();
+  const email = document.getElementById('cm_email').value.trim();
+  const type = document.getElementById('cm_type').value;
+  const msg = document.getElementById('cm_msg').value.trim();
+  let ok = true;
+
+  ['cme_name','cme_email','cme_type','cme_msg'].forEach(id => document.getElementById(id).classList.remove('show'));
+  ['cm_name','cm_email','cm_type','cm_msg'].forEach(id => document.getElementById(id).classList.remove('err'));
+
+  if (!name) { document.getElementById('cme_name').classList.add('show'); document.getElementById('cm_name').classList.add('err'); ok = false; }
+  if (!email || !email.includes('@')) { document.getElementById('cme_email').classList.add('show'); document.getElementById('cm_email').classList.add('err'); ok = false; }
+  if (!type) { document.getElementById('cme_type').classList.add('show'); document.getElementById('cm_type').classList.add('err'); ok = false; }
+  if (!msg || msg.length < 10) { document.getElementById('cme_msg').classList.add('show'); document.getElementById('cm_msg').classList.add('err'); ok = false; }
+  if (!ok) return;
+
+  const ticketId = 'TKT-' + new Date().getFullYear() + String(Math.floor(Math.random()*9000)+1000);
+  const now = new Date().toLocaleString('en-BD', { dateStyle:'medium', timeStyle:'short' });
+
+  document.getElementById('cmTicketId').textContent = ticketId;
+  document.getElementById('cmSumType').textContent = CM_ISSUE_LABELS[type] || type;
+  document.getElementById('cmSumPrio').textContent = CM_PRIO_LABELS[cmCurrentPrio];
+  document.getElementById('cmSumTime').textContent = now;
+
+  document.getElementById('cmFormBody').style.display = 'none';
+  document.getElementById('cmSuccessBody').style.display = 'block';
+  document.getElementById('cmFoot').innerHTML =
+    '<button class="cm-btn cm-btn-submit" onclick="closeCM()"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" style="width:14px;height:14px"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg> Done</button>';
+}
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeCM();
+});
+/* ─────────────────────────────────────────────────── */
+
+</script>
+
+
+<!-- ══ COMPLAINT FAB ══ -->
+<button id="complaintFab" onclick="openCM()" title="Submit a Complaint">
+  <svg fill="none" viewBox="0 0 24 24" stroke="currentColor">
+    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+      d="M18.364 5.636l-3.536 3.536m0 5.656l3.536 3.536M9.172 9.172L5.636 5.636m3.536 9.192l-3.536 3.536M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-5 0a4 4 0 11-8 0 4 4 0 018 0z"/>
+  </svg>
+</button>
+<div id="fabTooltip">Submit a Complaint</div>
+
+<!-- ══ COMPLAINT MODAL ══ -->
+<div class="cm-overlay" id="cmOverlay" onclick="if(event.target===this)closeCM()">
+  <div class="cm-box">
+    <div class="cm-head">
+      <div class="cm-head-left">
+        <div class="cm-head-icon">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M18.364 5.636l-3.536 3.536m0 5.656l3.536 3.536M9.172 9.172L5.636 5.636m3.536 9.192l-3.536 3.536M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-5 0a4 4 0 11-8 0 4 4 0 018 0z"/>
+          </svg>
+        </div>
+        <div>
+          <div class="cm-head-title">Complaints &amp; Support</div>
+          <div class="cm-head-sub">Your message goes directly to the Super Admin</div>
+        </div>
+      </div>
+      <button class="cm-close" onclick="closeCM()">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+        </svg>
+      </button>
+    </div>
+
+    <!-- FORM BODY -->
+    <div class="cm-body" id="cmFormBody">
+      <div class="cm-grid2">
+
+        <div class="cm-fg">
+          <label class="cm-label">Full Name <span class="req">*</span></label>
+          <input type="text" class="cm-input" id="cm_name" placeholder="Your full name">
+          <span class="cm-err" id="cme_name">Name is required</span>
+        </div>
+
+        <div class="cm-fg">
+          <label class="cm-label">Employee / User ID</label>
+          <input type="text" class="cm-input" id="cm_empid" placeholder="EMP-1042 or USR-005">
+        </div>
+
+        <div class="cm-fg">
+          <label class="cm-label">Email <span class="req">*</span></label>
+          <input type="email" class="cm-input" id="cm_email" placeholder="you@sohafood.com">
+          <span class="cm-err" id="cme_email">Valid email required</span>
+        </div>
+
+        <div class="cm-fg">
+          <label class="cm-label">Phone</label>
+          <input type="text" class="cm-input" id="cm_phone" placeholder="01XXXXXXXXX">
+        </div>
+
+        <div class="cm-fg cm-full">
+          <label class="cm-label">Issue Type <span class="req">*</span></label>
+          <select class="cm-select" id="cm_type">
+            <option value="">— Select issue type —</option>
+            <option value="login">Can't Login / Password Problem</option>
+            <option value="access">Permission / Access Denied</option>
+            <option value="account">Account Locked / Inactive</option>
+            <option value="2fa">Two-Factor Authentication Issue</option>
+            <option value="data">Data Entry or Report Error</option>
+            <option value="module">Module / Feature Not Working</option>
+            <option value="bug">Software Bug / System Error</option>
+            <option value="other">Other</option>
+          </select>
+          <span class="cm-err" id="cme_type">Please select an issue type</span>
+        </div>
+
+        <div class="cm-fg cm-full">
+          <label class="cm-label">Priority</label>
+          <div class="cm-priority-row">
+            <div class="cm-prio" id="cmPLow" onclick="setCmPrio('low')">🟢 Low</div>
+            <div class="cm-prio sel" id="cmPNormal" onclick="setCmPrio('normal')">🟡 Normal</div>
+            <div class="cm-prio" id="cmPHigh" onclick="setCmPrio('high')">🔴 Urgent</div>
+          </div>
+        </div>
+
+        <div class="cm-fg cm-full">
+          <label class="cm-label">Message / Details <span class="req">*</span></label>
+          <textarea class="cm-textarea" id="cm_msg" placeholder="Describe the issue in detail — what happened, what page, and when…" oninput="cmCharCount()"></textarea>
+          <div class="cm-char"><span id="cmCharVal">0</span>/500 characters</div>
+          <span class="cm-err" id="cme_msg">Please describe the issue (min 10 chars)</span>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- SUCCESS BODY -->
+    <div class="cm-body cm-success" id="cmSuccessBody" style="display:none">
+      <div class="cm-success-ring">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+      </div>
+      <h3 style="font-size:19px;font-weight:700;color:var(--text);margin-bottom:6px">Complaint Submitted!</h3>
+      <p style="font-size:13px;color:var(--text-muted);line-height:1.7;margin-bottom:16px">
+        Your message has been delivered to the <strong style="color:var(--text)">Super Admin</strong>.<br>
+        Expected response within <strong style="color:var(--primary)">24 hours</strong> via email.
+      </p>
+      <div class="cm-ticket-box">
+        <p style="font-size:11.5px;font-weight:700;color:var(--primary);margin-bottom:8px;text-transform:uppercase;letter-spacing:.05em">Ticket Summary</p>
+        <div class="cm-ticket-row"><span class="cm-ticket-label">Ticket ID</span><span class="cm-ticket-val" id="cmTicketId" style="font-family:monospace;color:var(--primary)">—</span></div>
+        <div class="cm-ticket-row"><span class="cm-ticket-label">Issue</span><span class="cm-ticket-val" id="cmSumType">—</span></div>
+        <div class="cm-ticket-row"><span class="cm-ticket-label">Priority</span><span class="cm-ticket-val" id="cmSumPrio">—</span></div>
+        <div class="cm-ticket-row"><span class="cm-ticket-label">Submitted</span><span class="cm-ticket-val" id="cmSumTime">—</span></div>
+      </div>
+      <p style="font-size:12px;color:var(--text-muted)">
+        Need urgent help?<br>
+        <strong style="color:var(--primary)">admin@sohafood.com</strong>
+      </p>
+    </div>
+
+    <div class="cm-foot" id="cmFoot">
+      <button class="cm-btn cm-btn-cancel" onclick="closeCM()">Cancel</button>
+      <button class="cm-btn cm-btn-submit" onclick="submitCM()">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>
+        Send to Admin
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ===== Global Branch/Unit Filter Engine (SARM) =====
+   Keeps the Head Office / Soha Auto Unit 1 / Soha Auto Unit 2 / Vai Vai Auto
+   selection in sync across every page of the app, and (where a page already
+   has its own mill/branch filter) drives that filter automatically. */
+(function () {
+  var STORAGE_KEY = 'sarmSelectedBranch';
+  var CANON = ['Head Office', 'Soha Auto Unit 1', 'Soha Auto Unit 2', 'Vai Vai Auto'];
+  var ALIASES = {
+    'Head Office': ['head office', 'all', 'all mills', 'all mills (consolidated)', ''],
+    'Soha Auto Unit 1': ['soha auto unit 1', 'soha auto', 'soha auto rice mill'],
+    'Soha Auto Unit 2': ['soha auto unit 2', 'soha atob', 'soha auto atob unit', 'dinajpur', 'dinajpur ind.'],
+    'Vai Vai Auto': ['vai vai auto', 'vai vai']
+  };
+
+  function getSavedBranch() {
+    try {
+      var v = localStorage.getItem(STORAGE_KEY);
+      if (v && CANON.indexOf(v) !== -1) return v;
+    } catch (e) {}
+    return 'Head Office';
+  }
+
+  function saveBranch(name) {
+    try { localStorage.setItem(STORAGE_KEY, name); } catch (e) {}
+  }
+
+  // Sync any existing page-level mill/branch filter dropdown (millFilter) with the
+  // globally chosen branch, by matching aliases, then firing its change handler.
+  function applyMillFilterSelect(branch) {
+    var sel = document.getElementById('millFilter');
+    if (!sel) return;
+    var candidates = (ALIASES[branch] || [branch.toLowerCase()]);
+    var matchedOption = null;
+    for (var i = 0; i < sel.options.length; i++) {
+      var opt = sel.options[i];
+      var val = (opt.value || '').trim().toLowerCase();
+      var label = (opt.textContent || '').trim().toLowerCase();
+      if (candidates.indexOf(val) !== -1 || candidates.indexOf(label) !== -1) {
+        matchedOption = opt;
+        break;
+      }
+    }
+    if (matchedOption && sel.value !== matchedOption.value) {
+      sel.value = matchedOption.value;
+      sel.dispatchEvent(new Event('change', { bubbles: true }));
+      sel.dispatchEvent(new Event('input', { bubbles: true }));
+    } else if (matchedOption) {
+      // Already correct, but make sure dependent views are in sync on first load.
+      sel.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+  }
+
+  // Generic show/hide for any element explicitly tagged data-branch="...".
+  // Supports comma separated lists, e.g. data-branch="Soha Auto Unit 1,Vai Vai Auto"
+  function applyDataBranchTags(branch) {
+    var nodes = document.querySelectorAll('[data-branch]');
+    nodes.forEach(function (el) {
+      if (branch === 'Head Office') {
+        el.style.display = '';
+        return;
+      }
+      var tags = el.getAttribute('data-branch').split(',').map(function (s) { return s.trim(); });
+      el.style.display = (tags.indexOf(branch) !== -1) ? '' : 'none';
+    });
+  }
+
+  // Restore the visual state of THIS page's own dropdown (each page uses its
+  // own uniquely-named click handler, so we just reuse it by clicking the
+  // matching option programmatically).
+  function syncDropdownVisual(branch) {
+    var options = document.querySelectorAll('.loc-option');
+    for (var i = 0; i < options.length; i++) {
+      var text = options[i].textContent.replace(/\s+/g, ' ').trim();
+      if (text === branch) {
+        if (!options[i].classList.contains('selected')) {
+          options[i].click();
+        }
+        return;
+      }
+    }
+  }
+
+  window.applyGlobalBranch = function (branch, opts) {
+    opts = opts || {};
+    if (CANON.indexOf(branch) === -1) branch = 'Head Office';
+    saveBranch(branch);
+    if (!opts.skipVisualSync) syncDropdownVisual(branch);
+    applyMillFilterSelect(branch);
+    applyDataBranchTags(branch);
+    document.dispatchEvent(new CustomEvent('branchchange', { detail: { branch: branch } }));
+  };
+
+  // Wire up every loc-option so a real click also persists + filters
+  // (in addition to whatever the page's own onclick already does).
+  document.addEventListener('click', function (e) {
+    var opt = e.target.closest ? e.target.closest('.loc-option') : null;
+    if (!opt) return;
+    var branch = opt.textContent.replace(/\s+/g, ' ').trim();
+    if (CANON.indexOf(branch) === -1) return;
+    saveBranch(branch);
+    applyMillFilterSelect(branch);
+    applyDataBranchTags(branch);
+    document.dispatchEvent(new CustomEvent('branchchange', { detail: { branch: branch } }));
+  });
+
+  // This script runs right before the closing body tag, so the DOM (including any
+  // page-specific renderTable() calls already triggered above it) is ready.
+  // Restore whatever branch was selected elsewhere in the app.
+  window.applyGlobalBranch(getSavedBranch());
+})();
+</script>
+</body>
+</html>

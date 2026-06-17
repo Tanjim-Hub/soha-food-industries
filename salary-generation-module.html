@@ -1,0 +1,1891 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Salary Generation — RiceMill ERP</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/lucide@latest/dist/umd/lucide.min.js"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+  :root {
+    --primary:#1a6b3a; --primary-dark:#144f2b; --primary-light:#e8f5ee;
+    --accent:#f59e0b;  --accent-light:#fef3c7;
+    --danger:#dc2626;  --danger-light:#fee2e2;
+    --info:#0ea5e9;    --info-light:#e0f2fe;
+    --purple:#7c3aed;  --purple-light:#ede9fe;
+    --teal:#0d9488;    --teal-light:#ccfbf1;
+    --text:#1e293b; --text-muted:#64748b;
+    --border:#e2e8f0; --bg:#f8fafc; --white:#ffffff;
+    --shadow-sm:0 1px 3px rgba(0,0,0,.08);
+    --shadow:0 4px 16px rgba(0,0,0,.10);
+    --shadow-lg:0 8px 32px rgba(0,0,0,.13);
+    --radius:10px; --radius-sm:6px;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(--text);font-size:14px;line-height:1.6;}
+
+  /* ── SIDEBAR ── */
+  .menu-group-title{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.35);font-weight:600;}
+  .menu-item{display:flex;align-items:center;gap:10px;padding:9px 18px;font-size:13px;color:rgba(255,255,255,.65);cursor:pointer;transition:all .18s ease;text-decoration:none;border-right:3px solid transparent;}
+  .menu-item:hover{background:rgba(255,255,255,.08);color:#fff;}
+  .menu-item.active-item{background:rgba(255,255,255,.13);color:#fff;border-right-color:#D9A441;}
+  .menu-item i,.menu-item svg{width:16px;height:16px;flex-shrink:0;}
+  .menu-item .badge{margin-left:auto;background:#D9A441;color:#fff;font-size:10px;padding:1px 6px;border-radius:99px;font-weight:600;}
+  .new-pill-sb{font-size:9.5px;font-weight:700;letter-spacing:.06em;color:#F0CE89;background:rgba(240,206,137,.15);border-radius:999px;padding:1px 8px;margin-left:6px;}
+
+  .loc-dropdown{position:relative;display:block;}
+  .loc-trigger{display:flex;align-items:center;padding:9px 16px 9px 14px;border-radius:10px;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.18);cursor:pointer;transition:.15s;justify-content:space-between;}
+  .loc-trigger:hover{background:rgba(255,255,255,.16);}
+  .loc-trigger-left{display:flex;align-items:center;gap:9px;}
+  .loc-trigger-dot{width:8px;height:8px;border-radius:999px;background:#F0CE89;flex-shrink:0;}
+  .loc-trigger-name{font-size:13px;font-weight:600;color:#fff;}
+  .loc-trigger-chevron{width:14px;height:14px;color:rgba(255,255,255,.55);transition:transform .2s;flex-shrink:0;}
+  .loc-dropdown.open .loc-trigger-chevron{transform:rotate(180deg);}
+  .loc-menu{position:absolute;top:calc(100% + 6px);left:0;right:0;background:#fff;border-radius:10px;border:1px solid #E8E3D8;box-shadow:0 8px 24px rgba(0,0,0,.13);padding:6px;z-index:999;opacity:0;pointer-events:none;transform:translateY(-6px);transition:opacity .18s,transform .18s;}
+  .loc-dropdown.open .loc-menu{opacity:1;pointer-events:all;transform:translateY(0);}
+  .loc-option{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:7px;cursor:pointer;font-size:13px;font-weight:500;color:#4A463E;transition:.13s;}
+  .loc-option:hover{background:#EAF1E7;color:#2F5233;}
+  .loc-option.selected{background:#2F5233;color:#fff;font-weight:600;}
+  .loc-option .opt-dot{width:7px;height:7px;border-radius:999px;background:#C9C2AE;flex-shrink:0;}
+  .loc-option.selected .opt-dot{background:#F0CE89;}
+  .loc-option .opt-check{margin-left:auto;width:14px;height:14px;opacity:0;}
+  .loc-option.selected .opt-check{opacity:1;}
+
+  .sidebar-user{padding:14px 18px;border-top:1px solid rgba(255,255,255,.1);display:flex;align-items:center;gap:11px;}
+  .sidebar-user-avatar{width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;font-weight:700;color:#fff;font-size:13px;flex-shrink:0;}
+  .sidebar-user-name{font-size:13px;font-weight:600;color:#fff;}
+  .sidebar-user-role{font-size:11px;color:rgba(255,255,255,.45);margin-top:1px;}
+  .sidebar-user-logout{margin-left:auto;color:rgba(255,255,255,.35);flex-shrink:0;cursor:pointer;padding:6px;border-radius:6px;transition:background .15s,color .15s;}
+  .sidebar-user-logout:hover{background:rgba(255,255,255,.1);color:#fff;}
+  .sidebar-user-logout svg{width:16px;height:16px;}
+  .sidebar-copyright{padding:10px 14px;border-top:1px solid rgba(255,255,255,.07);background:rgba(0,0,0,.15);text-align:center;}
+  .sidebar-copyright p{font-size:10px;color:rgba(255,255,255,.28);line-height:1.7;}
+  .sidebar-copyright .dev-name{font-weight:600;color:rgba(255,255,255,.55);}
+  #sg-nav::-webkit-scrollbar{width:0;}
+
+  /* ── TOPBAR ── */
+  .topbar{position:fixed;left:300px;right:0;top:0;height:58px;background:var(--white);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 24px;gap:14px;z-index:90;box-shadow:var(--shadow-sm);}
+  .topbar-breadcrumb{flex:1;display:flex;align-items:center;gap:6px;}
+  .topbar-breadcrumb span{color:var(--text-muted);font-size:13px;}
+  .topbar-breadcrumb .current{color:var(--text);font-weight:600;}
+  .topbar-quick{display:flex;gap:8px;}
+  .btn-quick{display:flex;align-items:center;gap:6px;padding:7px 13px;border-radius:var(--radius-sm);font-size:12.5px;font-weight:500;cursor:pointer;border:1px solid var(--border);background:var(--white);color:var(--text-muted);transition:all .16s;font-family:'Plus Jakarta Sans',sans-serif;}
+  .btn-quick:hover{background:var(--bg);color:var(--text);}
+  .btn-quick.green{background:var(--primary);color:#fff;border-color:var(--primary);}
+  .btn-quick.green:hover{background:var(--primary-dark);}
+  .topbar-user{display:flex;align-items:center;gap:10px;cursor:pointer;}
+  .topbar-user .avatar{width:34px;height:34px;border-radius:50%;background:var(--primary-light);display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--primary);font-size:13px;}
+
+  /* ── MAIN ── */
+  .main{margin-left:300px;padding-top:58px;min-height:100vh;}
+  .page-body{padding:24px;}
+
+  /* ── STATS ── */
+  .stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:22px;}
+  .stat-card{background:var(--white);border-radius:var(--radius);padding:18px 20px;box-shadow:var(--shadow-sm);border:1px solid var(--border);display:flex;align-items:center;gap:14px;}
+  .stat-icon{width:44px;height:44px;border-radius:var(--radius-sm);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+  .stat-icon.green{background:var(--primary-light);}  .stat-icon.green svg{color:var(--primary);}
+  .stat-icon.amber{background:var(--accent-light);}   .stat-icon.amber svg{color:var(--accent);}
+  .stat-icon.blue{background:var(--info-light);}      .stat-icon.blue svg{color:var(--info);}
+  .stat-icon.red{background:var(--danger-light);}     .stat-icon.red svg{color:var(--danger);}
+  .stat-icon.purple{background:var(--purple-light);}  .stat-icon.purple svg{color:var(--purple);}
+  .stat-icon.teal{background:var(--teal-light);}      .stat-icon.teal svg{color:var(--teal);}
+  .stat-icon svg{width:22px;height:22px;}
+  .stat-val{font-size:22px;font-weight:700;color:var(--text);line-height:1.1;}
+  .stat-lbl{font-size:12px;color:var(--text-muted);margin-top:2px;}
+
+  /* ── MONTH SELECTOR ── */
+  .month-selector{background:var(--white);border-radius:var(--radius);padding:14px 20px;box-shadow:var(--shadow-sm);border:1px solid var(--border);margin-bottom:16px;display:flex;align-items:center;gap:16px;flex-wrap:wrap;}
+  .month-btn{width:34px;height:34px;display:flex;align-items:center;justify-content:center;border-radius:var(--radius-sm);cursor:pointer;border:1px solid var(--border);background:var(--white);transition:all .15s;}
+  .month-btn:hover{background:var(--primary-light);border-color:var(--primary);}
+  .month-btn svg{width:16px;height:16px;color:var(--text-muted);}
+  .month-label{font-size:16px;font-weight:700;color:var(--text);}
+  .month-type-toggle{display:flex;gap:4px;margin-left:auto;background:var(--bg);border-radius:var(--radius-sm);padding:3px;}
+  .type-btn{padding:6px 14px;border-radius:6px;font-size:12.5px;font-weight:600;cursor:pointer;border:none;background:transparent;color:var(--text-muted);font-family:'Plus Jakarta Sans',sans-serif;transition:all .15s;}
+  .type-btn.active{background:var(--white);color:var(--primary);box-shadow:var(--shadow-sm);}
+
+  /* ── TOOLBAR ── */
+  .toolbar{background:var(--white);border-radius:var(--radius);padding:14px 18px;box-shadow:var(--shadow-sm);border:1px solid var(--border);margin-bottom:16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;}
+  .search-box{position:relative;flex:1;min-width:220px;}
+  .search-box input{width:100%;padding:8px 12px 8px 36px;border:1px solid var(--border);border-radius:var(--radius-sm);font-size:13.5px;outline:none;transition:border .16s;background:var(--bg);font-family:'Plus Jakarta Sans',sans-serif;}
+  .search-box input:focus{border-color:var(--primary);background:#fff;}
+  .search-box svg{position:absolute;left:10px;top:50%;transform:translateY(-50%);width:16px;height:16px;color:var(--text-muted);}
+  .filter-group{display:flex;gap:8px;align-items:center;}
+  select{padding:8px 12px;border:1px solid var(--border);border-radius:var(--radius-sm);font-size:13px;outline:none;background:var(--bg);color:var(--text);cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;}
+  select:focus{border-color:var(--primary);}
+
+  /* ── BUTTONS ── */
+  .btn{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:var(--radius-sm);font-size:13px;font-weight:500;cursor:pointer;border:none;transition:all .16s;white-space:nowrap;font-family:'Plus Jakarta Sans',sans-serif;}
+  .btn svg{width:15px;height:15px;}
+  .btn-primary{background:var(--primary);color:#fff;}  .btn-primary:hover{background:var(--primary-dark);}
+  .btn-outline{background:var(--white);color:var(--text);border:1px solid var(--border);}  .btn-outline:hover{background:var(--bg);}
+  .btn-danger{background:var(--danger);color:#fff;}  .btn-danger:hover{background:#b91c1c;}
+  .btn-amber{background:var(--accent);color:#fff;}   .btn-amber:hover{background:#d97706;}
+  .btn-sm{padding:5px 10px;font-size:12px;}
+
+  /* ── TABLE CARD ── */
+  .card{background:var(--white);border-radius:var(--radius);box-shadow:var(--shadow-sm);border:1px solid var(--border);overflow:hidden;}
+  .card-header{padding:14px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+  .card-title{font-size:14.5px;font-weight:600;color:var(--text);}
+  .card-meta{font-size:12.5px;color:var(--text-muted);}
+  .table-wrap{overflow-x:auto;width:100%;}
+  table{width:100%;border-collapse:collapse;min-width:1060px;}
+  thead th{padding:11px 14px;text-align:left;background:var(--bg);font-size:12px;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:.5px;border-bottom:1px solid var(--border);white-space:nowrap;}
+  tbody td{padding:11px 14px;border-bottom:1px solid var(--border);font-size:13.5px;vertical-align:middle;}
+  tbody tr:last-child td{border-bottom:none;}
+  tbody tr:hover{background:#fafbfc;}
+
+  /* row badges */
+  .emp-name{font-weight:600;color:var(--text);}
+  .emp-id{font-size:11px;color:var(--text-muted);font-family:monospace;margin-top:1px;}
+  .dept-badge{display:inline-block;padding:2px 9px;border-radius:99px;font-size:11.5px;font-weight:500;background:var(--bg);color:var(--text-muted);border:1px solid var(--border);}
+
+  .pay-status{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:99px;font-size:11.5px;font-weight:600;}
+  .pay-paid    {background:#dcfce7;color:#15803d;}
+  .pay-unpaid  {background:#fee2e2;color:#991b1b;}
+  .pay-partial {background:#fef9c3;color:#a16207;}
+  .pay-pending {background:#dbeafe;color:#1d4ed8;}
+  .pay-dot{width:6px;height:6px;border-radius:50%;}
+  .pay-paid    .pay-dot{background:#16a34a;}
+  .pay-unpaid  .pay-dot{background:#dc2626;}
+  .pay-partial .pay-dot{background:#ca8a04;}
+  .pay-pending .pay-dot{background:#2563eb;}
+
+  .sal-type{display:inline-block;padding:2px 9px;border-radius:99px;font-size:11px;font-weight:600;}
+  .sal-monthly{background:var(--primary-light);color:var(--primary);}
+  .sal-hourly {background:var(--teal-light);color:var(--teal);}
+
+  .action-btns{display:flex;gap:6px;}
+  .icon-btn{width:30px;height:30px;display:flex;align-items:center;justify-content:center;border-radius:var(--radius-sm);cursor:pointer;border:1px solid var(--border);background:var(--white);transition:all .16s;}
+  .icon-btn svg{width:14px;height:14px;}
+  .icon-btn.view    svg{color:var(--info);}
+  .icon-btn.edit    svg{color:var(--accent);}
+  .icon-btn.pay     svg{color:var(--primary);}
+  .icon-btn.slip    svg{color:var(--purple);}
+  .icon-btn.delete  svg{color:var(--danger);}
+  .icon-btn.view:hover   {background:var(--info-light);   border-color:var(--info);}
+  .icon-btn.edit:hover   {background:var(--accent-light); border-color:var(--accent);}
+  .icon-btn.pay:hover    {background:var(--primary-light);border-color:var(--primary);}
+  .icon-btn.slip:hover   {background:var(--purple-light); border-color:var(--purple);}
+  .icon-btn.delete:hover {background:var(--danger-light); border-color:var(--danger);}
+
+  /* ── PAGINATION ── */
+  .pagination{display:flex;align-items:center;justify-content:space-between;padding:14px 20px;border-top:1px solid var(--border);}
+  .pagination-info{font-size:13px;color:var(--text-muted);}
+  .pagination-btns{display:flex;gap:4px;}
+  .pg-btn{width:32px;height:32px;display:flex;align-items:center;justify-content:center;border-radius:var(--radius-sm);cursor:pointer;border:1px solid var(--border);font-size:13px;background:var(--white);color:var(--text);transition:all .15s;}
+  .pg-btn:hover{background:var(--bg);}
+  .pg-btn.active{background:var(--primary);color:#fff;border-color:var(--primary);}
+
+  /* ── MODAL ── */
+  .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:200;display:flex;align-items:center;justify-content:center;padding:20px;opacity:0;pointer-events:none;transition:opacity .2s;overflow-y:auto;}
+  .modal-overlay.open{opacity:1;pointer-events:all;}
+  .modal{background:var(--white);border-radius:12px;width:calc(100% - 40px);max-width:700px;max-height:92vh;display:flex;flex-direction:column;box-shadow:var(--shadow-lg);transform:scale(.96);transition:transform .2s;margin:auto;}
+  .modal-overlay.open .modal{transform:scale(1);}
+  .modal-header{padding:18px 22px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+  .modal-title{font-size:16px;font-weight:700;color:var(--text);}
+  .modal-close{width:32px;height:32px;display:flex;align-items:center;justify-content:center;border-radius:50%;cursor:pointer;border:none;background:var(--bg);transition:background .15s;}
+  .modal-close:hover{background:var(--danger-light);}
+  .modal-close svg{width:16px;height:16px;color:var(--text-muted);}
+  .modal-body{padding:22px;overflow-y:auto;flex:1;}
+  .modal-footer{padding:14px 22px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:10px;}
+
+  /* ── FORM ── */
+  .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+  .form-group{display:flex;flex-direction:column;gap:5px;}
+  .form-group.full{grid-column:1/-1;}
+  label{font-size:12.5px;font-weight:600;color:var(--text-muted);}
+  label .req{color:var(--danger);}
+  .form-control{padding:9px 12px;border:1px solid var(--border);border-radius:var(--radius-sm);font-size:13.5px;outline:none;transition:all .16s;background:var(--white);color:var(--text);font-family:'Plus Jakarta Sans',sans-serif;}
+  .form-control:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(26,107,58,.1);}
+  .form-control.error{border-color:var(--danger);}
+  .form-hint{font-size:11.5px;color:var(--text-muted);}
+  .form-section-title{font-size:13px;font-weight:700;color:var(--primary);margin:6px 0 12px;padding-bottom:8px;border-bottom:2px solid var(--primary-light);grid-column:1/-1;display:flex;align-items:center;gap:8px;}
+  .form-section-title svg{width:16px;height:16px;}
+
+  /* salary breakdown table in modal */
+  .sal-table{width:100%;border-collapse:collapse;font-size:13px;}
+  .sal-table th{padding:9px 10px;background:var(--bg);font-weight:600;color:var(--text-muted);font-size:11.5px;text-transform:uppercase;border-bottom:1px solid var(--border);}
+  .sal-table td{padding:9px 10px;border-bottom:1px solid var(--border);}
+  .sal-table tr:last-child td{border-bottom:none;}
+  .sal-total{background:var(--primary-light);font-weight:700;color:var(--primary);}
+  .sal-deduct{background:var(--danger-light);font-weight:700;color:var(--danger);}
+  .sal-net{background:var(--primary);color:#fff;font-size:14px;font-weight:700;}
+  .sal-net td{padding:11px 10px;}
+
+  /* ── DRAWER ── */
+  .drawer-overlay{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:200;opacity:0;pointer-events:none;transition:opacity .2s;}
+  .drawer-overlay.open{opacity:1;pointer-events:all;}
+  .drawer{position:fixed;right:0;top:0;bottom:0;width:440px;background:var(--white);z-index:201;display:flex;flex-direction:column;box-shadow:-8px 0 40px rgba(0,0,0,.15);transform:translateX(100%);transition:transform .25s cubic-bezier(.4,0,.2,1);}
+  .drawer-overlay.open .drawer{transform:translateX(0);}
+  .drawer-header{padding:18px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+  .drawer-body{flex:1;overflow-y:auto;padding:20px;}
+  .drawer-footer{padding:14px 20px;border-top:1px solid var(--border);display:flex;gap:10px;}
+
+  .emp-profile{display:flex;align-items:center;gap:16px;padding:18px;background:var(--primary-light);border-radius:var(--radius);margin-bottom:20px;}
+  .emp-avatar{width:54px;height:54px;border-radius:50%;background:var(--primary);display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700;color:#fff;flex-shrink:0;}
+  .emp-profile-name{font-size:16px;font-weight:700;}
+  .emp-profile-id{font-size:12px;color:var(--text-muted);font-family:monospace;margin-top:2px;}
+  .emp-profile-badges{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap;}
+
+  .info-section{margin-bottom:20px;}
+  .info-section-title{font-size:12px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:.6px;margin-bottom:12px;}
+  .info-row{display:flex;align-items:flex-start;gap:10px;padding:9px 0;border-bottom:1px solid var(--border);font-size:13.5px;}
+  .info-row:last-child{border-bottom:none;}
+  .info-label{color:var(--text-muted);min-width:140px;flex-shrink:0;}
+  .info-value{font-weight:500;color:var(--text);}
+
+  .ledger-mini{background:var(--bg);border-radius:var(--radius-sm);padding:14px;margin-top:4px;}
+  .ledger-row{display:flex;justify-content:space-between;align-items:center;padding:7px 0;font-size:13px;border-bottom:1px solid var(--border);}
+  .ledger-row:last-child{border-bottom:none;}
+  .ledger-total{display:flex;justify-content:space-between;align-items:center;padding:10px 0 0;font-size:15px;font-weight:700;color:var(--primary);}
+
+  /* salary slip preview */
+  .slip-wrap{background:#fff;border:1px solid var(--border);border-radius:var(--radius-sm);padding:24px;font-size:13px;}
+  .slip-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:18px;padding-bottom:14px;border-bottom:2px solid var(--primary);}
+  .slip-company{font-family:'Fraunces',serif;font-size:18px;font-weight:700;color:var(--primary);}
+  .slip-title{font-size:13px;font-weight:600;color:var(--text-muted);margin-top:3px;}
+  .slip-month{text-align:right;font-size:12px;color:var(--text-muted);}
+  .slip-month strong{font-size:16px;color:var(--text);display:block;}
+  .slip-emp{display:flex;gap:30px;margin-bottom:18px;padding:12px 14px;background:var(--bg);border-radius:var(--radius-sm);}
+  .slip-emp-item{font-size:12.5px;}
+  .slip-emp-item strong{display:block;font-size:13.5px;color:var(--text);}
+  .slip-row{display:flex;justify-content:space-between;padding:7px 0;font-size:13px;border-bottom:1px solid var(--border);}
+  .slip-row:last-child{border-bottom:none;}
+  .slip-section-hdr{font-size:11.5px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:.5px;padding:10px 0 6px;}
+  .slip-net{display:flex;justify-content:space-between;padding:12px 14px;background:var(--primary);color:#fff;border-radius:var(--radius-sm);margin-top:12px;font-size:15px;font-weight:700;}
+  .slip-signatures{display:flex;justify-content:space-between;margin-top:24px;padding-top:12px;border-top:1px dashed var(--border);font-size:11.5px;color:var(--text-muted);text-align:center;}
+  .slip-sig{display:flex;flex-direction:column;align-items:center;gap:3px;}
+  .slip-sig-line{width:100px;height:1px;background:var(--text-muted);margin-bottom:4px;}
+
+  /* bulk generate */
+  .gen-progress{height:8px;background:var(--border);border-radius:99px;overflow:hidden;margin-top:12px;}
+  .gen-progress-bar{height:100%;width:0%;background:var(--primary);border-radius:99px;transition:width .4s ease;}
+
+  /* confirm */
+  .confirm-modal{background:var(--white);border-radius:12px;width:calc(100% - 40px);max-width:420px;padding:28px;box-shadow:var(--shadow-lg);text-align:center;transform:scale(.94);transition:transform .2s;margin:auto;}
+  .modal-overlay.open .confirm-modal{transform:scale(1);}
+  .confirm-icon{width:56px;height:56px;border-radius:50%;background:var(--danger-light);margin:0 auto 16px;display:flex;align-items:center;justify-content:center;}
+  .confirm-icon svg{width:28px;height:28px;color:var(--danger);}
+  .confirm-title{font-size:17px;font-weight:700;margin-bottom:8px;}
+  .confirm-msg{font-size:13.5px;color:var(--text-muted);margin-bottom:22px;line-height:1.6;}
+  .confirm-btns{display:flex;gap:10px;justify-content:center;}
+
+  /* toast */
+  .toast-container{position:fixed;bottom:24px;right:24px;z-index:999;display:flex;flex-direction:column;gap:8px;}
+  .toast{display:flex;align-items:center;gap:12px;padding:13px 18px;border-radius:var(--radius);background:var(--white);box-shadow:var(--shadow);border:1px solid var(--border);min-width:280px;animation:slideIn .3s ease-out;}
+  @keyframes slideIn{from{transform:translateX(40px);opacity:0}to{transform:none;opacity:1}}
+  .toast.success{border-left:4px solid var(--primary);}
+  .toast.error{border-left:4px solid var(--danger);}
+  .toast.warning{border-left:4px solid var(--accent);}
+  .toast-icon svg{width:18px;height:18px;}
+  .toast.success .toast-icon svg{color:var(--primary);}
+  .toast.error   .toast-icon svg{color:var(--danger);}
+  .toast.warning .toast-icon svg{color:var(--accent);}
+  .toast-text{font-size:13.5px;font-weight:500;flex:1;}
+
+  /* logout */
+  .logout-overlay{position:fixed;inset:0;background:rgba(0,0,0,.50);z-index:9999;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .22s ease;}
+  .logout-overlay.open{opacity:1;pointer-events:all;}
+  .logout-modal{background:#fff;border-radius:20px;width:100%;max-width:400px;padding:36px 32px 28px;box-shadow:0 24px 60px rgba(0,0,0,.20);transform:scale(.92) translateY(12px);transition:transform .25s cubic-bezier(.34,1.56,.64,1),opacity .22s ease;opacity:0;text-align:center;font-family:'Plus Jakarta Sans',sans-serif;}
+  .logout-overlay.open .logout-modal{transform:scale(1) translateY(0);opacity:1;}
+  .logout-modal-icon{width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,#fee2e2,#fecaca);display:flex;align-items:center;justify-content:center;margin:0 auto 20px;}
+  .logout-modal-icon svg{width:30px;height:30px;color:#dc2626;}
+  .logout-modal h3{font-size:20px;font-weight:700;color:var(--text);margin-bottom:8px;}
+  .logout-modal p{font-size:13.5px;color:var(--text-muted);line-height:1.6;margin-bottom:28px;}
+  .logout-modal-btns{display:flex;gap:10px;}
+  .logout-btn-cancel{flex:1;padding:11px 0;border-radius:10px;border:1.5px solid var(--border);background:#fff;font-size:13.5px;font-weight:600;color:var(--text);cursor:pointer;transition:.16s;font-family:'Plus Jakarta Sans',sans-serif;}
+  .logout-btn-cancel:hover{background:var(--primary-light);border-color:var(--primary);color:var(--primary);}
+  .logout-btn-confirm{flex:1;padding:11px 0;border-radius:10px;border:none;background:#dc2626;color:#fff;font-size:13.5px;font-weight:600;cursor:pointer;transition:.16s;font-family:'Plus Jakarta Sans',sans-serif;display:flex;align-items:center;justify-content:center;gap:7px;}
+  .logout-btn-confirm:hover{background:#b91c1c;}
+  .logout-btn-confirm svg{width:15px;height:15px;}
+  @media print{aside,.topbar,.toolbar,.month-selector,.action-btns,.pagination,.modal-overlay,.drawer-overlay,.toast-container,.logout-overlay{display:none!important;}.main{margin-left:0!important;padding-top:0!important;}.card{box-shadow:none;border:1px solid #ccc;}}
+
+  /* ── COMPLAINT FLOATING BTN ── */
+  #complaintFab {
+    position: fixed; bottom: 28px; right: 28px; z-index: 8000;
+    width: 52px; height: 52px; border-radius: 50%;
+    background: var(--primary); color: #fff; border: none; cursor: pointer;
+    box-shadow: 0 6px 24px rgba(26,107,58,.35);
+    display: flex; align-items: center; justify-content: center;
+    transition: all .2s; font-family: 'Plus Jakarta Sans', sans-serif;
+  }
+  #complaintFab:hover { background: var(--primary-dark); transform: scale(1.1); }
+  #complaintFab svg { width: 22px; height: 22px; }
+  #fabTooltip {
+    position: fixed; bottom: 90px; right: 28px; z-index: 8001;
+    background: var(--text); color: #fff; font-size: 12px; font-weight: 600;
+    padding: 5px 12px; border-radius: 8px; white-space: nowrap;
+    opacity: 0; pointer-events: none; transition: opacity .2s;
+  }
+  #complaintFab:hover + #fabTooltip,
+  #fabTooltip:hover { opacity: 1; }
+
+  /* ── COMPLAINT OVERLAY ── */
+  .cm-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,.48);
+    backdrop-filter: blur(3px); z-index: 9000;
+    display: flex; align-items: center; justify-content: center; padding: 20px;
+    opacity: 0; pointer-events: none; transition: opacity .22s;
+  }
+  .cm-overlay.open { opacity: 1; pointer-events: all; }
+  .cm-box {
+    background: #fff; border-radius: 18px; width: 100%; max-width: 540px;
+    max-height: 92vh; display: flex; flex-direction: column;
+    box-shadow: 0 24px 60px rgba(0,0,0,.20);
+    transform: scale(.94) translateY(10px);
+    transition: transform .26s cubic-bezier(.34,1.56,.64,1), opacity .22s;
+    opacity: 0;
+  }
+  .cm-overlay.open .cm-box { transform: scale(1) translateY(0); opacity: 1; }
+  .cm-head {
+    padding: 18px 22px 16px; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .cm-head-left { display: flex; align-items: center; gap: 11px; }
+  .cm-head-icon {
+    width: 36px; height: 36px; border-radius: 10px;
+    background: var(--primary-light); display: flex; align-items: center; justify-content: center;
+  }
+  .cm-head-icon svg { width: 18px; height: 18px; color: var(--primary); }
+  .cm-head-title { font-size: 15px; font-weight: 700; color: var(--text); }
+  .cm-head-sub { font-size: 11.5px; color: var(--text-muted); margin-top: 1px; }
+  .cm-close {
+    width: 30px; height: 30px; border-radius: 50%; border: none;
+    background: var(--bg); cursor: pointer; display: flex; align-items: center; justify-content: center;
+    transition: background .15s;
+  }
+  .cm-close:hover { background: var(--danger-light); }
+  .cm-close svg { width: 14px; height: 14px; color: var(--text-muted); }
+  .cm-body { padding: 20px 22px; overflow-y: auto; flex: 1; }
+  .cm-foot {
+    padding: 14px 22px; border-top: 1px solid var(--border);
+    display: flex; justify-content: flex-end; gap: 10px;
+  }
+  .cm-btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 9px 18px; border-radius: 9px;
+    font-size: 13px; font-weight: 600; cursor: pointer;
+    border: none; transition: all .16s;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+  }
+  .cm-btn svg { width: 14px; height: 14px; }
+  .cm-btn-cancel { background: var(--bg); color: var(--text); border: 1px solid var(--border); }
+  .cm-btn-cancel:hover { background: var(--border); }
+  .cm-btn-submit { background: var(--primary); color: #fff; box-shadow: 0 4px 14px rgba(26,107,58,.22); }
+  .cm-btn-submit:hover { background: var(--primary-dark); }
+  .cm-fg { display: flex; flex-direction: column; gap: 5px; margin-bottom: 14px; }
+  .cm-label { font-size: 12px; font-weight: 600; color: var(--text-muted); }
+  .cm-label .req { color: var(--danger); }
+  .cm-input, .cm-select, .cm-textarea {
+    padding: 9px 12px; border: 1.5px solid var(--border); border-radius: 9px;
+    font-size: 13.5px; outline: none; transition: all .15s;
+    background: #fff; color: var(--text); font-family: 'Plus Jakarta Sans', sans-serif; width: 100%;
+  }
+  .cm-input:focus, .cm-select:focus, .cm-textarea:focus {
+    border-color: var(--primary); box-shadow: 0 0 0 3px rgba(26,107,58,.10);
+  }
+  .cm-input.err, .cm-select.err, .cm-textarea.err { border-color: var(--danger); }
+  .cm-textarea { resize: vertical; min-height: 90px; }
+  .cm-err { font-size: 11.5px; color: var(--danger); display: none; margin-top: 3px; }
+  .cm-err.show { display: block; }
+  .cm-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .cm-full { grid-column: 1 / -1; }
+  .cm-priority-row { display: flex; gap: 8px; }
+  .cm-prio {
+    flex: 1; display: flex; align-items: center; gap: 6px;
+    padding: 8px 12px; border-radius: 9px; border: 1.5px solid var(--border);
+    cursor: pointer; font-size: 12.5px; font-weight: 500; transition: all .15s;
+  }
+  .cm-prio.sel { border-color: var(--primary); background: var(--primary-light); }
+  .cm-prio.sel-red { border-color: var(--danger); background: var(--danger-light); }
+  .cm-char { font-size: 11px; color: var(--text-muted); text-align: right; }
+
+  /* success */
+  .cm-success { text-align: center; padding: 10px 0 4px; }
+  .cm-success-ring {
+    width: 72px; height: 72px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--primary), #4C7A52);
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 18px; box-shadow: 0 10px 30px rgba(26,107,58,.28);
+  }
+  @keyframes cmPop { 0%{transform:scale(.4);opacity:0} 70%{transform:scale(1.08)} 100%{transform:scale(1);opacity:1} }
+  .cm-success-ring { animation: cmPop .45s cubic-bezier(.34,1.56,.64,1); }
+  .cm-success-ring svg { width: 32px; height: 32px; color: #fff; }
+  .cm-ticket-box {
+    background: var(--primary-light); border-radius: 10px;
+    padding: 14px 16px; text-align: left; margin: 16px 0;
+  }
+  .cm-ticket-row { display: flex; justify-content: space-between; font-size: 12.5px; padding: 4px 0; }
+  .cm-ticket-label { color: var(--text-muted); }
+  .cm-ticket-val { font-weight: 600; color: var(--text); }
+
+</style>
+</head>
+<body>
+
+<!-- ══ SIDEBAR ══ -->
+<aside style="width:300px;flex-shrink:0;display:flex;flex-direction:column;height:100vh;position:fixed;top:0;left:0;background:#1F3A2C;box-shadow:4px 0 20px rgba(0,0,0,.18);z-index:100;">
+  <div style="padding:28px 24px 20px;border-bottom:1px solid rgba(255,255,255,.1)">
+    <div style="display:flex;align-items:center;gap:12px">
+      <div style="width:44px;height:44px;border-radius:16px;overflow:hidden;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.15);flex-shrink:0;">
+        <img src="logo.png" alt="Logo" style="width:44px;height:44px;object-fit:cover;" onerror="this.style.display='none';document.getElementById('sg-logo-fb').style.display='flex';">
+        <span id="sg-logo-fb" style="display:none;width:100%;height:100%;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:15px;font-family:'Plus Jakarta Sans',sans-serif">SF</span>
+      </div>
+      <div>
+        <p style="font-family:'Fraunces',serif;font-size:16px;font-weight:600;color:#fff;line-height:1.2">Soha Food <span style="color:#F0CE89">Industries</span></p>
+        <p style="font-size:11px;color:rgba(255,255,255,.5);margin-top:2px;letter-spacing:.03em">Rice Mill Management</p>
+      </div>
+    </div>
+  </div>
+
+  <div style="padding:12px 16px;border-bottom:1px solid rgba(255,255,255,.08)">
+    <div class="loc-dropdown" id="sgLocDD">
+      <div class="loc-trigger" onclick="toggleDD()">
+        <div class="loc-trigger-left"><span class="loc-trigger-dot"></span><span class="loc-trigger-name" id="sgLocName">Head Office</span></div>
+        <svg class="loc-trigger-chevron" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+      </div>
+      <div class="loc-menu" id="sgLocMenu">
+        <div class="loc-option selected" onclick="selectLoc(this,'Head Office')"><span class="opt-dot"></span>Head Office<svg class="opt-check" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg></div>
+        <div class="loc-option" onclick="selectLoc(this,'Soha Auto Unit 1')"><span class="opt-dot"></span>Soha Auto Unit 1<svg class="opt-check" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg></div>
+        <div class="loc-option" onclick="selectLoc(this,'Soha Auto Unit 2')"><span class="opt-dot"></span>Soha Auto Unit 2<svg class="opt-check" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg></div>
+        <div class="loc-option" onclick="selectLoc(this,'Vai Vai Auto')"><span class="opt-dot"></span>Vai Vai Auto<svg class="opt-check" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg></div>
+</div>
+    </div>
+  </div>
+
+  <nav style="flex:1;overflow-y:auto;padding:16px 0;" id="sg-nav">
+    <a href="dashboard.html" class="menu-item"><i data-lucide="layout-dashboard"></i> Dashboard</a>
+
+    <p class="menu-group-title" style="padding:20px 18px 4px">Contacts</p>
+    <a href="customer-module.html" class="menu-item"><i data-lucide="users"></i> Customers <span class="badge">248</span></a>
+    <a href="suppliers.html" class="menu-item"><i data-lucide="truck"></i> Suppliers</a>
+    <a href="contact-groups.html" class="menu-item"><i data-lucide="folder-tree"></i> Contact Groups</a>
+
+    <p class="menu-group-title" style="padding:20px 18px 4px">Inventory</p>
+    <a href="item-categories.html" class="menu-item"><i data-lucide="tags"></i> Item Categories</a>
+    <a href="items-module.html" class="menu-item"><i data-lucide="package"></i> Items</a>
+    <a href="units-module.html" class="menu-item"><i data-lucide="ruler"></i> Units</a>
+    <a href="godowns-module.html" class="menu-item"><i data-lucide="warehouse"></i> Godowns</a>
+    <a href="stock-transfer.html" class="menu-item"><i data-lucide="arrow-left-right"></i> Stock Transfer</a>
+    <a href="damage-entry.html" class="menu-item"><i data-lucide="alert-triangle"></i> Damage Entry</a>
+    <a href="stock-adjustment.html" class="menu-item"><i data-lucide="sliders-horizontal"></i> Stock Adjustment</a>
+
+    <p class="menu-group-title" style="padding:20px 18px 4px">Transactions</p>
+    <a href="purchase-module.html" class="menu-item"><i data-lucide="shopping-cart"></i> Purchase</a>
+    <a href="purchase-return.html" class="menu-item"><i data-lucide="undo-2"></i> Purchase Return</a>
+    <a href="sales-module.html" class="menu-item"><i data-lucide="receipt"></i> Sales</a>
+    <a href="sales-orders-module.html" class="menu-item"><i data-lucide="clipboard-list"></i> Sales Orders</a>
+    <a href="sales-return.html" class="menu-item"><i data-lucide="corner-up-left"></i> Sales Return</a>
+    <a href="pos-module.html" class="menu-item"><i data-lucide="store"></i> POS</a>
+    <a href="payments-received-module.html" class="menu-item"><i data-lucide="arrow-down-circle"></i> Payments Received</a>
+    <a href="payments-sent.html" class="menu-item"><i data-lucide="arrow-up-circle"></i> Payments Sent</a>
+    <a href="contra-entry.html" class="menu-item"><i data-lucide="repeat"></i> Contra Entry</a>
+    <a href="journal-entry.html" class="menu-item"><i data-lucide="book-open"></i> Journal Entry</a>
+
+    <p class="menu-group-title" style="padding:20px 18px 4px">Production</p>
+    <a href="working-orders.html" class="menu-item"><i data-lucide="settings-2"></i> Working Orders</a>
+    <a href="finished-product.html" class="menu-item"><i data-lucide="package-check"></i> Finished Products</a>
+    <a href="production-report.html" class="menu-item"><i data-lucide="bar-chart-3"></i> Production Report</a>
+
+    <p class="menu-group-title" style="padding:20px 18px 4px">Rent Milling</p>
+    <a href="rent-purchase.html" class="menu-item"><i data-lucide="log-in"></i> Rent Purchase</a>
+    <a href="rent-sale.html" class="menu-item"><i data-lucide="log-out"></i> Rent Sale</a>
+    <a href="rent-adjustment.html" class="menu-item"><i data-lucide="sliders-horizontal"></i> Rent Adjustment</a>
+    <a href="rent-voucher.html" class="menu-item"><i data-lucide="file-text"></i> Rent Voucher</a>
+    <a href="rent-report.html" class="menu-item"><i data-lucide="bar-chart-2"></i> Rent Report</a>
+
+    <p class="menu-group-title" style="padding:20px 18px 4px">Spare Parts</p>
+    <a href="parts-catalog-module.html" class="menu-item"><i data-lucide="wrench"></i> Parts Catalog</a>
+    <a href="issue-purchase.html" class="menu-item"><i data-lucide="package-plus"></i> Issue / Purchase</a>
+    <a href="maintenance-log.html" class="menu-item"><i data-lucide="wrench"></i> Maintenance Log</a>
+
+    <p class="menu-group-title" style="padding:20px 18px 4px;display:flex;align-items:center">Gate Pass <span class="new-pill-sb">NEW</span></p>
+    <a href="vehicle-entry.html" class="menu-item"><i data-lucide="truck"></i> Vehicle Entry</a>
+    <a href="vehicle-exit.html" class="menu-item"><i data-lucide="log-out"></i> Vehicle Exit</a>
+    <a href="weighbridge.html" class="menu-item"><i data-lucide="scale"></i> Weighbridge</a>
+    <a href="gate-pass-history.html" class="menu-item"><i data-lucide="history"></i> Gate Pass History</a>
+
+    <p class="menu-group-title" style="padding:20px 18px 4px;display:flex;align-items:center">Attendance <span class="new-pill-sb">NEW</span></p>
+    <a href="device-sync.html" class="menu-item"><i data-lucide="fingerprint"></i> Device Sync</a>
+    <a href="daily-attendance-module.html" class="menu-item"><i data-lucide="calendar-check"></i> Daily Attendance</a>
+    <a href="roster.html" class="menu-item"><i data-lucide="calendar-days"></i> Roster</a>
+    <a href="timesheet.html" class="menu-item"><i data-lucide="clock"></i> Timesheet</a>
+
+    <p class="menu-group-title" style="padding:20px 18px 4px">Payroll &amp; HR</p>
+    <a href="departments.html" class="menu-item"><i data-lucide="building-2"></i> Departments</a>
+    <a href="designations.html" class="menu-item"><i data-lucide="id-card"></i> Designations</a>
+    <a href="shifts.html" class="menu-item"><i data-lucide="sun"></i> Shifts</a>
+    <a href="employees.html" class="menu-item"><i data-lucide="user-round"></i> Employees</a>
+    <a href="advance-bonus.html" class="menu-item"><i data-lucide="hand-coins"></i> Advance &amp; Bonus</a>
+    <a href="salary-generation-module.html" class="menu-item active-item"><i data-lucide="wallet"></i> Salary Generation</a>
+    <a href="labour-bills.html" class="menu-item"><i data-lucide="hard-hat"></i> Labour Bills</a>
+
+    <p class="menu-group-title" style="padding:20px 18px 4px">Accounts</p>
+    <a href="chart-of-accounts.html" class="menu-item"><i data-lucide="layers"></i> Chart of Accounts</a>
+    <a href="ledgers.html" class="menu-item"><i data-lucide="book"></i> Ledgers</a>
+    <a href="daybook-module.html" class="menu-item"><i data-lucide="calendar"></i> Day Book</a>
+    <a href="trial-balance.html" class="menu-item"><i data-lucide="scale-3d"></i> Trial Balance</a>
+    <a href="detail-trial-balance.html" class="menu-item"><i data-lucide="file-spreadsheet"></i> Detail Trial Balance</a>
+    <a href="balance-sheet.html" class="menu-item"><i data-lucide="landmark"></i> Balance Sheet</a>
+    <a href="profit-loss-module.html" class="menu-item"><i data-lucide="trending-up"></i> Profit &amp; Loss</a>
+
+    <p class="menu-group-title" style="padding:20px 18px 4px">Reports</p>
+    <a href="stock-report-module.html" class="menu-item"><i data-lucide="boxes"></i> Stock Report</a>
+    <a href="sales-purchase-module.html" class="menu-item"><i data-lucide="line-chart"></i> Sales &amp; Purchase</a>
+    <a href="payroll-report.html" class="menu-item"><i data-lucide="file-bar-chart"></i> Payroll Report</a>
+
+    <p class="menu-group-title" style="padding:20px 18px 4px">Communication</p>
+    <a href="sms-settings.html" class="menu-item"><i data-lucide="message-square"></i> SMS Settings</a>
+    <a href="notifications-module.html" class="menu-item"><i data-lucide="bell"></i> Notifications <span class="badge">12</span></a>
+    <a href="complaint-module.html" class="menu-item"><i data-lucide="ticket"></i> Complaints / Support <span class="badge" id="sidebarOpenCount">3</span></a>
+
+    <p class="menu-group-title" style="padding:20px 18px 4px">Administration</p>
+    <a href="users-roles.html" class="menu-item"><i data-lucide="shield-check"></i> Users &amp; Roles</a>
+    <a href="mills-branches.html" class="menu-item"><i data-lucide="map-pin"></i> Mills &amp; Branches</a>
+    <a href="activity-log.html" class="menu-item"><i data-lucide="activity"></i> Activity Log</a>
+    <a href="system-settings.html" class="menu-item"><i data-lucide="settings"></i> System Settings</a>
+
+    <div style="height:24px"></div>
+  </nav>
+
+  <div class="sidebar-user">
+    <div class="sidebar-user-avatar">SF</div>
+    <div><div class="sidebar-user-name">Soha Food Industries</div><div class="sidebar-user-role">Super Admin</div></div>
+    <div class="sidebar-user-logout" onclick="openLogoutModal()">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+    </div>
+  </div>
+  <div class="sidebar-copyright">
+    <p>Developed by <span class="dev-name">Tanjim Patwary</span><br>
+    Software Version <strong style="color:rgba(255,255,255,.45)">1.0.0</strong> &nbsp;·&nbsp; &copy; <span id="sg-year"></span> All rights reserved</p>
+  </div>
+</aside>
+
+<!-- ══ TOPBAR ══ -->
+<header class="topbar">
+  <nav class="topbar-breadcrumb">
+    <span>Payroll &amp; HR</span>
+    <span>›</span>
+    <span class="current">Salary Generation</span>
+  </nav>
+  <div class="topbar-quick">
+    <button class="btn-quick" onclick="window.print()">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" style="width:14px;height:14px"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+      Print
+    </button>
+    <button class="btn-quick" onclick="exportData()">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" style="width:14px;height:14px"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+      Export
+    </button>
+    <button class="btn-quick" onclick="openBulkGenModal()">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" style="width:14px;height:14px"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+      Generate All
+    </button>
+    <button class="btn-quick green" onclick="openAddModal()">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" style="width:14px;height:14px"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+      Generate Salary
+    </button>
+  </div>
+  <div class="topbar-user">
+    <div class="avatar">SA</div>
+    <div style="display:flex;flex-direction:column">
+      <span style="font-size:13px;font-weight:600">Super Admin</span>
+      <span style="font-size:11px;color:var(--text-muted)">Soha Auto Mill</span>
+    </div>
+  </div>
+</header>
+
+<!-- ══ MAIN ══ -->
+<main class="main">
+  <div class="page-body">
+
+    <!-- Stats -->
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-icon green">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        </div>
+        <div><div class="stat-val" id="s_total">৳ 0</div><div class="stat-lbl">Total Payroll This Month</div></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon amber">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        </div>
+        <div><div class="stat-val" id="s_paid">0</div><div class="stat-lbl">Salaries Paid</div></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon red">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        </div>
+        <div><div class="stat-val" id="s_unpaid">0</div><div class="stat-lbl">Unpaid / Pending</div></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon blue">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+        </div>
+        <div><div class="stat-val" id="s_net">৳ 0</div><div class="stat-lbl">Net Disbursed</div></div>
+      </div>
+    </div>
+
+    <!-- Month Selector -->
+    <div class="month-selector">
+      <button class="month-btn" onclick="changeMonth(-1)">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+      </button>
+      <span class="month-label" id="monthLabel">June 2026</span>
+      <button class="month-btn" onclick="changeMonth(1)">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+      </button>
+      <div class="month-type-toggle">
+        <button class="type-btn active" id="btn-monthly" onclick="switchType('monthly')">Monthly</button>
+        <button class="type-btn" id="btn-hourly" onclick="switchType('hourly')">Hourly</button>
+      </div>
+    </div>
+
+    <!-- Toolbar -->
+    <div class="toolbar">
+      <div class="search-box">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+        <input type="text" placeholder="Search by name, employee ID, department…" id="searchInput" oninput="filterTable()">
+      </div>
+      <div class="filter-group">
+        <select id="deptFilter" onchange="filterTable()">
+          <option value="">All Departments</option>
+          <option value="Mill">Mill Operations</option>
+          <option value="Admin">Admin</option>
+          <option value="Accounts">Accounts</option>
+          <option value="Security">Security</option>
+          <option value="Driver">Driver</option>
+          <option value="Labour">Labour</option>
+        </select>
+        <select id="payFilter" onchange="filterTable()">
+          <option value="">All Status</option>
+          <option value="Paid">Paid</option>
+          <option value="Unpaid">Unpaid</option>
+          <option value="Partial">Partial</option>
+          <option value="Pending">Pending</option>
+        </select>
+        <select id="millFilter" onchange="filterTable()">
+          <option value="">All Mills</option>
+          <option value="Soha Auto Unit 1">Soha Auto Unit 1</option>
+          <option value="Vai Vai Auto">Vai Vai Auto</option>
+          <option value="Soha Auto Unit 2">Soha Auto Unit 2</option>
+        </select>
+      </div>
+      <button class="btn btn-outline" onclick="resetFilters()">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+        Reset
+      </button>
+    </div>
+
+    <!-- Table -->
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">Salary Register — <span id="tableMonth">June 2026</span></div>
+          <div class="card-meta" id="tableCount">Showing all employees</div>
+        </div>
+        <div style="display:flex;gap:8px">
+          <button class="btn btn-outline btn-sm" onclick="markAllPaid()">
+            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            Mark All Paid
+          </button>
+          <button class="btn btn-outline btn-sm" onclick="window.print()">
+            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+            Print
+          </button>
+          <button class="btn btn-outline btn-sm" onclick="exportData()">
+            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+            Excel
+          </button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th onclick="sortBy('name')" style="cursor:pointer">Employee ↕</th>
+              <th>Dept / Type</th>
+              <th>Basic Salary</th>
+              <th>Allowances</th>
+              <th>OT Amount</th>
+              <th>Gross</th>
+              <th>Deductions</th>
+              <th onclick="sortBy('net')" style="cursor:pointer">Net Salary ↕</th>
+              <th>Payment</th>
+              <th>Status</th>
+              <th style="width:130px">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="sgBody"></tbody>
+        </table>
+      </div>
+      <div class="pagination">
+        <div class="pagination-info" id="pageInfo">Showing all employees</div>
+        <div class="pagination-btns">
+          <div class="pg-btn">‹</div>
+          <div class="pg-btn active">1</div>
+          <div class="pg-btn">2</div>
+          <div class="pg-btn">›</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+
+<!-- ══ GENERATE / EDIT MODAL ══ -->
+<div class="modal-overlay" id="addModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="modalTitle">Generate Salary</div>
+      <button class="modal-close" onclick="closeModal('addModal')">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+
+        <div class="form-section-title">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+          Employee &amp; Period
+        </div>
+
+        <div class="form-group">
+          <label>Employee <span class="req">*</span></label>
+          <select class="form-control" id="f_emp" onchange="loadEmpSalary()">
+            <option value="">— Select Employee —</option>
+            <option value="EMP-001">EMP-001 — Md. Rafiqul Islam (Monthly)</option>
+            <option value="EMP-002">EMP-002 — Sumaiya Begum (Monthly)</option>
+            <option value="EMP-003">EMP-003 — Jahangir Alam (Monthly)</option>
+            <option value="EMP-004">EMP-004 — Noor Mia (Monthly)</option>
+            <option value="EMP-005">EMP-005 — Rina Akter (Hourly)</option>
+            <option value="EMP-006">EMP-006 — Abdul Karim (Monthly)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Salary Month <span class="req">*</span></label>
+          <input type="month" class="form-control" id="f_month">
+        </div>
+        <div class="form-group">
+          <label>Salary Type</label>
+          <select class="form-control" id="f_sal_type">
+            <option value="monthly">Monthly</option>
+            <option value="hourly">Hourly</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Working Days</label>
+          <input type="number" class="form-control" id="f_work_days" placeholder="26" min="0" max="31" oninput="calcSalary()">
+          <span class="form-hint">From attendance / timesheet</span>
+        </div>
+        <div class="form-group" id="f_hours_group">
+          <label>Total Hours Worked</label>
+          <input type="number" class="form-control" id="f_hours" placeholder="0" min="0" step="0.5" oninput="calcSalary()">
+          <span class="form-hint">For hourly employees only</span>
+        </div>
+
+        <div class="form-section-title">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          Earnings
+        </div>
+
+        <div class="form-group">
+          <label>Basic Salary (৳)</label>
+          <input type="number" class="form-control" id="f_basic" placeholder="0.00" min="0" step="0.01" oninput="calcSalary()">
+        </div>
+        <div class="form-group">
+          <label>House Rent Allowance (৳)</label>
+          <input type="number" class="form-control" id="f_hra" placeholder="0.00" min="0" step="0.01" oninput="calcSalary()">
+        </div>
+        <div class="form-group">
+          <label>Transport Allowance (৳)</label>
+          <input type="number" class="form-control" id="f_transport" placeholder="0.00" min="0" step="0.01" oninput="calcSalary()">
+        </div>
+        <div class="form-group">
+          <label>Medical Allowance (৳)</label>
+          <input type="number" class="form-control" id="f_medical" placeholder="0.00" min="0" step="0.01" oninput="calcSalary()">
+        </div>
+        <div class="form-group">
+          <label>Overtime Hours</label>
+          <input type="number" class="form-control" id="f_ot_hrs" placeholder="0" min="0" step="0.5" oninput="calcSalary()">
+        </div>
+        <div class="form-group">
+          <label>OT Rate (৳ per hour)</label>
+          <input type="number" class="form-control" id="f_ot_rate" placeholder="0.00" min="0" step="0.01" oninput="calcSalary()">
+        </div>
+        <div class="form-group">
+          <label>Festival Bonus (৳)</label>
+          <input type="number" class="form-control" id="f_bonus" placeholder="0.00" min="0" step="0.01" oninput="calcSalary()">
+        </div>
+        <div class="form-group">
+          <label>Gross Salary (৳)</label>
+          <input type="number" class="form-control" id="f_gross" placeholder="0.00" readonly style="background:#f1f5f9;font-weight:700;color:var(--primary)">
+        </div>
+
+        <div class="form-section-title">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 12H4"/></svg>
+          Deductions
+        </div>
+
+        <div class="form-group">
+          <label>Advance Deduction (৳)</label>
+          <input type="number" class="form-control" id="f_advance" placeholder="0.00" min="0" step="0.01" oninput="calcSalary()">
+          <span class="form-hint">Auto-loaded from employee advance balance</span>
+        </div>
+        <div class="form-group">
+          <label>Absent / Late Deduction (৳)</label>
+          <input type="number" class="form-control" id="f_absent_ded" placeholder="0.00" min="0" step="0.01" oninput="calcSalary()">
+        </div>
+        <div class="form-group">
+          <label>Tax / PF Deduction (৳)</label>
+          <input type="number" class="form-control" id="f_tax" placeholder="0.00" min="0" step="0.01" oninput="calcSalary()">
+        </div>
+        <div class="form-group">
+          <label>Other Deductions (৳)</label>
+          <input type="number" class="form-control" id="f_other_ded" placeholder="0.00" min="0" step="0.01" oninput="calcSalary()">
+        </div>
+        <div class="form-group">
+          <label>Total Deductions (৳)</label>
+          <input type="number" class="form-control" id="f_total_ded" placeholder="0.00" readonly style="background:#fee2e2;font-weight:700;color:var(--danger)">
+        </div>
+        <div class="form-group">
+          <label>Net Salary (৳)</label>
+          <input type="number" class="form-control" id="f_net" placeholder="0.00" readonly style="background:var(--primary);color:#fff;font-weight:700;font-size:15px">
+        </div>
+
+        <div class="form-section-title">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/></svg>
+          Payment Details
+        </div>
+
+        <div class="form-group">
+          <label>Payment Method</label>
+          <select class="form-control" id="f_pay_method">
+            <option value="Cash">Cash</option>
+            <option value="Bank">Bank Transfer</option>
+            <option value="bKash">bKash / Mobile Banking</option>
+            <option value="Cheque">Cheque</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Payment Date</label>
+          <input type="date" class="form-control" id="f_pay_date">
+        </div>
+        <div class="form-group">
+          <label>Bank / Ledger Account</label>
+          <select class="form-control" id="f_ledger">
+            <option value="">— Select Ledger —</option>
+            <option>Cash in Hand</option>
+            <option>Dutch Bangla Bank</option>
+            <option>Islami Bank</option>
+            <option>bKash Business</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Payment Status</label>
+          <select class="form-control" id="f_pay_status">
+            <option value="Paid">Paid</option>
+            <option value="Pending">Pending</option>
+            <option value="Unpaid">Unpaid</option>
+          </select>
+        </div>
+        <div class="form-group full">
+          <label>Remarks</label>
+          <textarea class="form-control" id="f_note" rows="2" placeholder="Optional note…"></textarea>
+        </div>
+
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('addModal')">Cancel</button>
+      <button class="btn btn-outline" onclick="saveSalary('draft')">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"/></svg>
+        Save Draft
+      </button>
+      <button class="btn btn-primary" onclick="saveSalary('confirm')">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+        Generate &amp; Save
+      </button>
+    </div>
+  </div>
+</div>
+
+
+<!-- ══ BULK GENERATE MODAL ══ -->
+<div class="modal-overlay" id="bulkGenModal">
+  <div class="modal" style="max-width:560px">
+    <div class="modal-header">
+      <div class="modal-title">Generate Salary — All Employees</div>
+      <button class="modal-close" onclick="closeModal('bulkGenModal')">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div style="background:var(--info-light);border-radius:var(--radius-sm);padding:13px 16px;margin-bottom:18px;font-size:13px;color:#0369a1;display:flex;gap:10px">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" style="width:18px;height:18px;flex-shrink:0;margin-top:1px"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        <span>This will generate salary slips for all active employees based on their defined salary structure and attendance records for the selected month.</span>
+      </div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Month <span class="req">*</span></label>
+          <input type="month" class="form-control" id="bulk_month">
+        </div>
+        <div class="form-group">
+          <label>Mill / Department</label>
+          <select class="form-control" id="bulk_mill">
+            <option value="all">All Mills</option>
+            <option value="Soha Auto">Soha Auto</option>
+            <option value="Vai Vai">Vai Vai Auto</option>
+            <option value="Dinajpur">Dinajpur Ind.</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Salary Type</label>
+          <select class="form-control" id="bulk_type">
+            <option value="all">Both (Monthly &amp; Hourly)</option>
+            <option value="monthly">Monthly Only</option>
+            <option value="hourly">Hourly Only</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Skip Already Generated</label>
+          <select class="form-control" id="bulk_skip">
+            <option value="1">Yes — Skip existing</option>
+            <option value="0">No — Overwrite all</option>
+          </select>
+        </div>
+      </div>
+      <div id="bulkProgress" style="display:none;margin-top:16px">
+        <div style="display:flex;justify-content:space-between;margin-bottom:6px;font-size:13px;font-weight:600">
+          <span id="bulkStatusText">Processing…</span>
+          <span id="bulkPct">0%</span>
+        </div>
+        <div class="gen-progress"><div class="gen-progress-bar" id="bulkBar"></div></div>
+        <div style="font-size:12px;color:var(--text-muted);margin-top:6px" id="bulkLog">Initializing…</div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('bulkGenModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="startBulkGenerate()">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+        Start Generating
+      </button>
+    </div>
+  </div>
+</div>
+
+
+<!-- ══ PAY NOW MODAL ══ -->
+<div class="modal-overlay" id="payModal">
+  <div class="modal" style="max-width:500px">
+    <div class="modal-header">
+      <div class="modal-title" id="payModalTitle">Record Payment</div>
+      <button class="modal-close" onclick="closeModal('payModal')">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div style="background:var(--primary-light);border-radius:var(--radius-sm);padding:14px 16px;margin-bottom:18px;display:flex;justify-content:space-between;align-items:center">
+        <div>
+          <div style="font-size:14px;font-weight:700" id="pay_emp_name">—</div>
+          <div style="font-size:12px;color:var(--text-muted)" id="pay_emp_month">—</div>
+        </div>
+        <div style="text-align:right">
+          <div style="font-size:20px;font-weight:700;color:var(--primary)" id="pay_net_display">৳ 0</div>
+          <div style="font-size:12px;color:var(--text-muted)">Net Salary</div>
+        </div>
+      </div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Payment Date <span class="req">*</span></label>
+          <input type="date" class="form-control" id="pay_date">
+        </div>
+        <div class="form-group">
+          <label>Amount Paid (৳) <span class="req">*</span></label>
+          <input type="number" class="form-control" id="pay_amount" placeholder="0.00" min="0" step="0.01">
+        </div>
+        <div class="form-group">
+          <label>Payment Method</label>
+          <select class="form-control" id="pay_method">
+            <option>Cash</option>
+            <option>Bank Transfer</option>
+            <option>bKash / Mobile Banking</option>
+            <option>Cheque</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Ref / TxnID</label>
+          <input type="text" class="form-control" id="pay_ref" placeholder="Optional reference">
+        </div>
+        <div class="form-group full">
+          <label>Note</label>
+          <textarea class="form-control" id="pay_note" rows="2" placeholder="Optional note…"></textarea>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('payModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="confirmPay()">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+        Confirm Payment
+      </button>
+    </div>
+  </div>
+</div>
+
+
+<!-- ══ SALARY SLIP MODAL ══ -->
+<div class="modal-overlay" id="slipModal">
+  <div class="modal" style="max-width:580px">
+    <div class="modal-header">
+      <div class="modal-title">Salary Slip</div>
+      <div style="display:flex;gap:8px">
+        <button class="btn btn-outline btn-sm" onclick="window.print()">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" style="width:13px;height:13px"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+          Print
+        </button>
+        <button class="modal-close" onclick="closeModal('slipModal')">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="modal-body" id="slipBody"></div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('slipModal')">Close</button>
+      <button class="btn btn-primary" onclick="showToast('Salary slip sent via SMS','success')">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/></svg>
+        SMS Employee
+      </button>
+    </div>
+  </div>
+</div>
+
+
+<!-- ══ VIEW DRAWER ══ -->
+<div class="drawer-overlay" id="viewDrawer" onclick="handleDrawerBg(event)">
+  <div class="drawer">
+    <div class="drawer-header">
+      <div style="font-size:15px;font-weight:700;color:var(--text)">Salary Details</div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <button class="btn btn-outline btn-sm" id="editFromDrawer">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" style="width:13px;height:13px"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+          Edit
+        </button>
+        <button class="modal-close" onclick="closeDrawer()">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="drawer-body" id="drawerContent"></div>
+    <div class="drawer-footer">
+      <button class="btn btn-outline" style="flex:1" id="drawerSlipBtn">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" style="width:13px;height:13px"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+        View Slip
+      </button>
+      <button class="btn btn-primary" style="flex:1" id="drawerPayBtn">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" style="width:13px;height:13px"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+        Record Payment
+      </button>
+    </div>
+  </div>
+</div>
+
+
+<!-- ══ DELETE MODAL ══ -->
+<div class="modal-overlay" id="deleteModal">
+  <div class="confirm-modal">
+    <div class="confirm-icon">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+    </div>
+    <div class="confirm-title">Delete Salary Record?</div>
+    <div class="confirm-msg" id="deleteMsg"></div>
+    <div class="confirm-btns">
+      <button class="btn btn-outline" onclick="closeModal('deleteModal')">Cancel</button>
+      <button class="btn btn-danger" onclick="confirmDelete()">Yes, Delete</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ TOAST ══ -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- ══ LOGOUT ══ -->
+<div class="logout-overlay" id="logoutOverlay" onclick="handleLogoutBg(event)">
+  <div class="logout-modal">
+    <div class="logout-modal-icon">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+    </div>
+    <h3>Sign Out?</h3>
+    <p>Are you sure you want to sign out?<br>Your current session will be ended.</p>
+    <div class="logout-modal-btns">
+      <button class="logout-btn-cancel" onclick="closeLogoutModal()">Cancel</button>
+      <button class="logout-btn-confirm" onclick="confirmLogout()">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+        Sign Out
+      </button>
+    </div>
+  </div>
+</div>
+
+
+<script>
+// ══ Data ══════════════════════════════════════════════════
+const salaries = [
+  { id:'SAL-2026-0001', empId:'EMP-001', name:'Md. Rafiqul Islam',  avatar:'RI', dept:'Mill',     type:'monthly', basic:12000, hra:3000, transport:1000, medical:500, otHrs:6,  otRate:75, bonus:0,    advance:2000, absentDed:0,   tax:0,   net:14950, payStatus:'Paid',    payMethod:'Cash',   mill:'Soha Auto Unit 1', month:'June 2026' },
+  { id:'SAL-2026-0002', empId:'EMP-002', name:'Sumaiya Begum',      avatar:'SB', dept:'Accounts', type:'monthly', basic:15000, hra:4000, transport:1200, medical:600, otHrs:0,  otRate:0,  bonus:0,    advance:0,    absentDed:500, tax:500, net:19800, payStatus:'Paid',    payMethod:'Bank',   mill:'Soha Auto Unit 2', month:'June 2026' },
+  { id:'SAL-2026-0003', empId:'EMP-003', name:'Jahangir Alam',      avatar:'JA', dept:'Mill',     type:'monthly', basic:14000, hra:3500, transport:1000, medical:500, otHrs:12, otRate:80, bonus:0,    advance:5000, absentDed:0,   tax:0,   net:15960, payStatus:'Partial', payMethod:'Cash',   mill:'Soha Auto Unit 1', month:'June 2026' },
+  { id:'SAL-2026-0004', empId:'EMP-004', name:'Noor Mia',           avatar:'NM', dept:'Security', type:'monthly', basic:9000,  hra:2000, transport:800,  medical:400, otHrs:0,  otRate:0,  bonus:0,    advance:0,    absentDed:0,   tax:0,   net:12200, payStatus:'Unpaid',  payMethod:'Cash',   mill:'Vai Vai Auto',   month:'June 2026' },
+  { id:'SAL-2026-0005', empId:'EMP-005', name:'Rina Akter',         avatar:'RA', dept:'Labour',   type:'hourly',  basic:0,     hra:0,    transport:0,    medical:0,   otHrs:0,  otRate:0,  bonus:0,    advance:500,  absentDed:0,   tax:0,   net:7200,  payStatus:'Unpaid',  payMethod:'Cash',   mill:'Soha Auto Unit 2', month:'June 2026' },
+  { id:'SAL-2026-0006', empId:'EMP-006', name:'Abdul Karim',        avatar:'AK', dept:'Driver',   type:'monthly', basic:11000, hra:2500, transport:2000, medical:400, otHrs:4,  otRate:70, bonus:0,    advance:0,    absentDed:0,   tax:0,   net:16180, payStatus:'Paid',    payMethod:'bKash',  mill:'Soha Auto Unit 1', month:'June 2026' },
+  { id:'SAL-2026-0007', empId:'EMP-007', name:'Saleha Khatun',      avatar:'SK', dept:'Admin',    type:'monthly', basic:13000, hra:3000, transport:1000, medical:500, otHrs:0,  otRate:0,  bonus:5000, advance:0,    absentDed:0,   tax:800, net:21700, payStatus:'Pending', payMethod:'Bank',   mill:'Soha Auto Unit 2', month:'June 2026' },
+  { id:'SAL-2026-0008', empId:'EMP-008', name:'Faruk Hossain',      avatar:'FH', dept:'Mill',     type:'monthly', basic:10000, hra:2500, transport:800,  medical:400, otHrs:8,  otRate:70, bonus:0,    advance:3000, absentDed:400, tax:0,   net:11260, payStatus:'Paid',    payMethod:'Cash',   mill:'Vai Vai Auto',   month:'June 2026' },
+];
+
+let filtered = [...salaries];
+let sortKey = '', sortDir = 1, deletingId = null, payingId = null;
+let currentMonth = { year:2026, month:5 }; // 0-indexed June
+let currentType = 'monthly';
+
+const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+
+// ── Render ─────────────────────────────────────────────────
+function renderTable() {
+  const tbody = document.getElementById('sgBody');
+  tbody.innerHTML = '';
+
+  const pyClass = { Paid:'pay-paid', Unpaid:'pay-unpaid', Partial:'pay-partial', Pending:'pay-pending' };
+
+  filtered.forEach((s, i) => {
+    const gross = s.basic + s.hra + s.transport + s.medical + (s.otHrs * s.otRate) + s.bonus;
+    const ded   = s.advance + s.absentDed + s.tax;
+    const allowances = s.hra + s.transport + s.medical;
+    const otAmt = s.otHrs * s.otRate;
+
+    tbody.innerHTML += `
+    <tr>
+      <td style="color:var(--text-muted);font-size:13px">${i+1}</td>
+      <td>
+        <div style="display:flex;align-items:center;gap:10px">
+          <div style="width:34px;height:34px;border-radius:50%;background:var(--primary);display:flex;align-items:center;justify-content:center;color:#fff;font-size:11px;font-weight:700;flex-shrink:0">${s.avatar}</div>
+          <div>
+            <div class="emp-name">${s.name}</div>
+            <div class="emp-id">${s.empId}</div>
+          </div>
+        </div>
+      </td>
+      <td>
+        <span class="dept-badge">${s.dept}</span><br>
+        <span class="sal-type ${s.type==='monthly'?'sal-monthly':'sal-hourly'}" style="margin-top:3px">${s.type==='monthly'?'Monthly':'Hourly'}</span>
+      </td>
+      <td style="font-weight:600">৳ ${s.basic.toLocaleString()}</td>
+      <td style="color:var(--text-muted)">৳ ${allowances.toLocaleString()}</td>
+      <td>${otAmt>0?`<span style="color:var(--accent);font-weight:600">৳ ${otAmt.toLocaleString()}</span>`:'—'}</td>
+      <td style="font-weight:600">৳ ${gross.toLocaleString()}</td>
+      <td style="color:var(--danger)">${ded>0?`৳ ${ded.toLocaleString()}`:'—'}</td>
+      <td style="font-size:15px;font-weight:700;color:var(--primary)">৳ ${s.net.toLocaleString()}</td>
+      <td style="font-size:12px;color:var(--text-muted)">${s.payMethod}</td>
+      <td><span class="pay-status ${pyClass[s.payStatus]}"><span class="pay-dot"></span>${s.payStatus}</span></td>
+      <td>
+        <div class="action-btns">
+          <div class="icon-btn view"  onclick="viewSalary('${s.id}')"  title="View"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg></div>
+          <div class="icon-btn edit"  onclick="editSalary('${s.id}')"  title="Edit"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg></div>
+          <div class="icon-btn pay"   onclick="openPayModal('${s.id}')" title="Pay Now"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"/></svg></div>
+          <div class="icon-btn slip"  onclick="openSlip('${s.id}')"    title="Salary Slip"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg></div>
+          <div class="icon-btn delete" onclick="deleteSalary('${s.id}')" title="Delete"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg></div>
+        </div>
+      </td>
+    </tr>`;
+  });
+
+  // stats
+  const total   = filtered.reduce((s,r)=>s+r.net,0);
+  const paid    = filtered.filter(r=>r.payStatus==='Paid').length;
+  const unpaid  = filtered.filter(r=>r.payStatus==='Unpaid'||r.payStatus==='Pending').length;
+  const disbursed = filtered.filter(r=>r.payStatus==='Paid').reduce((s,r)=>s+r.net,0);
+  document.getElementById('s_total').textContent  = `৳ ${(total/100000).toFixed(2)}L`;
+  document.getElementById('s_paid').textContent   = paid;
+  document.getElementById('s_unpaid').textContent = unpaid;
+  document.getElementById('s_net').textContent    = `৳ ${(disbursed/1000).toFixed(1)}K`;
+  document.getElementById('tableCount').textContent = `${filtered.length} employee${filtered.length!==1?'s':''}`;
+  document.getElementById('pageInfo').textContent   = `Showing ${filtered.length} of ${salaries.length} employees`;
+}
+
+// ── Filter & Sort ─────────────────────────────────────────
+function filterTable() {
+  const q    = document.getElementById('searchInput').value.toLowerCase();
+  const dept = document.getElementById('deptFilter').value;
+  const pay  = document.getElementById('payFilter').value;
+  const mill = document.getElementById('millFilter').value;
+  filtered = salaries.filter(s => {
+    const mQ    = !q    || s.name.toLowerCase().includes(q) || s.empId.toLowerCase().includes(q) || s.dept.toLowerCase().includes(q);
+    const mDept = !dept || s.dept === dept;
+    const mPay  = !pay  || s.payStatus === pay;
+    const mMill = !mill || s.mill === mill;
+    return mQ && mDept && mPay && mMill;
+  });
+  renderTable();
+}
+function resetFilters() {
+  document.getElementById('searchInput').value = '';
+  ['deptFilter','payFilter','millFilter'].forEach(id=>document.getElementById(id).value='');
+  filtered=[...salaries];
+  renderTable();
+}
+function sortBy(k) {
+  if(sortKey===k) sortDir*=-1; else sortDir=1;
+  sortKey=k;
+  filtered.sort((a,b)=>{
+    if(k==='name') return a.name.localeCompare(b.name)*sortDir;
+    if(k==='net')  return (a.net-b.net)*sortDir;
+    return 0;
+  });
+  renderTable();
+}
+
+// ── Month Navigation ──────────────────────────────────────
+function changeMonth(dir) {
+  currentMonth.month += dir;
+  if(currentMonth.month>11){currentMonth.month=0;currentMonth.year++;}
+  if(currentMonth.month<0) {currentMonth.month=11;currentMonth.year--;}
+  const lbl = `${MONTHS[currentMonth.month]} ${currentMonth.year}`;
+  document.getElementById('monthLabel').textContent  = lbl;
+  document.getElementById('tableMonth').textContent  = lbl;
+}
+function switchType(type) {
+  currentType = type;
+  document.getElementById('btn-monthly').classList.toggle('active', type==='monthly');
+  document.getElementById('btn-hourly').classList.toggle('active',  type==='hourly');
+  const active = type==='hourly' ? salaries.filter(s=>s.type==='hourly') : salaries.filter(s=>s.type==='monthly');
+  filtered = active;
+  renderTable();
+}
+
+// ── Modals ────────────────────────────────────────────────
+function openModal(id)  { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+function openAddModal() {
+  document.getElementById('modalTitle').textContent = 'Generate Salary';
+  const now = new Date();
+  document.getElementById('f_month').value  = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`;
+  document.getElementById('f_pay_date').value = today();
+  document.getElementById('f_work_days').value = '26';
+  ['f_basic','f_hra','f_transport','f_medical','f_ot_hrs','f_ot_rate','f_bonus','f_advance','f_absent_ded','f_tax','f_other_ded','f_gross','f_total_ded','f_net'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+  document.getElementById('f_emp').value = '';
+  openModal('addModal');
+}
+
+function editSalary(id) {
+  const s = salaries.find(x=>x.id===id);
+  document.getElementById('modalTitle').textContent = `Edit Salary — ${s.name}`;
+  document.getElementById('f_basic').value     = s.basic;
+  document.getElementById('f_hra').value       = s.hra;
+  document.getElementById('f_transport').value = s.transport;
+  document.getElementById('f_medical').value   = s.medical;
+  document.getElementById('f_ot_hrs').value    = s.otHrs;
+  document.getElementById('f_ot_rate').value   = s.otRate;
+  document.getElementById('f_bonus').value     = s.bonus;
+  document.getElementById('f_advance').value   = s.advance;
+  document.getElementById('f_absent_ded').value= s.absentDed;
+  document.getElementById('f_tax').value       = s.tax;
+  document.getElementById('f_pay_status').value= s.payStatus;
+  calcSalary();
+  openModal('addModal');
+}
+
+function saveSalary(mode) {
+  const emp = document.getElementById('f_emp').value;
+  const net = document.getElementById('f_net').value;
+  if(!emp && document.getElementById('modalTitle').textContent.includes('Generate')) {
+    showToast('Please select an employee','error'); return;
+  }
+  closeModal('addModal');
+  if(mode==='draft') showToast('Salary record saved as draft','warning');
+  else showToast('Salary generated and saved successfully','success');
+}
+
+function loadEmpSalary() {
+  // auto-fill demo values
+  document.getElementById('f_basic').value     = 12000;
+  document.getElementById('f_hra').value       = 3000;
+  document.getElementById('f_transport').value = 1000;
+  document.getElementById('f_medical').value   = 500;
+  document.getElementById('f_ot_rate').value   = 75;
+  document.getElementById('f_work_days').value = 26;
+  calcSalary();
+}
+
+function calcSalary() {
+  const basic    = +document.getElementById('f_basic').value||0;
+  const hra      = +document.getElementById('f_hra').value||0;
+  const trans    = +document.getElementById('f_transport').value||0;
+  const med      = +document.getElementById('f_medical').value||0;
+  const otHrs    = +document.getElementById('f_ot_hrs').value||0;
+  const otRate   = +document.getElementById('f_ot_rate').value||0;
+  const bonus    = +document.getElementById('f_bonus').value||0;
+  const adv      = +document.getElementById('f_advance').value||0;
+  const absD     = +document.getElementById('f_absent_ded').value||0;
+  const tax      = +document.getElementById('f_tax').value||0;
+  const othD     = +document.getElementById('f_other_ded').value||0;
+  const gross    = basic+hra+trans+med+(otHrs*otRate)+bonus;
+  const totalDed = adv+absD+tax+othD;
+  const net      = Math.max(0,gross-totalDed);
+  document.getElementById('f_gross').value     = gross.toFixed(2);
+  document.getElementById('f_total_ded').value = totalDed.toFixed(2);
+  document.getElementById('f_net').value       = net.toFixed(2);
+}
+
+// ── Pay Modal ─────────────────────────────────────────────
+function openPayModal(id) {
+  const s = salaries.find(x=>x.id===id);
+  payingId = id;
+  document.getElementById('payModalTitle').textContent = `Pay Salary — ${s.name}`;
+  document.getElementById('pay_emp_name').textContent   = s.name;
+  document.getElementById('pay_emp_month').textContent  = s.month;
+  document.getElementById('pay_net_display').textContent= `৳ ${s.net.toLocaleString()}`;
+  document.getElementById('pay_date').value  = today();
+  document.getElementById('pay_amount').value= s.net;
+  document.getElementById('pay_ref').value   = '';
+  document.getElementById('pay_note').value  = '';
+  openModal('payModal');
+}
+function confirmPay() {
+  const s = salaries.find(x=>x.id===payingId);
+  closeModal('payModal');
+  showToast(`৳ ${s.net.toLocaleString()} paid to ${s.name}`, 'success');
+}
+
+// ── Salary Slip ───────────────────────────────────────────
+function openSlip(id) {
+  const s = salaries.find(x=>x.id===id);
+  const gross = s.basic+s.hra+s.transport+s.medical+(s.otHrs*s.otRate)+s.bonus;
+  const ded   = s.advance+s.absentDed+s.tax;
+  document.getElementById('slipBody').innerHTML=`
+  <div class="slip-wrap">
+    <div class="slip-header">
+      <div>
+        <div class="slip-company">Soha Food Industries</div>
+        <div class="slip-title">Pay Slip — ${s.month}</div>
+        <div style="font-size:11.5px;color:var(--text-muted);margin-top:2px">${s.mill}</div>
+      </div>
+      <div class="slip-month">
+        Slip No: <strong>${s.id}</strong>
+        <div style="margin-top:4px">Payment: ${s.payMethod}</div>
+        <div><span class="pay-status ${s.payStatus==='Paid'?'pay-paid':s.payStatus==='Unpaid'?'pay-unpaid':'pay-partial'}" style="padding:2px 8px"><span class="pay-dot"></span>${s.payStatus}</span></div>
+      </div>
+    </div>
+    <div class="slip-emp">
+      <div class="slip-emp-item"><span style="color:var(--text-muted)">Employee</span><strong>${s.name}</strong></div>
+      <div class="slip-emp-item"><span style="color:var(--text-muted)">ID</span><strong style="font-family:monospace">${s.empId}</strong></div>
+      <div class="slip-emp-item"><span style="color:var(--text-muted)">Department</span><strong>${s.dept}</strong></div>
+      <div class="slip-emp-item"><span style="color:var(--text-muted)">Type</span><strong>${s.type==='monthly'?'Monthly':'Hourly'}</strong></div>
+    </div>
+    <div class="slip-section-hdr">Earnings</div>
+    <div class="slip-row"><span>Basic Salary</span><span>৳ ${s.basic.toLocaleString()}</span></div>
+    <div class="slip-row"><span>House Rent Allowance</span><span>৳ ${s.hra.toLocaleString()}</span></div>
+    <div class="slip-row"><span>Transport Allowance</span><span>৳ ${s.transport.toLocaleString()}</span></div>
+    <div class="slip-row"><span>Medical Allowance</span><span>৳ ${s.medical.toLocaleString()}</span></div>
+    ${s.otHrs>0?`<div class="slip-row"><span>Overtime (${s.otHrs} hrs × ৳${s.otRate})</span><span>৳ ${(s.otHrs*s.otRate).toLocaleString()}</span></div>`:''}
+    ${s.bonus>0?`<div class="slip-row"><span>Festival Bonus</span><span>৳ ${s.bonus.toLocaleString()}</span></div>`:''}
+    <div class="slip-row" style="font-weight:700;color:var(--primary);border-top:1px solid var(--primary-light);padding-top:8px"><span>Gross Salary</span><span>৳ ${gross.toLocaleString()}</span></div>
+    ${ded>0?`
+    <div class="slip-section-hdr">Deductions</div>
+    ${s.advance>0?`<div class="slip-row"><span>Advance Recovery</span><span style="color:var(--danger)">- ৳ ${s.advance.toLocaleString()}</span></div>`:''}
+    ${s.absentDed>0?`<div class="slip-row"><span>Absent / Late</span><span style="color:var(--danger)">- ৳ ${s.absentDed.toLocaleString()}</span></div>`:''}
+    ${s.tax>0?`<div class="slip-row"><span>Tax / PF</span><span style="color:var(--danger)">- ৳ ${s.tax.toLocaleString()}</span></div>`:''}
+    <div class="slip-row" style="font-weight:700;color:var(--danger);border-top:1px solid var(--danger-light);padding-top:8px"><span>Total Deductions</span><span>- ৳ ${ded.toLocaleString()}</span></div>`:''}
+    <div class="slip-net"><span>Net Salary</span><span>৳ ${s.net.toLocaleString()}</span></div>
+    <div class="slip-signatures">
+      <div class="slip-sig"><div class="slip-sig-line"></div><span>Employee Signature</span></div>
+      <div class="slip-sig"><div class="slip-sig-line"></div><span>HR / Payroll Officer</span></div>
+      <div class="slip-sig"><div class="slip-sig-line"></div><span>Authorized By</span></div>
+    </div>
+  </div>`;
+  openModal('slipModal');
+}
+
+// ── Bulk Generate ─────────────────────────────────────────
+function openBulkGenModal() {
+  const now = new Date();
+  document.getElementById('bulk_month').value = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`;
+  document.getElementById('bulkProgress').style.display='none';
+  document.getElementById('bulkBar').style.width='0%';
+  openModal('bulkGenModal');
+}
+function startBulkGenerate() {
+  document.getElementById('bulkProgress').style.display='block';
+  const steps=[
+    {t:'Fetching employee list…',      p:15, l:'Found 12 active employees'},
+    {t:'Loading attendance records…',  p:35, l:'Attendance data loaded for June 2026'},
+    {t:'Calculating salaries…',         p:60, l:'8/12 processed…'},
+    {t:'Applying deductions…',          p:80, l:'Advances & tax applied'},
+    {t:'Saving records…',               p:95, l:'Writing to database…'},
+    {t:'Done!',                          p:100,l:'✅ 12 salary records generated successfully'},
+  ];
+  let i=0;
+  const tick=setInterval(()=>{
+    if(i>=steps.length){clearInterval(tick);return;}
+    document.getElementById('bulkStatusText').textContent=steps[i].t;
+    document.getElementById('bulkPct').textContent=steps[i].p+'%';
+    document.getElementById('bulkBar').style.width=steps[i].p+'%';
+    document.getElementById('bulkLog').textContent=steps[i].l;
+    if(i===steps.length-1) setTimeout(()=>{closeModal('bulkGenModal');showToast('Salaries generated for all 12 employees','success');},1000);
+    i++;
+  },600);
+}
+
+// ── View Drawer ───────────────────────────────────────────
+function viewSalary(id) {
+  const s = salaries.find(x=>x.id===id);
+  const pyClass = {Paid:'pay-paid',Unpaid:'pay-unpaid',Partial:'pay-partial',Pending:'pay-pending'};
+  const gross = s.basic+s.hra+s.transport+s.medical+(s.otHrs*s.otRate)+s.bonus;
+  const ded   = s.advance+s.absentDed+s.tax;
+
+  document.getElementById('drawerContent').innerHTML=`
+    <div class="emp-profile">
+      <div class="emp-avatar">${s.avatar}</div>
+      <div>
+        <div class="emp-profile-name">${s.name}</div>
+        <div class="emp-profile-id">${s.empId} &nbsp;·&nbsp; ${s.month}</div>
+        <div class="emp-profile-badges">
+          <span class="dept-badge">${s.dept}</span>
+          <span class="sal-type ${s.type==='monthly'?'sal-monthly':'sal-hourly'}">${s.type==='monthly'?'Monthly':'Hourly'}</span>
+          <span class="pay-status ${pyClass[s.payStatus]}"><span class="pay-dot"></span>${s.payStatus}</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="info-section">
+      <div class="info-section-title">Earnings</div>
+      <div class="ledger-mini">
+        <div class="ledger-row"><span>Basic Salary</span><span style="font-weight:600">৳ ${s.basic.toLocaleString()}</span></div>
+        <div class="ledger-row"><span>HRA</span><span>৳ ${s.hra.toLocaleString()}</span></div>
+        <div class="ledger-row"><span>Transport</span><span>৳ ${s.transport.toLocaleString()}</span></div>
+        <div class="ledger-row"><span>Medical</span><span>৳ ${s.medical.toLocaleString()}</span></div>
+        ${s.otHrs>0?`<div class="ledger-row"><span>OT (${s.otHrs}h)</span><span>৳ ${(s.otHrs*s.otRate).toLocaleString()}</span></div>`:''}
+        ${s.bonus>0?`<div class="ledger-row"><span>Bonus</span><span>৳ ${s.bonus.toLocaleString()}</span></div>`:''}
+        <div class="ledger-total"><span>Gross</span><span>৳ ${gross.toLocaleString()}</span></div>
+      </div>
+    </div>
+
+    ${ded>0?`<div class="info-section">
+      <div class="info-section-title">Deductions</div>
+      <div class="ledger-mini">
+        ${s.advance>0?`<div class="ledger-row"><span>Advance</span><span style="color:var(--danger)">- ৳ ${s.advance.toLocaleString()}</span></div>`:''}
+        ${s.absentDed>0?`<div class="ledger-row"><span>Absent/Late</span><span style="color:var(--danger)">- ৳ ${s.absentDed.toLocaleString()}</span></div>`:''}
+        ${s.tax>0?`<div class="ledger-row"><span>Tax/PF</span><span style="color:var(--danger)">- ৳ ${s.tax.toLocaleString()}</span></div>`:''}
+        <div class="ledger-total" style="color:var(--danger)"><span>Total Deductions</span><span>৳ ${ded.toLocaleString()}</span></div>
+      </div>
+    </div>`:''}
+
+    <div class="info-section">
+      <div class="info-section-title">Net Salary</div>
+      <div style="background:var(--primary);border-radius:var(--radius-sm);padding:18px;text-align:center">
+        <div style="font-size:28px;font-weight:800;color:#fff">৳ ${s.net.toLocaleString()}</div>
+        <div style="font-size:13px;color:rgba(255,255,255,.7);margin-top:4px">${s.payMethod} · ${s.mill}</div>
+      </div>
+    </div>`;
+
+  document.getElementById('editFromDrawer').onclick = ()=>{ closeDrawer(); setTimeout(()=>editSalary(s.id),200); };
+  document.getElementById('drawerSlipBtn').onclick  = ()=>{ closeDrawer(); setTimeout(()=>openSlip(s.id),200); };
+  document.getElementById('drawerPayBtn').onclick   = ()=>{ closeDrawer(); setTimeout(()=>openPayModal(s.id),200); };
+  document.getElementById('viewDrawer').classList.add('open');
+}
+
+function handleDrawerBg(e){ if(e.target===document.getElementById('viewDrawer')) closeDrawer(); }
+function closeDrawer(){ document.getElementById('viewDrawer').classList.remove('open'); }
+
+// ── Delete ────────────────────────────────────────────────
+function deleteSalary(id){
+  const s=salaries.find(x=>x.id===id);
+  deletingId=id;
+  document.getElementById('deleteMsg').textContent=`Salary record for "${s.name}" (${s.month}) of ৳${s.net.toLocaleString()} will be permanently deleted.`;
+  openModal('deleteModal');
+}
+function confirmDelete(){
+  if(!deletingId) return;
+  const s=salaries.find(x=>x.id===deletingId);
+  closeModal('deleteModal');
+  showToast(`Salary record for "${s.name}" deleted`,'error');
+  deletingId=null;
+}
+
+function markAllPaid(){ showToast('All pending salaries marked as Paid','success'); }
+
+// ── Helpers ───────────────────────────────────────────────
+function today(){ return new Date().toISOString().split('T')[0]; }
+function exportData(){ showToast('Excel export started…','success'); }
+
+function showToast(msg,type='success'){
+  const c=document.getElementById('toastContainer');
+  const t=document.createElement('div');
+  t.className=`toast ${type}`;
+  const icons={
+    success:`<svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>`,
+    error:  `<svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>`,
+    warning:`<svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>`
+  };
+  t.innerHTML=`<div class="toast-icon">${icons[type]}</div><div class="toast-text">${msg}</div>`;
+  c.appendChild(t);
+  setTimeout(()=>t.remove(),3500);
+}
+
+// ── Mill Dropdown ─────────────────────────────────────────
+function toggleDD(){ document.getElementById('sgLocDD').classList.toggle('open'); }
+function selectLoc(el,name){
+  document.querySelectorAll('#sgLocMenu .loc-option').forEach(o=>o.classList.remove('selected'));
+  el.classList.add('selected');
+  document.getElementById('sgLocName').textContent=name;
+  document.getElementById('sgLocDD').classList.remove('open');
+}
+document.addEventListener('click',e=>{const d=document.getElementById('sgLocDD');if(d&&!d.contains(e.target))d.classList.remove('open');});
+
+// ── Modal backdrop ────────────────────────────────────────
+document.querySelectorAll('.modal-overlay').forEach(o=>o.addEventListener('click',e=>{if(e.target===o)o.classList.remove('open');}));
+
+// ── Logout ────────────────────────────────────────────────
+function openLogoutModal(){document.getElementById('logoutOverlay').classList.add('open');}
+function closeLogoutModal(){document.getElementById('logoutOverlay').classList.remove('open');}
+function handleLogoutBg(e){if(e.target===document.getElementById('logoutOverlay')) closeLogoutModal();}
+function confirmLogout(){closeLogoutModal();alert('You have been signed out.');}
+document.addEventListener('keydown',e=>{if(e.key==='Escape') closeLogoutModal();});
+
+// ── Init ──────────────────────────────────────────────────
+document.getElementById('sg-year').textContent = new Date().getFullYear();
+lucide.createIcons();
+renderTable();
+
+/* ── Complaint Modal ───────────────────────────────── */
+const CM_ISSUE_LABELS = {
+  login:'Can\'t Login / Password', access:'Permission Denied',
+  account:'Account Locked', '2fa':'2FA Issue',
+  data:'Data / Report Error', module:'Module Not Working',
+  bug:'Software Bug', other:'Other'
+};
+const CM_PRIO_LABELS = { low:'🟢 Low', normal:'🟡 Normal', high:'🔴 Urgent' };
+let cmCurrentPrio = 'normal';
+
+function openCM() {
+  // reset form
+  ['cm_name','cm_empid','cm_email','cm_phone','cm_msg'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) { el.value = ''; el.classList.remove('err'); }
+  });
+  const sel = document.getElementById('cm_type');
+  if (sel) { sel.value = ''; sel.classList.remove('err'); }
+  document.querySelectorAll('.cm-err').forEach(e => e.classList.remove('show'));
+  document.getElementById('cmCharVal').textContent = '0';
+  setCmPrio('normal');
+  document.getElementById('cmFormBody').style.display = 'block';
+  document.getElementById('cmSuccessBody').style.display = 'none';
+  document.getElementById('cmFoot').innerHTML = `
+    <button class="cm-btn cm-btn-cancel" onclick="closeCM()">Cancel</button>
+    <button class="cm-btn cm-btn-submit" onclick="submitCM()">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" style="width:14px;height:14px"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>
+      Send to Admin
+    </button>`;
+  document.getElementById('cmOverlay').classList.add('open');
+}
+
+function closeCM() {
+  document.getElementById('cmOverlay').classList.remove('open');
+}
+
+function setCmPrio(p) {
+  cmCurrentPrio = p;
+  document.getElementById('cmPLow').className = 'cm-prio' + (p === 'low' ? ' sel' : '');
+  document.getElementById('cmPNormal').className = 'cm-prio' + (p === 'normal' ? ' sel' : '');
+  document.getElementById('cmPHigh').className = 'cm-prio' + (p === 'high' ? ' sel-red' : '');
+}
+
+function cmCharCount() {
+  const v = document.getElementById('cm_msg').value;
+  if (v.length > 500) document.getElementById('cm_msg').value = v.slice(0, 500);
+  document.getElementById('cmCharVal').textContent = document.getElementById('cm_msg').value.length;
+}
+
+function submitCM() {
+  const name = document.getElementById('cm_name').value.trim();
+  const email = document.getElementById('cm_email').value.trim();
+  const type = document.getElementById('cm_type').value;
+  const msg = document.getElementById('cm_msg').value.trim();
+  let ok = true;
+
+  ['cme_name','cme_email','cme_type','cme_msg'].forEach(id => document.getElementById(id).classList.remove('show'));
+  ['cm_name','cm_email','cm_type','cm_msg'].forEach(id => document.getElementById(id).classList.remove('err'));
+
+  if (!name) { document.getElementById('cme_name').classList.add('show'); document.getElementById('cm_name').classList.add('err'); ok = false; }
+  if (!email || !email.includes('@')) { document.getElementById('cme_email').classList.add('show'); document.getElementById('cm_email').classList.add('err'); ok = false; }
+  if (!type) { document.getElementById('cme_type').classList.add('show'); document.getElementById('cm_type').classList.add('err'); ok = false; }
+  if (!msg || msg.length < 10) { document.getElementById('cme_msg').classList.add('show'); document.getElementById('cm_msg').classList.add('err'); ok = false; }
+  if (!ok) return;
+
+  const ticketId = 'TKT-' + new Date().getFullYear() + String(Math.floor(Math.random()*9000)+1000);
+  const now = new Date().toLocaleString('en-BD', { dateStyle:'medium', timeStyle:'short' });
+
+  document.getElementById('cmTicketId').textContent = ticketId;
+  document.getElementById('cmSumType').textContent = CM_ISSUE_LABELS[type] || type;
+  document.getElementById('cmSumPrio').textContent = CM_PRIO_LABELS[cmCurrentPrio];
+  document.getElementById('cmSumTime').textContent = now;
+
+  document.getElementById('cmFormBody').style.display = 'none';
+  document.getElementById('cmSuccessBody').style.display = 'block';
+  document.getElementById('cmFoot').innerHTML =
+    '<button class="cm-btn cm-btn-submit" onclick="closeCM()"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" style="width:14px;height:14px"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg> Done</button>';
+}
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeCM();
+});
+/* ─────────────────────────────────────────────────── */
+
+</script>
+
+<!-- ══ COMPLAINT FAB ══ -->
+<button id="complaintFab" onclick="openCM()" title="Submit a Complaint">
+  <svg fill="none" viewBox="0 0 24 24" stroke="currentColor">
+    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+      d="M18.364 5.636l-3.536 3.536m0 5.656l3.536 3.536M9.172 9.172L5.636 5.636m3.536 9.192l-3.536 3.536M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-5 0a4 4 0 11-8 0 4 4 0 018 0z"/>
+  </svg>
+</button>
+<div id="fabTooltip">Submit a Complaint</div>
+
+<!-- ══ COMPLAINT MODAL ══ -->
+<div class="cm-overlay" id="cmOverlay" onclick="if(event.target===this)closeCM()">
+  <div class="cm-box">
+    <div class="cm-head">
+      <div class="cm-head-left">
+        <div class="cm-head-icon">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M18.364 5.636l-3.536 3.536m0 5.656l3.536 3.536M9.172 9.172L5.636 5.636m3.536 9.192l-3.536 3.536M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-5 0a4 4 0 11-8 0 4 4 0 018 0z"/>
+          </svg>
+        </div>
+        <div>
+          <div class="cm-head-title">Complaints &amp; Support</div>
+          <div class="cm-head-sub">Your message goes directly to the Super Admin</div>
+        </div>
+      </div>
+      <button class="cm-close" onclick="closeCM()">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+        </svg>
+      </button>
+    </div>
+
+    <!-- FORM BODY -->
+    <div class="cm-body" id="cmFormBody">
+      <div class="cm-grid2">
+
+        <div class="cm-fg">
+          <label class="cm-label">Full Name <span class="req">*</span></label>
+          <input type="text" class="cm-input" id="cm_name" placeholder="Your full name">
+          <span class="cm-err" id="cme_name">Name is required</span>
+        </div>
+
+        <div class="cm-fg">
+          <label class="cm-label">Employee / User ID</label>
+          <input type="text" class="cm-input" id="cm_empid" placeholder="EMP-1042 or USR-005">
+        </div>
+
+        <div class="cm-fg">
+          <label class="cm-label">Email <span class="req">*</span></label>
+          <input type="email" class="cm-input" id="cm_email" placeholder="you@sohafood.com">
+          <span class="cm-err" id="cme_email">Valid email required</span>
+        </div>
+
+        <div class="cm-fg">
+          <label class="cm-label">Phone</label>
+          <input type="text" class="cm-input" id="cm_phone" placeholder="01XXXXXXXXX">
+        </div>
+
+        <div class="cm-fg cm-full">
+          <label class="cm-label">Issue Type <span class="req">*</span></label>
+          <select class="cm-select" id="cm_type">
+            <option value="">— Select issue type —</option>
+            <option value="login">Can't Login / Password Problem</option>
+            <option value="access">Permission / Access Denied</option>
+            <option value="account">Account Locked / Inactive</option>
+            <option value="2fa">Two-Factor Authentication Issue</option>
+            <option value="data">Data Entry or Report Error</option>
+            <option value="module">Module / Feature Not Working</option>
+            <option value="bug">Software Bug / System Error</option>
+            <option value="other">Other</option>
+          </select>
+          <span class="cm-err" id="cme_type">Please select an issue type</span>
+        </div>
+
+        <div class="cm-fg cm-full">
+          <label class="cm-label">Priority</label>
+          <div class="cm-priority-row">
+            <div class="cm-prio" id="cmPLow" onclick="setCmPrio('low')">🟢 Low</div>
+            <div class="cm-prio sel" id="cmPNormal" onclick="setCmPrio('normal')">🟡 Normal</div>
+            <div class="cm-prio" id="cmPHigh" onclick="setCmPrio('high')">🔴 Urgent</div>
+          </div>
+        </div>
+
+        <div class="cm-fg cm-full">
+          <label class="cm-label">Message / Details <span class="req">*</span></label>
+          <textarea class="cm-textarea" id="cm_msg" placeholder="Describe the issue in detail — what happened, what page, and when…" oninput="cmCharCount()"></textarea>
+          <div class="cm-char"><span id="cmCharVal">0</span>/500 characters</div>
+          <span class="cm-err" id="cme_msg">Please describe the issue (min 10 chars)</span>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- SUCCESS BODY -->
+    <div class="cm-body cm-success" id="cmSuccessBody" style="display:none">
+      <div class="cm-success-ring">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+      </div>
+      <h3 style="font-size:19px;font-weight:700;color:var(--text);margin-bottom:6px">Complaint Submitted!</h3>
+      <p style="font-size:13px;color:var(--text-muted);line-height:1.7;margin-bottom:16px">
+        Your message has been delivered to the <strong style="color:var(--text)">Super Admin</strong>.<br>
+        Expected response within <strong style="color:var(--primary)">24 hours</strong> via email.
+      </p>
+      <div class="cm-ticket-box">
+        <p style="font-size:11.5px;font-weight:700;color:var(--primary);margin-bottom:8px;text-transform:uppercase;letter-spacing:.05em">Ticket Summary</p>
+        <div class="cm-ticket-row"><span class="cm-ticket-label">Ticket ID</span><span class="cm-ticket-val" id="cmTicketId" style="font-family:monospace;color:var(--primary)">—</span></div>
+        <div class="cm-ticket-row"><span class="cm-ticket-label">Issue</span><span class="cm-ticket-val" id="cmSumType">—</span></div>
+        <div class="cm-ticket-row"><span class="cm-ticket-label">Priority</span><span class="cm-ticket-val" id="cmSumPrio">—</span></div>
+        <div class="cm-ticket-row"><span class="cm-ticket-label">Submitted</span><span class="cm-ticket-val" id="cmSumTime">—</span></div>
+      </div>
+      <p style="font-size:12px;color:var(--text-muted)">
+        Need urgent help?<br>
+        <strong style="color:var(--primary)">admin@sohafood.com</strong>
+      </p>
+    </div>
+
+    <div class="cm-foot" id="cmFoot">
+      <button class="cm-btn cm-btn-cancel" onclick="closeCM()">Cancel</button>
+      <button class="cm-btn cm-btn-submit" onclick="submitCM()">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>
+        Send to Admin
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ===== Global Branch/Unit Filter Engine (SARM) =====
+   Keeps the Head Office / Soha Auto Unit 1 / Soha Auto Unit 2 / Vai Vai Auto
+   selection in sync across every page of the app, and (where a page already
+   has its own mill/branch filter) drives that filter automatically. */
+(function () {
+  var STORAGE_KEY = 'sarmSelectedBranch';
+  var CANON = ['Head Office', 'Soha Auto Unit 1', 'Soha Auto Unit 2', 'Vai Vai Auto'];
+  var ALIASES = {
+    'Head Office': ['head office', 'all', 'all mills', 'all mills (consolidated)', ''],
+    'Soha Auto Unit 1': ['soha auto unit 1', 'soha auto', 'soha auto rice mill'],
+    'Soha Auto Unit 2': ['soha auto unit 2', 'soha atob', 'soha auto atob unit', 'dinajpur', 'dinajpur ind.'],
+    'Vai Vai Auto': ['vai vai auto', 'vai vai']
+  };
+
+  function getSavedBranch() {
+    try {
+      var v = localStorage.getItem(STORAGE_KEY);
+      if (v && CANON.indexOf(v) !== -1) return v;
+    } catch (e) {}
+    return 'Head Office';
+  }
+
+  function saveBranch(name) {
+    try { localStorage.setItem(STORAGE_KEY, name); } catch (e) {}
+  }
+
+  // Sync any existing page-level mill/branch filter dropdown (millFilter) with the
+  // globally chosen branch, by matching aliases, then firing its change handler.
+  function applyMillFilterSelect(branch) {
+    var sel = document.getElementById('millFilter');
+    if (!sel) return;
+    var candidates = (ALIASES[branch] || [branch.toLowerCase()]);
+    var matchedOption = null;
+    for (var i = 0; i < sel.options.length; i++) {
+      var opt = sel.options[i];
+      var val = (opt.value || '').trim().toLowerCase();
+      var label = (opt.textContent || '').trim().toLowerCase();
+      if (candidates.indexOf(val) !== -1 || candidates.indexOf(label) !== -1) {
+        matchedOption = opt;
+        break;
+      }
+    }
+    if (matchedOption && sel.value !== matchedOption.value) {
+      sel.value = matchedOption.value;
+      sel.dispatchEvent(new Event('change', { bubbles: true }));
+      sel.dispatchEvent(new Event('input', { bubbles: true }));
+    } else if (matchedOption) {
+      // Already correct, but make sure dependent views are in sync on first load.
+      sel.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+  }
+
+  // Generic show/hide for any element explicitly tagged data-branch="...".
+  // Supports comma separated lists, e.g. data-branch="Soha Auto Unit 1,Vai Vai Auto"
+  function applyDataBranchTags(branch) {
+    var nodes = document.querySelectorAll('[data-branch]');
+    nodes.forEach(function (el) {
+      if (branch === 'Head Office') {
+        el.style.display = '';
+        return;
+      }
+      var tags = el.getAttribute('data-branch').split(',').map(function (s) { return s.trim(); });
+      el.style.display = (tags.indexOf(branch) !== -1) ? '' : 'none';
+    });
+  }
+
+  // Restore the visual state of THIS page's own dropdown (each page uses its
+  // own uniquely-named click handler, so we just reuse it by clicking the
+  // matching option programmatically).
+  function syncDropdownVisual(branch) {
+    var options = document.querySelectorAll('.loc-option');
+    for (var i = 0; i < options.length; i++) {
+      var text = options[i].textContent.replace(/\s+/g, ' ').trim();
+      if (text === branch) {
+        if (!options[i].classList.contains('selected')) {
+          options[i].click();
+        }
+        return;
+      }
+    }
+  }
+
+  window.applyGlobalBranch = function (branch, opts) {
+    opts = opts || {};
+    if (CANON.indexOf(branch) === -1) branch = 'Head Office';
+    saveBranch(branch);
+    if (!opts.skipVisualSync) syncDropdownVisual(branch);
+    applyMillFilterSelect(branch);
+    applyDataBranchTags(branch);
+    document.dispatchEvent(new CustomEvent('branchchange', { detail: { branch: branch } }));
+  };
+
+  // Wire up every loc-option so a real click also persists + filters
+  // (in addition to whatever the page's own onclick already does).
+  document.addEventListener('click', function (e) {
+    var opt = e.target.closest ? e.target.closest('.loc-option') : null;
+    if (!opt) return;
+    var branch = opt.textContent.replace(/\s+/g, ' ').trim();
+    if (CANON.indexOf(branch) === -1) return;
+    saveBranch(branch);
+    applyMillFilterSelect(branch);
+    applyDataBranchTags(branch);
+    document.dispatchEvent(new CustomEvent('branchchange', { detail: { branch: branch } }));
+  });
+
+  // This script runs right before the closing body tag, so the DOM (including any
+  // page-specific renderTable() calls already triggered above it) is ready.
+  // Restore whatever branch was selected elsewhere in the app.
+  window.applyGlobalBranch(getSavedBranch());
+})();
+</script>
+</body>
+</html>

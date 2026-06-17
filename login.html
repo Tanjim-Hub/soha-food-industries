@@ -1,0 +1,1166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Soha Food Industries | Login</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/lucide@latest/dist/umd/lucide.min.js"></script>
+<style>
+  :root{
+    --paddy-900:#1F3A2C;
+    --paddy-700:#2F5233;
+    --paddy-500:#4C7A52;
+    --sage-100:#EAF1E7;
+    --gold-500:#D9A441;
+    --gold-300:#F0CE89;
+    --clay-500:#C76F4A;
+    --cream:#FBF9F4;
+    --ink:#262420;
+    --muted:#8C8576;
+    --line:#E8E3D8;
+  }
+  *{ font-family:'Plus Jakarta Sans', sans-serif; }
+  .font-display{ font-family:'Fraunces', serif; }
+  body{ background:var(--cream); color:var(--ink); }
+  ::-webkit-scrollbar{ width:0px; }
+
+  /* grain pattern */
+  .grain-pattern{
+    background-image: radial-gradient(var(--gold-300) 1px, transparent 1.4px);
+    background-size: 14px 14px;
+  }
+
+  @keyframes sway{
+    0%,100%{ transform:rotate(0deg); }
+    50%{ transform:rotate(4deg); }
+  }
+  .stalk{ transform-origin:bottom center; animation:sway 6s ease-in-out infinite; }
+  .stalk:nth-child(2){ animation-delay:.6s; }
+  .stalk:nth-child(3){ animation-delay:1.2s; }
+  .stalk:nth-child(4){ animation-delay:1.8s; }
+
+  /* Mode toggle (pill switch) */
+  .mode-toggle{
+    display:flex; background:var(--sage-100); border-radius:999px; padding:4px;
+    border:1px solid var(--line); position:relative;
+  }
+  .mode-btn{
+    flex:1; text-align:center; padding:10px 14px; border-radius:999px;
+    font-size:13px; font-weight:600; color:var(--muted); cursor:pointer;
+    transition:.2s; z-index:1; display:flex; align-items:center; justify-content:center; gap:7px;
+    position:relative;
+  }
+  .mode-btn.active{ color:#fff; }
+  .mode-btn svg{ width:15px; height:15px; }
+  .mode-slider{
+    position:absolute; top:4px; left:4px; height:calc(100% - 8px);
+    width:calc(50% - 4px); background:var(--paddy-700); border-radius:999px;
+    transition:transform .28s cubic-bezier(.4,0,.2,1); box-shadow:0 4px 14px rgba(47,82,51,.25);
+  }
+  .mode-toggle[data-mode="mill"] .mode-slider{ transform:translateX(100%); }
+
+  /* Panels */
+  .login-panel{ display:none; }
+  .login-panel.active{ display:block; animation:fadeUp .35s ease; }
+  @keyframes fadeUp{ from{ opacity:0; transform:translateY(8px);} to{ opacity:1; transform:translateY(0);} }
+
+  /* Form elements */
+  .field-label{
+    font-size:12.5px; font-weight:600; color:var(--ink); margin-bottom:6px; display:block;
+  }
+  .field-input{
+    width:100%; padding:12px 14px; border:1.5px solid var(--line); border-radius:12px;
+    font-size:13.5px; outline:none; transition:.15s; background:#fff; color:var(--ink);
+  }
+  .field-input:focus{ border-color:var(--paddy-500); box-shadow:0 0 0 3px rgba(76,122,82,.12); }
+  .field-input::placeholder{ color:#C9C2AE; }
+
+  .input-wrap{ position:relative; }
+  .input-wrap .icon-left{
+    position:absolute; left:14px; top:50%; transform:translateY(-50%);
+    width:17px; height:17px; color:var(--muted); pointer-events:none;
+  }
+  .input-wrap .field-input{ padding-left:42px; }
+  .input-wrap .icon-right{
+    position:absolute; right:12px; top:50%; transform:translateY(-50%);
+    width:17px; height:17px; color:var(--muted); cursor:pointer;
+  }
+
+  .btn-primary{
+    width:100%; padding:13px 0; border-radius:12px;
+    background:var(--paddy-700); color:#fff; font-size:14px; font-weight:700;
+    border:none; cursor:pointer; transition:.18s;
+    display:flex; align-items:center; justify-content:center; gap:8px;
+    box-shadow:0 8px 20px rgba(47,82,51,.22);
+  }
+  .btn-primary:hover{ background:var(--paddy-900); transform:translateY(-1px); }
+  .btn-primary svg{ width:16px; height:16px; }
+
+  .checkbox-row{ display:flex; align-items:center; gap:8px; font-size:13px; color:var(--muted); }
+  .checkbox-row input{ width:15px; height:15px; accent-color:var(--paddy-700); cursor:pointer; }
+
+  .link-gold{ color:var(--paddy-700); font-weight:600; text-decoration:none; }
+  .link-gold:hover{ text-decoration:underline; }
+
+  /* Mill select cards (for Mill mode) */
+  .mill-select{
+    display:flex; align-items:center; gap:10px; padding:11px 14px; border-radius:12px;
+    border:1.5px solid var(--line); cursor:pointer; transition:.15s; background:#fff;
+  }
+  .mill-select:hover{ border-color:var(--paddy-500); background:var(--sage-100); }
+  .mill-select.selected{ border-color:var(--paddy-700); background:var(--sage-100); }
+  .mill-select .mill-dot{ width:9px; height:9px; border-radius:999px; background:#C9C2AE; flex-shrink:0; }
+  .mill-select.selected .mill-dot{ background:var(--gold-500); }
+  .mill-select .opt-check{ margin-left:auto; width:16px; height:16px; opacity:0; color:var(--paddy-700); }
+  .mill-select.selected .opt-check{ opacity:1; }
+
+  /* Role badge chips */
+  .role-chip{
+    display:inline-flex; align-items:center; gap:6px; padding:4px 12px;
+    border-radius:999px; font-size:11.5px; font-weight:600; border:1px solid var(--line);
+    color:var(--muted);
+  }
+
+  /* Error message */
+  .field-error{
+    font-size:12px; color:#dc2626; margin-top:5px; display:none; align-items:center; gap:5px;
+  }
+  .field-error.show{ display:flex; }
+  .field-error svg{ width:13px; height:13px; flex-shrink:0; }
+  .field-input.error{ border-color:#dc2626; }
+
+  /* Toast */
+  .toast-container{ position:fixed; bottom:24px; right:24px; z-index:999; display:flex; flex-direction:column; gap:8px; }
+  .toast{
+    display:flex; align-items:center; gap:12px; padding:13px 18px; border-radius:12px;
+    background:#fff; box-shadow:0 4px 16px rgba(0,0,0,.10); border:1px solid var(--line);
+    min-width:280px; animation:slideIn .3s ease-out;
+  }
+  @keyframes slideIn{ from{ transform:translateX(40px); opacity:0; } to{ transform:none; opacity:1; } }
+  .toast.success{ border-left:4px solid var(--paddy-700); }
+  .toast-icon svg{ width:18px; height:18px; color:var(--paddy-700); }
+  .toast-text{ font-size:13.5px; font-weight:500; flex:1; }
+
+  /* ── COMPLAINT MODAL ── */
+  .modal-backdrop{
+    position:fixed;inset:0;background:rgba(0,0,0,.55);backdrop-filter:blur(4px);
+    z-index:9000;display:flex;align-items:center;justify-content:center;padding:20px;
+    opacity:0;pointer-events:none;transition:opacity .25s ease;
+  }
+  .modal-backdrop.open{opacity:1;pointer-events:all;}
+  .modal-box{
+    background:#fff;border-radius:20px;width:100%;max-width:520px;
+    max-height:92vh;display:flex;flex-direction:column;
+    box-shadow:0 24px 60px rgba(0,0,0,.22);
+    transform:scale(.94) translateY(12px);
+    transition:transform .28s cubic-bezier(.34,1.56,.64,1),opacity .25s ease;
+    opacity:0;
+  }
+  .modal-backdrop.open .modal-box{transform:scale(1) translateY(0);opacity:1;}
+  .modal-head{
+    padding:20px 24px 18px;border-bottom:1px solid var(--line);
+    display:flex;align-items:center;justify-content:space-between;
+  }
+  .modal-head-title{font-size:16px;font-weight:700;color:var(--ink);}
+  .modal-head-close{
+    width:32px;height:32px;border-radius:50%;border:none;cursor:pointer;
+    background:#f1f5f9;display:flex;align-items:center;justify-content:center;
+    transition:.15s;
+  }
+  .modal-head-close:hover{background:#fee2e2;}
+  .modal-head-close svg{width:15px;height:15px;color:#64748b;}
+  .modal-body-scroll{padding:22px 24px;overflow-y:auto;flex:1;}
+  .modal-foot{
+    padding:14px 24px;border-top:1px solid var(--line);
+    display:flex;gap:10px;justify-content:flex-end;
+  }
+  .m-btn{
+    padding:10px 20px;border-radius:10px;font-size:13.5px;font-weight:600;
+    cursor:pointer;border:none;transition:.16s;
+    display:flex;align-items:center;gap:7px;font-family:'Plus Jakarta Sans',sans-serif;
+  }
+  .m-btn svg{width:15px;height:15px;}
+  .m-btn-cancel{background:#f1f5f9;color:#475569;}
+  .m-btn-cancel:hover{background:#e2e8f0;}
+  .m-btn-submit{background:var(--paddy-700);color:#fff;box-shadow:0 4px 14px rgba(47,82,51,.22);}
+  .m-btn-submit:hover{background:var(--paddy-900);}
+  .m-field-label{font-size:12px;font-weight:600;color:var(--ink);margin-bottom:5px;display:block;}
+  .m-input,.m-select,.m-textarea{
+    width:100%;padding:10px 13px;border:1.5px solid var(--line);border-radius:10px;
+    font-size:13.5px;outline:none;transition:.15s;background:#fff;color:var(--ink);
+    font-family:'Plus Jakarta Sans',sans-serif;
+  }
+  .m-input:focus,.m-select:focus,.m-textarea:focus{border-color:var(--paddy-500);box-shadow:0 0 0 3px rgba(76,122,82,.10);}
+  .m-input.err,.m-select.err,.m-textarea.err{border-color:#dc2626;}
+  .m-textarea{resize:vertical;min-height:100px;}
+  .m-field-err{font-size:11.5px;color:#dc2626;margin-top:4px;display:none;}
+  .m-field-err.show{display:block;}
+  .char-bar{font-size:11.5px;color:var(--muted);text-align:right;margin-top:3px;}
+
+  /* success state */
+  .complaint-success{text-align:center;padding:12px 0;}
+  @keyframes popIn{0%{transform:scale(.5);opacity:0}70%{transform:scale(1.1)}100%{transform:scale(1);opacity:1}}
+  .complaint-success-icon{animation:popIn .5s cubic-bezier(.34,1.56,.64,1);}
+
+  /* ── ADMIN NOTIFICATION BADGE (floating) ── */
+  #adminNotifBadge{
+    position:fixed;bottom:24px;left:24px;z-index:8000;
+    background:var(--paddy-900);color:#fff;
+    border-radius:16px;padding:12px 18px;
+    box-shadow:0 8px 30px rgba(0,0,0,.22);
+    display:none;align-items:center;gap:12px;
+    font-size:13px;font-weight:500;
+    animation:slideLeft .4s ease-out;
+    max-width:340px;
+  }
+  @keyframes slideLeft{from{transform:translateX(-40px);opacity:0}to{transform:none;opacity:1}}
+  #adminNotifBadge .badge-dot{
+    width:10px;height:10px;border-radius:50%;background:#22c55e;flex-shrink:0;
+    box-shadow:0 0 0 3px rgba(34,197,94,.25);animation:pulse 1.5s infinite;
+  }
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
+  #adminNotifBadge .badge-close{
+    margin-left:auto;width:22px;height:22px;border-radius:50%;
+    background:rgba(255,255,255,.15);border:none;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;flex-shrink:0;
+  }
+  #adminNotifBadge .badge-close svg{width:12px;height:12px;color:#fff;}
+  #adminNotifBadge a{color:var(--gold-300);font-weight:600;text-decoration:none;}
+  #adminNotifBadge a:hover{text-decoration:underline;}
+
+
+  /* ── COMPLAINT FLOATING BTN ── */
+  #complaintFab {
+    position: fixed; bottom: 28px; right: 28px; z-index: 8000;
+    width: 52px; height: 52px; border-radius: 50%;
+    background: #2F5233; color: #fff; border: none; cursor: pointer;
+    box-shadow: 0 6px 24px rgba(26,107,58,.35);
+    display: flex; align-items: center; justify-content: center;
+    transition: all .2s; font-family: 'Plus Jakarta Sans', sans-serif;
+  }
+  #complaintFab:hover { background: #1F3A2C; transform: scale(1.1); }
+  #complaintFab svg { width: 22px; height: 22px; }
+  #fabTooltip {
+    position: fixed; bottom: 90px; right: 28px; z-index: 8001;
+    background: #262420; color: #fff; font-size: 12px; font-weight: 600;
+    padding: 5px 12px; border-radius: 8px; white-space: nowrap;
+    opacity: 0; pointer-events: none; transition: opacity .2s;
+  }
+  #complaintFab:hover + #fabTooltip,
+  #fabTooltip:hover { opacity: 1; }
+
+  /* ── COMPLAINT OVERLAY ── */
+  .cm-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,.48);
+    backdrop-filter: blur(3px); z-index: 9000;
+    display: flex; align-items: center; justify-content: center; padding: 20px;
+    opacity: 0; pointer-events: none; transition: opacity .22s;
+  }
+  .cm-overlay.open { opacity: 1; pointer-events: all; }
+  .cm-box {
+    background: #fff; border-radius: 18px; width: 100%; max-width: 540px;
+    max-height: 92vh; display: flex; flex-direction: column;
+    box-shadow: 0 24px 60px rgba(0,0,0,.20);
+    transform: scale(.94) translateY(10px);
+    transition: transform .26s cubic-bezier(.34,1.56,.64,1), opacity .22s;
+    opacity: 0;
+  }
+  .cm-overlay.open .cm-box { transform: scale(1) translateY(0); opacity: 1; }
+  .cm-head {
+    padding: 18px 22px 16px; border-bottom: 1px solid #E8E3D8;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .cm-head-left { display: flex; align-items: center; gap: 11px; }
+  .cm-head-icon {
+    width: 36px; height: 36px; border-radius: 10px;
+    background: #EAF1E7; display: flex; align-items: center; justify-content: center;
+  }
+  .cm-head-icon svg { width: 18px; height: 18px; color: #2F5233; }
+  .cm-head-title { font-size: 15px; font-weight: 700; color: #262420; }
+  .cm-head-sub { font-size: 11.5px; color: #8C8576; margin-top: 1px; }
+  .cm-close {
+    width: 30px; height: 30px; border-radius: 50%; border: none;
+    background: #FBF9F4; cursor: pointer; display: flex; align-items: center; justify-content: center;
+    transition: background .15s;
+  }
+  .cm-close:hover { background: #fee2e2; }
+  .cm-close svg { width: 14px; height: 14px; color: #8C8576; }
+  .cm-body { padding: 20px 22px; overflow-y: auto; flex: 1; }
+  .cm-foot {
+    padding: 14px 22px; border-top: 1px solid #E8E3D8;
+    display: flex; justify-content: flex-end; gap: 10px;
+  }
+  .cm-btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 9px 18px; border-radius: 9px;
+    font-size: 13px; font-weight: 600; cursor: pointer;
+    border: none; transition: all .16s;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+  }
+  .cm-btn svg { width: 14px; height: 14px; }
+  .cm-btn-cancel { background: #FBF9F4; color: #262420; border: 1px solid #E8E3D8; }
+  .cm-btn-cancel:hover { background: #E8E3D8; }
+  .cm-btn-submit { background: #2F5233; color: #fff; box-shadow: 0 4px 14px rgba(26,107,58,.22); }
+  .cm-btn-submit:hover { background: #1F3A2C; }
+  .cm-fg { display: flex; flex-direction: column; gap: 5px; margin-bottom: 14px; }
+  .cm-label { font-size: 12px; font-weight: 600; color: #8C8576; }
+  .cm-label .req { color: #dc2626; }
+  .cm-input, .cm-select, .cm-textarea {
+    padding: 9px 12px; border: 1.5px solid #E8E3D8; border-radius: 9px;
+    font-size: 13.5px; outline: none; transition: all .15s;
+    background: #fff; color: #262420; font-family: 'Plus Jakarta Sans', sans-serif; width: 100%;
+  }
+  .cm-input:focus, .cm-select:focus, .cm-textarea:focus {
+    border-color: #2F5233; box-shadow: 0 0 0 3px rgba(26,107,58,.10);
+  }
+  .cm-input.err, .cm-select.err, .cm-textarea.err { border-color: #dc2626; }
+  .cm-textarea { resize: vertical; min-height: 90px; }
+  .cm-err { font-size: 11.5px; color: #dc2626; display: none; margin-top: 3px; }
+  .cm-err.show { display: block; }
+  .cm-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .cm-full { grid-column: 1 / -1; }
+  .cm-priority-row { display: flex; gap: 8px; }
+  .cm-prio {
+    flex: 1; display: flex; align-items: center; gap: 6px;
+    padding: 8px 12px; border-radius: 9px; border: 1.5px solid #E8E3D8;
+    cursor: pointer; font-size: 12.5px; font-weight: 500; transition: all .15s;
+  }
+  .cm-prio.sel { border-color: #2F5233; background: #EAF1E7; }
+  .cm-prio.sel-red { border-color: #dc2626; background: #fee2e2; }
+  .cm-char { font-size: 11px; color: #8C8576; text-align: right; }
+
+  /* success */
+  .cm-success { text-align: center; padding: 10px 0 4px; }
+  .cm-success-ring {
+    width: 72px; height: 72px; border-radius: 50%;
+    background: linear-gradient(135deg, #2F5233, #4C7A52);
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 18px; box-shadow: 0 10px 30px rgba(26,107,58,.28);
+  }
+  @keyframes cmPop { 0%{transform:scale(.4);opacity:0} 70%{transform:scale(1.08)} 100%{transform:scale(1);opacity:1} }
+  .cm-success-ring { animation: cmPop .45s cubic-bezier(.34,1.56,.64,1); }
+  .cm-success-ring svg { width: 32px; height: 32px; color: #fff; }
+  .cm-ticket-box {
+    background: #EAF1E7; border-radius: 10px;
+    padding: 14px 16px; text-align: left; margin: 16px 0;
+  }
+  .cm-ticket-row { display: flex; justify-content: space-between; font-size: 12.5px; padding: 4px 0; }
+  .cm-ticket-label { color: #8C8576; }
+  .cm-ticket-val { font-weight: 600; color: #262420; }
+
+</style>
+</head>
+<body class="min-h-screen">
+
+<div class="min-h-screen flex">
+
+  <!-- ============ LEFT BRAND PANEL ============ -->
+  <div class="hidden lg:flex lg:w-[46%] relative overflow-hidden" style="background:linear-gradient(135deg,var(--paddy-900) 0%, var(--paddy-700) 55%, #3a6b46 100%);">
+    <div class="absolute inset-0 opacity-[0.10] grain-pattern"></div>
+
+    <!-- Decorative stalks -->
+    <svg class="absolute -right-10 -top-10 opacity-25" width="280" height="280" viewBox="0 0 100 100" fill="none">
+      <g stroke="#F0CE89" stroke-width="1">
+        <path class="stalk" d="M50 95V20"/>
+        <path class="stalk" d="M50 35c0-10 -10-14 -18-14 0 10 8 17 18 14Z" fill="#F0CE89" stroke="none"/>
+        <path class="stalk" d="M50 35c0-10 10-14 18-14 0 10 -8 17 -18 14Z" fill="#D9A441" stroke="none"/>
+        <path class="stalk" d="M50 50c0-10 -10-14 -18-14 0 10 8 17 18 14Z" fill="#D9A441" stroke="none"/>
+        <path class="stalk" d="M50 50c0-10 10-14 18-14 0 10 -8 17 -18 14Z" fill="#F0CE89" stroke="none"/>
+      </g>
+    </svg>
+    <svg class="absolute -left-16 bottom-0 opacity-15" width="320" height="320" viewBox="0 0 100 100" fill="none">
+      <g stroke="#F0CE89" stroke-width="1">
+        <path class="stalk" d="M50 95V20"/>
+        <path class="stalk" d="M50 35c0-10 -10-14 -18-14 0 10 8 17 18 14Z" fill="#F0CE89" stroke="none"/>
+        <path class="stalk" d="M50 35c0-10 10-14 18-14 0 10 -8 17 -18 14Z" fill="#D9A441" stroke="none"/>
+        <path class="stalk" d="M50 50c0-10 -10-14 -18-14 0 10 8 17 18 14Z" fill="#D9A441" stroke="none"/>
+        <path class="stalk" d="M50 50c0-10 10-14 18-14 0 10 -8 17 -18 14Z" fill="#F0CE89" stroke="none"/>
+        <path class="stalk" d="M50 65c0-10 -10-14 -18-14 0 10 8 17 18 14Z" fill="#F0CE89" stroke="none"/>
+        <path class="stalk" d="M50 65c0-10 10-14 18-14 0 10 -8 17 -18 14Z" fill="#D9A441" stroke="none"/>
+      </g>
+    </svg>
+
+    <div class="relative z-10 flex flex-col justify-between h-full w-full px-12 py-12">
+      <!-- Brand mark -->
+      <div class="flex items-center gap-3">
+        <div class="w-12 h-12 rounded-2xl overflow-hidden flex items-center justify-center shrink-0" style="background:rgba(255,255,255,.15);">
+          <img src="logo.png" alt="Logo" onerror="this.style.display='none';document.getElementById('brand-logo-fb').style.display='flex';" class="w-12 h-12 object-cover">
+          <span id="brand-logo-fb" style="display:none" class="w-full h-full items-center justify-center text-white font-bold text-[17px] flex">SF</span>
+        </div>
+        <div>
+          <p class="font-display text-[19px] font-semibold leading-tight text-white">Soha Food <span style="color:var(--gold-300)">Industries</span></p>
+          <p class="text-[11.5px] tracking-wide text-white/50">Rice Mill ERP &amp; Management System</p>
+        </div>
+      </div>
+
+      <!-- Middle message -->
+      <div class="max-w-[420px]">
+        <p class="text-[11px] tracking-[0.22em] uppercase font-semibold mb-3" style="color:var(--gold-300)">Multi-Mill Management Platform</p>
+        <h1 class="font-display text-white text-[36px] leading-[1.25] font-semibold mb-4">One platform for every mill, office, and ledger.</h1>
+        <p class="text-white/60 text-[14.5px] leading-relaxed">Manage inventory, production, accounts, payroll, and gate operations across Soha Auto Unit 1, Soha Auto Unit 2, and Vai Vai Auto — from a single, unified dashboard.</p>
+
+        <div class="flex flex-wrap gap-2 mt-6">
+          <span class="role-chip" style="border-color:rgba(255,255,255,.18);color:rgba(255,255,255,.7)"><i data-lucide="layout-dashboard" class="w-3.5 h-3.5"></i> Consolidated Dashboard</span>
+          <span class="role-chip" style="border-color:rgba(255,255,255,.18);color:rgba(255,255,255,.7)"><i data-lucide="shield-check" class="w-3.5 h-3.5"></i> Role-Based Access</span>
+          <span class="role-chip" style="border-color:rgba(255,255,255,.18);color:rgba(255,255,255,.7)"><i data-lucide="warehouse" class="w-3.5 h-3.5"></i> Mill-wise Operations</span>
+        </div>
+      </div>
+
+      <!-- Footer -->
+      <div>
+        <div class="h-px w-full mb-4" style="background:linear-gradient(90deg, transparent, var(--gold-300), transparent)"></div>
+        <p class="text-[11px] text-white/35">
+          Developed by <span class="font-semibold text-white/60">Tanjim Patwary</span>
+          &nbsp;·&nbsp; Software Version 1.0.0
+          &nbsp;·&nbsp; &copy; <span id="copy-year"></span> All rights reserved
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ RIGHT LOGIN PANEL ============ -->
+  <div class="flex-1 flex items-center justify-center px-6 py-10">
+    <div class="w-full max-w-[440px]">
+
+      <!-- Mobile brand (visible on small screens) -->
+      <div class="lg:hidden flex items-center gap-3 mb-8 justify-center">
+        <div class="w-11 h-11 rounded-2xl overflow-hidden flex items-center justify-center shrink-0" style="background:var(--paddy-700);">
+          <img src="logo.png" alt="Logo" onerror="this.style.display='none';document.getElementById('brand-logo-fb-m').style.display='flex';" class="w-11 h-11 object-cover">
+          <span id="brand-logo-fb-m" style="display:none" class="w-full h-full items-center justify-center text-white font-bold text-[15px] flex">SF</span>
+        </div>
+        <div>
+          <p class="font-display text-[17px] font-semibold leading-tight" style="color:var(--paddy-900)">Soha Food <span style="color:var(--gold-500)">Industries</span></p>
+          <p class="text-[11px] tracking-wide text-[var(--muted)]">Rice Mill Management</p>
+        </div>
+      </div>
+
+      <!-- Header -->
+      <div class="mb-7 text-center lg:text-left">
+        <p class="text-[11px] tracking-[0.2em] uppercase font-semibold mb-2" style="color:var(--gold-500)">Welcome Back</p>
+        <h2 class="font-display text-[28px] font-semibold" style="color:var(--paddy-900)">Sign in to your account</h2>
+        <p class="text-[13.5px] text-[var(--muted)] mt-1.5">Select your login type below to continue</p>
+      </div>
+
+      <!-- Mode Toggle -->
+      <div class="mode-toggle mb-7" id="modeToggle" data-mode="admin">
+        <div class="mode-slider"></div>
+        <div class="mode-btn active" id="adminTab" onclick="switchMode('admin')">
+          <i data-lucide="shield-check" class="w-4 h-4"></i> Super Admin / Head Office
+        </div>
+        <div class="mode-btn" id="millTab" onclick="switchMode('mill')">
+          <i data-lucide="factory" class="w-4 h-4"></i> Mill Login
+        </div>
+      </div>
+
+      <!-- ===================== ADMIN / HEAD OFFICE PANEL ===================== -->
+      <div class="login-panel active" id="adminPanel">
+
+        <div class="rounded-2xl border p-5 mb-5 flex items-start gap-3" style="border-color:var(--line); background:var(--sage-100)">
+          <div class="w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0" style="background:var(--paddy-700)">
+            <i data-lucide="building-2" class="w-4.5 h-4.5 text-white"></i>
+          </div>
+          <div>
+            <p class="text-[13px] font-semibold" style="color:var(--paddy-900)">Head Office Access</p>
+            <p class="text-[12px] text-[var(--muted)] mt-0.5 leading-relaxed">For Super Admin, Head Office Managers, and Accountants — full or consolidated access to all mills.</p>
+          </div>
+        </div>
+
+        <form id="adminForm" onsubmit="return handleAdminLogin(event)">
+          <div class="mb-4">
+            <label class="field-label">Email or Username</label>
+            <div class="input-wrap">
+              <svg class="icon-left" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 12a4 4 0 11-8 0 4 4 0 018 0zm0 0c0 1.657 1.343 3 3 3s3-1.343 3-3a9 9 0 10-9 9c1.45 0 2.81-.4 3.97-1.09M16 12v.5"/></svg>
+              <input type="text" class="field-input" id="adminEmail" placeholder="admin@sohafood.com" autocomplete="username">
+            </div>
+            <div class="field-error" id="adminEmailError">
+              <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01M5.07 19h13.86c1.54 0 2.5-1.67 1.73-3L13.73 4c-.77-1.33-2.69-1.33-3.46 0L3.34 16c-.77 1.33.19 3 1.73 3z"/></svg>
+              <span>Please enter your email or username</span>
+            </div>
+          </div>
+
+          <div class="mb-4">
+            <label class="field-label">Password</label>
+            <div class="input-wrap">
+              <svg class="icon-left" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 10-8 0v4h8z"/></svg>
+              <input type="password" class="field-input" id="adminPassword" placeholder="••••••••" autocomplete="current-password">
+              <svg class="icon-right" id="adminPwdToggle" onclick="togglePassword('adminPassword','adminPwdToggle')" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+            </div>
+            <div class="field-error" id="adminPasswordError">
+              <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01M5.07 19h13.86c1.54 0 2.5-1.67 1.73-3L13.73 4c-.77-1.33-2.69-1.33-3.46 0L3.34 16c-.77 1.33.19 3 1.73 3z"/></svg>
+              <span>Please enter your password</span>
+            </div>
+          </div>
+
+          <div class="mb-4">
+            <label class="field-label">Access Scope</label>
+            <select class="field-input" id="adminScope" style="cursor:pointer">
+              <option value="consolidated">Consolidated (All Mills)</option>
+              <option value="Soha Auto Unit 1">Soha Auto Unit 1</option>
+              <option value="Soha Auto Unit 2">Soha Auto Unit 2</option>
+              <option value="Vai Vai Auto">Vai Vai Auto</option>
+            </select>
+          </div>
+
+          <div class="flex items-center justify-between mb-6">
+            <label class="checkbox-row">
+              <input type="checkbox" id="adminRemember">
+              Remember me
+            </label>
+            <a href="reset-password.html" class="link-gold text-[13px]">Forgot password?</a>
+          </div>
+
+          <button type="submit" class="btn-primary">
+            <i data-lucide="log-in" class="w-4 h-4"></i> Sign in to Head Office
+          </button>
+        </form>
+
+      </div>
+
+      <!-- ===================== MILL LOGIN PANEL ===================== -->
+      <div class="login-panel" id="millPanel">
+
+        <div class="rounded-2xl border p-5 mb-5 flex items-start gap-3" style="border-color:var(--line); background:var(--sage-100)">
+          <div class="w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0" style="background:var(--gold-500)">
+            <i data-lucide="factory" class="w-4.5 h-4.5 text-white"></i>
+          </div>
+          <div>
+            <p class="text-[13px] font-semibold" style="color:var(--paddy-900)">Mill Staff Access</p>
+            <p class="text-[12px] text-[var(--muted)] mt-0.5 leading-relaxed">For Mill Managers, Production, Gate/Security, HR, and Sales/Purchase staff — select your mill to continue.</p>
+          </div>
+        </div>
+
+        <!-- Mill selector -->
+        <div class="mb-4">
+          <label class="field-label">Select Your Mill</label>
+          <div class="grid grid-cols-1 gap-2" id="millSelectGroup">
+            <div class="mill-select selected" onclick="selectMill(this,'Soha Auto Unit 1')">
+              <span class="mill-dot"></span>
+              <span class="text-[13.5px] font-medium" style="color:var(--ink)">Soha Auto Unit 1</span>
+              <span class="text-[11px] text-[var(--muted)] ml-1">— Tarimpur</span>
+              <svg class="opt-check" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+            </div>
+            <div class="mill-select" onclick="selectMill(this,'Soha Auto Unit 2')">
+              <span class="mill-dot"></span>
+              <span class="text-[13.5px] font-medium" style="color:var(--ink)">Soha Auto Unit 2</span>
+              <span class="text-[11px] text-[var(--muted)] ml-1">— Pulhat, Dinajpur</span>
+              <svg class="opt-check" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+            </div>
+            <div class="mill-select" onclick="selectMill(this,'Vai Vai Auto')">
+              <span class="mill-dot"></span>
+              <span class="text-[13.5px] font-medium" style="color:var(--ink)">Vai Vai Auto</span>
+              <span class="text-[11px] text-[var(--muted)] ml-1">— Dinajpur</span>
+              <svg class="opt-check" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+            </div>
+          </div>
+        </div>
+
+        <form id="millForm" onsubmit="return handleMillLogin(event)">
+          <div class="mb-4">
+            <label class="field-label">Employee ID or Username</label>
+            <div class="input-wrap">
+              <svg class="icon-left" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.982 18.725A7.488 7.488 0 0012 15.75a7.488 7.488 0 00-5.982 2.975M15 6.75a3 3 0 11-6 0 3 3 0 016 0z"/><circle cx="12" cy="12" r="9" stroke-width="2"/></svg>
+              <input type="text" class="field-input" id="millUser" placeholder="EMP-1042 or username" autocomplete="username">
+            </div>
+            <div class="field-error" id="millUserError">
+              <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01M5.07 19h13.86c1.54 0 2.5-1.67 1.73-3L13.73 4c-.77-1.33-2.69-1.33-3.46 0L3.34 16c-.77 1.33.19 3 1.73 3z"/></svg>
+              <span>Please enter your Employee ID or username</span>
+            </div>
+          </div>
+
+          <div class="mb-4">
+            <label class="field-label">Password / PIN</label>
+            <div class="input-wrap">
+              <svg class="icon-left" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 10-8 0v4h8z"/></svg>
+              <input type="password" class="field-input" id="millPassword" placeholder="••••••••" autocomplete="current-password">
+              <svg class="icon-right" id="millPwdToggle" onclick="togglePassword('millPassword','millPwdToggle')" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+            </div>
+            <div class="field-error" id="millPasswordError">
+              <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01M5.07 19h13.86c1.54 0 2.5-1.67 1.73-3L13.73 4c-.77-1.33-2.69-1.33-3.46 0L3.34 16c-.77 1.33.19 3 1.73 3z"/></svg>
+              <span>Please enter your password or PIN</span>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between mb-6">
+            <label class="checkbox-row">
+              <input type="checkbox" id="millRemember" checked>
+              Keep me signed in on this device
+            </label>
+            <a href="reset-password.html" class="link-gold text-[13px]">Forgot password?</a>
+          </div>
+
+          <button type="submit" class="btn-primary" style="background:var(--gold-500); box-shadow:0 8px 20px rgba(217,164,65,.25)" onmouseover="this.style.background='#c4912f'" onmouseout="this.style.background='var(--gold-500)'">
+            <i data-lucide="log-in" class="w-4 h-4"></i> Sign in to <span id="millLoginBtnName">Soha Auto Unit 1</span>
+          </button>
+        </form>
+
+      </div>
+
+      <!-- Footer note -->
+      <div class="mt-7 text-center">
+        <p class="text-[12px] text-[var(--muted)]">
+          Having trouble signing in? <a href="#" class="link-gold" onclick="openComplaintModal();return false;">Contact Administrator</a>
+        </p>
+      </div>
+
+    </div>
+  </div>
+
+</div>
+
+
+<!-- ══ COMPLAINT MODAL ══ -->
+<div class="modal-backdrop" id="complaintModal">
+  <div class="modal-box" id="complaintBox">
+
+    <!-- Header -->
+    <div class="modal-head">
+      <div style="display:flex;align-items:center;gap:10px">
+        <div style="width:34px;height:34px;border-radius:10px;background:var(--sage-100);display:flex;align-items:center;justify-content:center;flex-shrink:0">
+          <svg width="17" height="17" fill="none" viewBox="0 0 24 24" stroke="var(--paddy-700)" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M18.364 5.636l-3.536 3.536m0 5.656l3.536 3.536M9.172 9.172L5.636 5.636m3.536 9.192l-3.536 3.536M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-5 0a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+        </div>
+        <div>
+          <div class="modal-head-title">Contact Administrator</div>
+          <p style="font-size:11.5px;color:var(--muted);margin-top:1px">Your message will reach the Super Admin / System Admin</p>
+        </div>
+      </div>
+      <button class="modal-head-close" onclick="closeComplaintModal()">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+    </div>
+
+    <!-- Body (form) -->
+    <div class="modal-body-scroll" id="complaintFormBody">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+
+        <!-- Full name -->
+        <div style="display:flex;flex-direction:column;gap:4px">
+          <label class="m-field-label">Full Name <span style="color:#dc2626">*</span></label>
+          <input type="text" class="m-input" id="cf_name" placeholder="Md. Rahim Uddin">
+          <span class="m-field-err" id="ce_name">Name is required</span>
+        </div>
+
+        <!-- Employee ID -->
+        <div style="display:flex;flex-direction:column;gap:4px">
+          <label class="m-field-label">Employee / User ID</label>
+          <input type="text" class="m-input" id="cf_empid" placeholder="EMP-1042 or USR-005">
+        </div>
+
+        <!-- Email -->
+        <div style="display:flex;flex-direction:column;gap:4px">
+          <label class="m-field-label">Email Address <span style="color:#dc2626">*</span></label>
+          <input type="email" class="m-input" id="cf_email" placeholder="you@sohafood.com">
+          <span class="m-field-err" id="ce_email">Valid email is required</span>
+        </div>
+
+        <!-- Phone -->
+        <div style="display:flex;flex-direction:column;gap:4px">
+          <label class="m-field-label">Phone Number</label>
+          <input type="text" class="m-input" id="cf_phone" placeholder="01XXXXXXXXX">
+        </div>
+
+        <!-- Issue type (full width) -->
+        <div style="display:flex;flex-direction:column;gap:4px;grid-column:1/-1">
+          <label class="m-field-label">Issue Type <span style="color:#dc2626">*</span></label>
+          <select class="m-select" id="cf_type">
+            <option value="">— Select issue type —</option>
+            <option value="login">Can't Login / Password Problem</option>
+            <option value="access">Permission / Access Denied</option>
+            <option value="account">Account Locked / Inactive</option>
+            <option value="2fa">Two-Factor Authentication Issue</option>
+            <option value="data">Data Entry or Report Error</option>
+            <option value="bug">Software Bug / System Error</option>
+            <option value="other">Other</option>
+          </select>
+          <span class="m-field-err" id="ce_type">Please select an issue type</span>
+        </div>
+
+        <!-- Priority -->
+        <div style="display:flex;flex-direction:column;gap:4px;grid-column:1/-1">
+          <label class="m-field-label">Priority</label>
+          <div style="display:flex;gap:10px">
+            <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:13px;padding:8px 14px;border-radius:8px;border:1.5px solid var(--line);flex:1;transition:.15s" id="pLow" onclick="setPriority('low')">
+              <input type="radio" name="priority" value="low" style="accent-color:var(--paddy-700)"> 🟢 Low
+            </label>
+            <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:13px;padding:8px 14px;border-radius:8px;border:1.5px solid var(--paddy-700);background:var(--sage-100);flex:1;transition:.15s" id="pNormal" onclick="setPriority('normal')">
+              <input type="radio" name="priority" value="normal" checked style="accent-color:var(--paddy-700)"> 🟡 Normal
+            </label>
+            <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:13px;padding:8px 14px;border-radius:8px;border:1.5px solid var(--line);flex:1;transition:.15s" id="pHigh" onclick="setPriority('high')">
+              <input type="radio" name="priority" value="high" style="accent-color:#dc2626"> 🔴 Urgent
+            </label>
+          </div>
+        </div>
+
+        <!-- Message -->
+        <div style="display:flex;flex-direction:column;gap:4px;grid-column:1/-1">
+          <label class="m-field-label">Message / Details <span style="color:#dc2626">*</span></label>
+          <textarea class="m-textarea" id="cf_msg" placeholder="Please describe your issue in detail — what happened, when, and what you were trying to do..." oninput="updateCharCount()"></textarea>
+          <div class="char-bar"><span id="charCount">0</span>/500 characters</div>
+          <span class="m-field-err" id="ce_msg">Please describe your issue</span>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Success state (hidden initially) -->
+    <div class="modal-body-scroll complaint-success" id="complaintSuccessBody" style="display:none">
+      <div class="complaint-success-icon" style="width:72px;height:72px;border-radius:50%;background:linear-gradient(135deg,var(--paddy-700),var(--paddy-500));display:flex;align-items:center;justify-content:center;margin:12px auto 20px;box-shadow:0 10px 30px rgba(47,82,51,.28)">
+        <svg width="34" height="34" fill="none" viewBox="0 0 24 24" stroke="#fff" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+      </div>
+      <h3 style="font-family:'Fraunces',serif;font-size:22px;font-weight:600;color:var(--paddy-900);margin-bottom:8px">Complaint Submitted!</h3>
+      <p style="font-size:13.5px;color:var(--muted);line-height:1.7;margin-bottom:20px">Your message has been delivered to the <strong style="color:var(--ink)">Super Admin / System Administrator</strong>. You'll receive a response within <strong style="color:var(--paddy-700)">24 hours</strong> via email.</p>
+      <div style="background:var(--sage-100);border-radius:12px;padding:14px 16px;text-align:left;margin-bottom:20px">
+        <p style="font-size:12px;font-weight:700;color:var(--paddy-900);margin-bottom:10px">Ticket Summary</p>
+        <div style="display:flex;flex-direction:column;gap:6px">
+          <div style="display:flex;justify-content:space-between;font-size:12.5px"><span style="color:var(--muted)">Ticket ID</span><span style="font-weight:600;font-family:monospace;color:var(--paddy-700)" id="ticketId">TKT-20250001</span></div>
+          <div style="display:flex;justify-content:space-between;font-size:12.5px"><span style="color:var(--muted)">Issue Type</span><span style="font-weight:600" id="summaryType">—</span></div>
+          <div style="display:flex;justify-content:space-between;font-size:12.5px"><span style="color:var(--muted)">Priority</span><span style="font-weight:600" id="summaryPriority">—</span></div>
+          <div style="display:flex;justify-content:space-between;font-size:12.5px"><span style="color:var(--muted)">Submitted at</span><span style="font-weight:600" id="summaryTime">—</span></div>
+        </div>
+      </div>
+      <p style="font-size:12px;color:var(--muted)">Need urgent help? Contact directly:<br><strong style="color:var(--paddy-700)">admin@sohafood.com</strong> · <strong style="color:var(--paddy-700)">+880-1XXXXXXXXX</strong></p>
+    </div>
+
+    <!-- Footer -->
+    <div class="modal-foot" id="complaintFooter">
+      <button class="m-btn m-btn-cancel" onclick="closeComplaintModal()">Cancel</button>
+      <button class="m-btn m-btn-submit" onclick="submitComplaint()">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>
+        Send to Admin
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ── ADMIN NOTIFICATION BADGE ── -->
+<div id="adminNotifBadge">
+  <span class="badge-dot"></span>
+  <div>
+    <strong style="font-size:13px">New Complaint Received</strong>
+    <p style="font-size:11.5px;opacity:.75;margin-top:1px">From: <span id="badgeName">—</span> · <span id="badgeType">—</span></p>
+    <p style="margin-top:3px;font-size:12px"><a href="users-roles-module.html">→ Open Admin Panel</a></p>
+  </div>
+  <button class="badge-close" onclick="document.getElementById('adminNotifBadge').style.display='none'">
+    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+  </button>
+</div>
+
+<!-- TOAST -->
+<div class="toast-container" id="toastContainer"></div>
+
+<script>
+  document.getElementById('copy-year').textContent = new Date().getFullYear();
+  lucide.createIcons();
+
+  function switchMode(mode){
+    const toggle = document.getElementById('modeToggle');
+    toggle.dataset.mode = mode;
+
+    document.getElementById('adminTab').classList.toggle('active', mode === 'admin');
+    document.getElementById('millTab').classList.toggle('active', mode === 'mill');
+
+    document.getElementById('adminPanel').classList.toggle('active', mode === 'admin');
+    document.getElementById('millPanel').classList.toggle('active', mode === 'mill');
+  }
+
+  function togglePassword(inputId, iconId){
+    const input = document.getElementById(inputId);
+    const icon = document.getElementById(iconId);
+    if (input.type === 'password') {
+      input.type = 'text';
+      icon.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3l18 18M10.584 10.587a2 2 0 002.828 2.828M9.363 5.365A9.466 9.466 0 0112 5c4.478 0 8.268 2.943 9.542 7a10.07 10.07 0 01-1.563 2.825M6.226 6.226A10.05 10.05 0 002.458 12c1.274 4.057 5.064 7 9.542 7 1.27 0 2.477-.225 3.585-.635"/>';
+    } else {
+      input.type = 'password';
+      icon.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>';
+    }
+  }
+
+  function selectMill(el, name){
+    document.querySelectorAll('#millSelectGroup .mill-select').forEach(o => o.classList.remove('selected'));
+    el.classList.add('selected');
+    document.getElementById('millLoginBtnName').textContent = name;
+  }
+
+  function clearErrors(ids){
+    ids.forEach(id => {
+      document.getElementById(id + 'Error')?.classList.remove('show');
+      document.getElementById(id)?.classList.remove('error');
+    });
+  }
+
+  function handleAdminLogin(e){
+    e.preventDefault();
+    clearErrors(['adminEmail','adminPassword']);
+    let valid = true;
+
+    const email = document.getElementById('adminEmail').value.trim();
+    const pass = document.getElementById('adminPassword').value.trim();
+
+    if (!email) {
+      document.getElementById('adminEmailError').classList.add('show');
+      document.getElementById('adminEmail').classList.add('error');
+      valid = false;
+    }
+    if (!pass) {
+      document.getElementById('adminPasswordError').classList.add('show');
+      document.getElementById('adminPassword').classList.add('error');
+      valid = false;
+    }
+
+    if (!valid) return false;
+
+    const scope = document.getElementById('adminScope').value;
+    showToast(`Signing in to Head Office (${scope === 'consolidated' ? 'Consolidated — All Mills' : scope})...`);
+    setTimeout(() => { window.location.href = 'dashboard.html'; }, 900);
+    return false;
+  }
+
+  function handleMillLogin(e){
+    e.preventDefault();
+    clearErrors(['millUser','millPassword']);
+    let valid = true;
+
+    const user = document.getElementById('millUser').value.trim();
+    const pass = document.getElementById('millPassword').value.trim();
+
+    if (!user) {
+      document.getElementById('millUserError').classList.add('show');
+      document.getElementById('millUser').classList.add('error');
+      valid = false;
+    }
+    if (!pass) {
+      document.getElementById('millPasswordError').classList.add('show');
+      document.getElementById('millPassword').classList.add('error');
+      valid = false;
+    }
+
+    if (!valid) return false;
+
+    const millName = document.getElementById('millLoginBtnName').textContent;
+    showToast(`Signing in to ${millName}...`);
+    setTimeout(() => { window.location.href = 'dashboard.html'; }, 900);
+    return false;
+  }
+
+  function showToast(msg){
+    const container = document.getElementById('toastContainer');
+    const toast = document.createElement('div');
+    toast.className = 'toast success';
+    toast.innerHTML = `<div class="toast-icon"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg></div><div class="toast-text">${msg}</div>`;
+    container.appendChild(toast);
+    setTimeout(() => toast.remove(), 3500);
+  }
+
+  /* ── Complaint Modal ── */
+  function openComplaintModal() {
+    // reset to form state
+    document.getElementById('complaintFormBody').style.display = 'block';
+    document.getElementById('complaintSuccessBody').style.display = 'none';
+    document.getElementById('complaintFooter').style.display = 'flex';
+    // clear
+    ['cf_name','cf_empid','cf_email','cf_phone','cf_msg'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) { el.value = ''; el.classList.remove('err'); }
+    });
+    const sel = document.getElementById('cf_type');
+    if (sel) { sel.value = ''; sel.classList.remove('err'); }
+    document.getElementById('charCount').textContent = '0';
+    document.querySelectorAll('.m-field-err').forEach(e => e.classList.remove('show'));
+    setPriority('normal');
+    document.getElementById('complaintModal').classList.add('open');
+  }
+
+  function closeComplaintModal() {
+    document.getElementById('complaintModal').classList.remove('open');
+  }
+
+  // Close on backdrop click
+  document.getElementById('complaintModal').addEventListener('click', function(e) {
+    if (e.target === this) closeComplaintModal();
+  });
+
+  function setPriority(p) {
+    ['pLow','pNormal','pHigh'].forEach(id => {
+      document.getElementById(id).style.borderColor = 'var(--line)';
+      document.getElementById(id).style.background = '#fff';
+    });
+    const map = { low:'pLow', normal:'pNormal', high:'pHigh' };
+    if (map[p]) {
+      document.getElementById(map[p]).style.borderColor = 'var(--paddy-700)';
+      document.getElementById(map[p]).style.background = 'var(--sage-100)';
+      document.querySelector(`input[name="priority"][value="${p}"]`).checked = true;
+    }
+  }
+
+  function updateCharCount() {
+    const v = document.getElementById('cf_msg').value;
+    document.getElementById('charCount').textContent = v.length;
+    if (v.length > 500) document.getElementById('cf_msg').value = v.slice(0, 500);
+  }
+
+  const issueTypeLabels = {
+    login:'Can\'t Login / Password', access:'Permission Denied', account:'Account Locked',
+    '2fa':'2FA Issue', data:'Data / Report Error', bug:'Software Bug', other:'Other',
+  };
+  const priorityLabels = { low:'🟢 Low', normal:'🟡 Normal', high:'🔴 Urgent' };
+
+  function submitComplaint() {
+    let ok = true;
+    const name = document.getElementById('cf_name').value.trim();
+    const email = document.getElementById('cf_email').value.trim();
+    const type = document.getElementById('cf_type').value;
+    const msg = document.getElementById('cf_msg').value.trim();
+
+    // validate
+    ['ce_name','ce_email','ce_type','ce_msg'].forEach(id => document.getElementById(id).classList.remove('show'));
+    ['cf_name','cf_email','cf_type','cf_msg'].forEach(id => document.getElementById(id).classList.remove('err'));
+
+    if (!name) { document.getElementById('ce_name').classList.add('show'); document.getElementById('cf_name').classList.add('err'); ok = false; }
+    if (!email || !email.includes('@')) { document.getElementById('ce_email').classList.add('show'); document.getElementById('cf_email').classList.add('err'); ok = false; }
+    if (!type) { document.getElementById('ce_type').classList.add('show'); document.getElementById('cf_type').classList.add('err'); ok = false; }
+    if (!msg || msg.length < 10) { document.getElementById('ce_msg').classList.add('show'); document.getElementById('cf_msg').classList.add('err'); ok = false; }
+    if (!ok) return;
+
+    const priority = document.querySelector('input[name="priority"]:checked')?.value || 'normal';
+    const ticketId = 'TKT-' + new Date().getFullYear() + String(Math.floor(Math.random()*9000)+1000);
+    const now = new Date().toLocaleString('en-BD', { dateStyle:'medium', timeStyle:'short' });
+
+    // Fill success summary
+    document.getElementById('ticketId').textContent = ticketId;
+    document.getElementById('summaryType').textContent = issueTypeLabels[type] || type;
+    document.getElementById('summaryPriority').textContent = priorityLabels[priority];
+    document.getElementById('summaryTime').textContent = now;
+
+    // Switch to success view
+    document.getElementById('complaintFormBody').style.display = 'none';
+    document.getElementById('complaintSuccessBody').style.display = 'block';
+    document.getElementById('complaintFooter').innerHTML = '<button class="m-btn m-btn-submit" onclick="closeComplaintModal()"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg> Done</button>';
+
+    // Show admin badge notification
+    document.getElementById('badgeName').textContent = name;
+    document.getElementById('badgeType').textContent = issueTypeLabels[type] || type;
+    const badge = document.getElementById('adminNotifBadge');
+    badge.style.display = 'flex';
+    // Auto-hide after 12s
+    setTimeout(() => { badge.style.display = 'none'; }, 12000);
+  }
+
+
+/* ── Complaint Modal ───────────────────────────────── */
+const CM_ISSUE_LABELS = {
+  login:'Can\'t Login / Password', access:'Permission Denied',
+  account:'Account Locked', '2fa':'2FA Issue',
+  data:'Data / Report Error', module:'Module Not Working',
+  bug:'Software Bug', other:'Other'
+};
+const CM_PRIO_LABELS = { low:'🟢 Low', normal:'🟡 Normal', high:'🔴 Urgent' };
+let cmCurrentPrio = 'normal';
+
+function openCM() {
+  // reset form
+  ['cm_name','cm_empid','cm_email','cm_phone','cm_msg'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) { el.value = ''; el.classList.remove('err'); }
+  });
+  const sel = document.getElementById('cm_type');
+  if (sel) { sel.value = ''; sel.classList.remove('err'); }
+  document.querySelectorAll('.cm-err').forEach(e => e.classList.remove('show'));
+  document.getElementById('cmCharVal').textContent = '0';
+  setCmPrio('normal');
+  document.getElementById('cmFormBody').style.display = 'block';
+  document.getElementById('cmSuccessBody').style.display = 'none';
+  document.getElementById('cmFoot').innerHTML = `
+    <button class="cm-btn cm-btn-cancel" onclick="closeCM()">Cancel</button>
+    <button class="cm-btn cm-btn-submit" onclick="submitCM()">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" style="width:14px;height:14px"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>
+      Send to Admin
+    </button>`;
+  document.getElementById('cmOverlay').classList.add('open');
+}
+
+function closeCM() {
+  document.getElementById('cmOverlay').classList.remove('open');
+}
+
+function setCmPrio(p) {
+  cmCurrentPrio = p;
+  document.getElementById('cmPLow').className = 'cm-prio' + (p === 'low' ? ' sel' : '');
+  document.getElementById('cmPNormal').className = 'cm-prio' + (p === 'normal' ? ' sel' : '');
+  document.getElementById('cmPHigh').className = 'cm-prio' + (p === 'high' ? ' sel-red' : '');
+}
+
+function cmCharCount() {
+  const v = document.getElementById('cm_msg').value;
+  if (v.length > 500) document.getElementById('cm_msg').value = v.slice(0, 500);
+  document.getElementById('cmCharVal').textContent = document.getElementById('cm_msg').value.length;
+}
+
+function submitCM() {
+  const name = document.getElementById('cm_name').value.trim();
+  const email = document.getElementById('cm_email').value.trim();
+  const type = document.getElementById('cm_type').value;
+  const msg = document.getElementById('cm_msg').value.trim();
+  let ok = true;
+
+  ['cme_name','cme_email','cme_type','cme_msg'].forEach(id => document.getElementById(id).classList.remove('show'));
+  ['cm_name','cm_email','cm_type','cm_msg'].forEach(id => document.getElementById(id).classList.remove('err'));
+
+  if (!name) { document.getElementById('cme_name').classList.add('show'); document.getElementById('cm_name').classList.add('err'); ok = false; }
+  if (!email || !email.includes('@')) { document.getElementById('cme_email').classList.add('show'); document.getElementById('cm_email').classList.add('err'); ok = false; }
+  if (!type) { document.getElementById('cme_type').classList.add('show'); document.getElementById('cm_type').classList.add('err'); ok = false; }
+  if (!msg || msg.length < 10) { document.getElementById('cme_msg').classList.add('show'); document.getElementById('cm_msg').classList.add('err'); ok = false; }
+  if (!ok) return;
+
+  const ticketId = 'TKT-' + new Date().getFullYear() + String(Math.floor(Math.random()*9000)+1000);
+  const now = new Date().toLocaleString('en-BD', { dateStyle:'medium', timeStyle:'short' });
+
+  document.getElementById('cmTicketId').textContent = ticketId;
+  document.getElementById('cmSumType').textContent = CM_ISSUE_LABELS[type] || type;
+  document.getElementById('cmSumPrio').textContent = CM_PRIO_LABELS[cmCurrentPrio];
+  document.getElementById('cmSumTime').textContent = now;
+
+  document.getElementById('cmFormBody').style.display = 'none';
+  document.getElementById('cmSuccessBody').style.display = 'block';
+  document.getElementById('cmFoot').innerHTML =
+    '<button class="cm-btn cm-btn-submit" onclick="closeCM()"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" style="width:14px;height:14px"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg> Done</button>';
+}
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeCM();
+});
+/* ─────────────────────────────────────────────────── */
+
+</script>
+
+
+<!-- ══ COMPLAINT FAB ══ -->
+<button id="complaintFab" onclick="openCM()" title="Submit a Complaint">
+  <svg fill="none" viewBox="0 0 24 24" stroke="currentColor">
+    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+      d="M18.364 5.636l-3.536 3.536m0 5.656l3.536 3.536M9.172 9.172L5.636 5.636m3.536 9.192l-3.536 3.536M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-5 0a4 4 0 11-8 0 4 4 0 018 0z"/>
+  </svg>
+</button>
+<div id="fabTooltip">Submit a Complaint</div>
+
+<!-- ══ COMPLAINT MODAL ══ -->
+<div class="cm-overlay" id="cmOverlay" onclick="if(event.target===this)closeCM()">
+  <div class="cm-box">
+    <div class="cm-head">
+      <div class="cm-head-left">
+        <div class="cm-head-icon">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M18.364 5.636l-3.536 3.536m0 5.656l3.536 3.536M9.172 9.172L5.636 5.636m3.536 9.192l-3.536 3.536M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-5 0a4 4 0 11-8 0 4 4 0 018 0z"/>
+          </svg>
+        </div>
+        <div>
+          <div class="cm-head-title">Complaints &amp; Support</div>
+          <div class="cm-head-sub">Your message goes directly to the Super Admin</div>
+        </div>
+      </div>
+      <button class="cm-close" onclick="closeCM()">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+        </svg>
+      </button>
+    </div>
+
+    <!-- FORM BODY -->
+    <div class="cm-body" id="cmFormBody">
+      <div class="cm-grid2">
+
+        <div class="cm-fg">
+          <label class="cm-label">Full Name <span class="req">*</span></label>
+          <input type="text" class="cm-input" id="cm_name" placeholder="Your full name">
+          <span class="cm-err" id="cme_name">Name is required</span>
+        </div>
+
+        <div class="cm-fg">
+          <label class="cm-label">Employee / User ID</label>
+          <input type="text" class="cm-input" id="cm_empid" placeholder="EMP-1042 or USR-005">
+        </div>
+
+        <div class="cm-fg">
+          <label class="cm-label">Email <span class="req">*</span></label>
+          <input type="email" class="cm-input" id="cm_email" placeholder="you@sohafood.com">
+          <span class="cm-err" id="cme_email">Valid email required</span>
+        </div>
+
+        <div class="cm-fg">
+          <label class="cm-label">Phone</label>
+          <input type="text" class="cm-input" id="cm_phone" placeholder="01XXXXXXXXX">
+        </div>
+
+        <div class="cm-fg cm-full">
+          <label class="cm-label">Issue Type <span class="req">*</span></label>
+          <select class="cm-select" id="cm_type">
+            <option value="">— Select issue type —</option>
+            <option value="login">Can't Login / Password Problem</option>
+            <option value="access">Permission / Access Denied</option>
+            <option value="account">Account Locked / Inactive</option>
+            <option value="2fa">Two-Factor Authentication Issue</option>
+            <option value="data">Data Entry or Report Error</option>
+            <option value="module">Module / Feature Not Working</option>
+            <option value="bug">Software Bug / System Error</option>
+            <option value="other">Other</option>
+          </select>
+          <span class="cm-err" id="cme_type">Please select an issue type</span>
+        </div>
+
+        <div class="cm-fg cm-full">
+          <label class="cm-label">Priority</label>
+          <div class="cm-priority-row">
+            <div class="cm-prio" id="cmPLow" onclick="setCmPrio('low')">🟢 Low</div>
+            <div class="cm-prio sel" id="cmPNormal" onclick="setCmPrio('normal')">🟡 Normal</div>
+            <div class="cm-prio" id="cmPHigh" onclick="setCmPrio('high')">🔴 Urgent</div>
+          </div>
+        </div>
+
+        <div class="cm-fg cm-full">
+          <label class="cm-label">Message / Details <span class="req">*</span></label>
+          <textarea class="cm-textarea" id="cm_msg" placeholder="Describe the issue in detail — what happened, what page, and when…" oninput="cmCharCount()"></textarea>
+          <div class="cm-char"><span id="cmCharVal">0</span>/500 characters</div>
+          <span class="cm-err" id="cme_msg">Please describe the issue (min 10 chars)</span>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- SUCCESS BODY -->
+    <div class="cm-body cm-success" id="cmSuccessBody" style="display:none">
+      <div class="cm-success-ring">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+      </div>
+      <h3 style="font-size:19px;font-weight:700;color:var(--text);margin-bottom:6px">Complaint Submitted!</h3>
+      <p style="font-size:13px;color:var(--text-muted);line-height:1.7;margin-bottom:16px">
+        Your message has been delivered to the <strong style="color:var(--text)">Super Admin</strong>.<br>
+        Expected response within <strong style="color:var(--primary)">24 hours</strong> via email.
+      </p>
+      <div class="cm-ticket-box">
+        <p style="font-size:11.5px;font-weight:700;color:var(--primary);margin-bottom:8px;text-transform:uppercase;letter-spacing:.05em">Ticket Summary</p>
+        <div class="cm-ticket-row"><span class="cm-ticket-label">Ticket ID</span><span class="cm-ticket-val" id="cmTicketId" style="font-family:monospace;color:var(--primary)">—</span></div>
+        <div class="cm-ticket-row"><span class="cm-ticket-label">Issue</span><span class="cm-ticket-val" id="cmSumType">—</span></div>
+        <div class="cm-ticket-row"><span class="cm-ticket-label">Priority</span><span class="cm-ticket-val" id="cmSumPrio">—</span></div>
+        <div class="cm-ticket-row"><span class="cm-ticket-label">Submitted</span><span class="cm-ticket-val" id="cmSumTime">—</span></div>
+      </div>
+      <p style="font-size:12px;color:var(--text-muted)">
+        Need urgent help?<br>
+        <strong style="color:var(--primary)">admin@sohafood.com</strong>
+      </p>
+    </div>
+
+    <div class="cm-foot" id="cmFoot">
+      <button class="cm-btn cm-btn-cancel" onclick="closeCM()">Cancel</button>
+      <button class="cm-btn cm-btn-submit" onclick="submitCM()">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>
+        Send to Admin
+      </button>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

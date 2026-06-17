@@ -1,0 +1,1793 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Godowns — RiceMill ERP</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/lucide@latest/dist/umd/lucide.min.js"></script>
+<style>
+  :root {
+    --primary:#1a6b3a; --primary-dark:#144f2b; --primary-light:#e8f5ee;
+    --accent:#f59e0b;  --accent-light:#fef3c7;
+    --danger:#dc2626;  --danger-light:#fee2e2;
+    --info:#0ea5e9;    --info-light:#e0f2fe;
+    --purple:#9333ea;  --purple-light:#f3e8ff;
+    --text:#1e293b;    --text-muted:#64748b;
+    --border:#e2e8f0;  --bg:#f8fafc; --white:#ffffff;
+    --shadow-sm:0 1px 3px rgba(0,0,0,.08);
+    --shadow:0 4px 16px rgba(0,0,0,.10);
+    --shadow-lg:0 8px 32px rgba(0,0,0,.13);
+    --radius:10px; --radius-sm:6px;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);font-size:14px;line-height:1.6;}
+  .font-display{font-family:'Fraunces',serif;}
+
+  /* ══ SIDEBAR ══════════════════════════════════════════════════ */
+  .sidebar{
+    position:fixed;left:0;top:0;bottom:0;width:300px;
+    background:#1F3A2C;display:flex;flex-direction:column;
+    z-index:100;box-shadow:4px 0 20px rgba(0,0,0,.18);
+  }
+  .sidebar-nav::-webkit-scrollbar{width:5px;}
+  .sidebar-nav::-webkit-scrollbar-thumb{background:rgba(255,255,255,.15);border-radius:10px;}
+  .menu-group-title{
+    font-size:10px;letter-spacing:.1em;text-transform:uppercase;
+    color:rgba(255,255,255,.35);font-weight:600;
+    padding:20px 18px 4px;display:block;
+  }
+  .menu-item{
+    display:flex;align-items:center;gap:10px;padding:9px 18px;
+    font-size:13px;color:rgba(255,255,255,.65);cursor:pointer;
+    transition:all .18s ease;text-decoration:none;
+    border-right:3px solid transparent;
+  }
+  .menu-item:hover{background:rgba(255,255,255,.08);color:#fff;}
+  .menu-item.active-item{background:rgba(255,255,255,.13);color:#fff;border-right-color:#D9A441;}
+  .menu-item i{width:16px;height:16px;flex-shrink:0;}
+  .new-pill{
+    font-size:9.5px;font-weight:700;letter-spacing:.06em;
+    color:#F0CE89;background:rgba(240,206,137,.15);border-radius:999px;
+    padding:1px 8px;margin-left:6px;
+  }
+  .loc-dropdown{position:relative;}
+  .loc-trigger{
+    display:flex;align-items:center;gap:10px;
+    padding:9px 16px 9px 14px;border-radius:10px;
+    background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.18);
+    cursor:pointer;transition:.15s;justify-content:space-between;
+  }
+  .loc-trigger:hover{background:rgba(255,255,255,.16);}
+  .loc-trigger-left{display:flex;align-items:center;gap:9px;}
+  .loc-trigger-dot{width:8px;height:8px;border-radius:999px;background:#F0CE89;flex-shrink:0;}
+  .loc-trigger-name{font-size:13px;font-weight:600;color:#fff;}
+  .loc-trigger-chevron{width:14px;height:14px;color:rgba(255,255,255,.55);transition:transform .2s;flex-shrink:0;}
+  .loc-dropdown.open .loc-trigger-chevron{transform:rotate(180deg);}
+  .loc-menu{
+    position:absolute;top:calc(100% + 6px);left:0;right:0;
+    background:#fff;border-radius:10px;border:1px solid #E8E3D8;
+    box-shadow:0 8px 24px rgba(0,0,0,.13);padding:6px;z-index:999;
+    opacity:0;pointer-events:none;transform:translateY(-6px);
+    transition:opacity .18s,transform .18s;
+  }
+  .loc-dropdown.open .loc-menu{opacity:1;pointer-events:all;transform:translateY(0);}
+  .loc-option{
+    display:flex;align-items:center;gap:10px;
+    padding:9px 12px;border-radius:7px;cursor:pointer;
+    font-size:13px;font-weight:500;color:#4A463E;transition:.13s;
+  }
+  .loc-option:hover{background:#EAF1E7;color:#2F5233;}
+  .loc-option.selected{background:#2F5233;color:#fff;font-weight:600;}
+  .loc-option .opt-dot{width:7px;height:7px;border-radius:999px;background:#C9C2AE;flex-shrink:0;}
+  .loc-option.selected .opt-dot{background:#F0CE89;}
+  .loc-option .opt-check{margin-left:auto;width:14px;height:14px;opacity:0;}
+  .loc-option.selected .opt-check{opacity:1;}
+
+  /* ══ TOPBAR ══════════════════════════════════════════════════ */
+  .topbar{
+    position:fixed;left:300px;right:0;top:0;height:58px;
+    background:var(--white);border-bottom:1px solid var(--border);
+    display:flex;align-items:center;padding:0 24px;gap:14px;
+    z-index:90;box-shadow:var(--shadow-sm);
+  }
+  .topbar-breadcrumb{flex:1;display:flex;align-items:center;gap:6px;}
+  .topbar-breadcrumb span{color:var(--text-muted);font-size:13px;}
+  .topbar-breadcrumb .current{color:var(--text);font-weight:600;}
+  .topbar-quick{display:flex;gap:8px;}
+  .btn-quick{
+    display:flex;align-items:center;gap:6px;
+    padding:7px 13px;border-radius:var(--radius-sm);
+    font-size:12.5px;font-weight:500;cursor:pointer;
+    border:1px solid var(--border);background:var(--white);
+    color:var(--text-muted);transition:all .16s;font-family:'Inter',sans-serif;
+  }
+  .btn-quick:hover{background:var(--bg);color:var(--text);}
+  .btn-quick.green{background:var(--primary);color:#fff;border-color:var(--primary);}
+  .btn-quick.green:hover{background:var(--primary-dark);}
+  .btn-quick.amber{background:var(--accent);color:#fff;border-color:var(--accent);}
+  .btn-quick.amber:hover{background:#d97706;}
+  .topbar-user{display:flex;align-items:center;gap:10px;cursor:pointer;}
+  .avatar{
+    width:34px;height:34px;border-radius:50%;
+    background:var(--primary);color:#fff;
+    display:flex;align-items:center;justify-content:center;
+    font-weight:700;font-size:12px;flex-shrink:0;
+  }
+
+  /* ══ MAIN ══════════════════════════════════════════════════ */
+  .main{margin-left:300px;padding-top:58px;min-height:100vh;}
+  .page-body{padding:24px;}
+
+  /* Stats */
+  .stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:22px;}
+  .stat-card{
+    background:var(--white);border-radius:var(--radius);
+    padding:18px 20px;box-shadow:var(--shadow-sm);
+    border:1px solid var(--border);display:flex;align-items:center;gap:14px;
+  }
+  .stat-icon{width:44px;height:44px;border-radius:var(--radius-sm);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+  .stat-icon.green{background:var(--primary-light);}
+  .stat-icon.amber{background:var(--accent-light);}
+  .stat-icon.blue{background:var(--info-light);}
+  .stat-icon.purple{background:var(--purple-light);}
+  .stat-icon svg{width:22px;height:22px;}
+  .stat-icon.green svg{color:var(--primary);}
+  .stat-icon.amber svg{color:var(--accent);}
+  .stat-icon.blue svg{color:var(--info);}
+  .stat-icon.purple svg{color:var(--purple);}
+  .stat-val{font-size:22px;font-weight:700;color:var(--text);line-height:1.1;}
+  .stat-lbl{font-size:12px;color:var(--text-muted);margin-top:2px;}
+
+  /* Tab bar */
+  .tab-bar{
+    display:flex;gap:4px;background:var(--white);
+    border:1px solid var(--border);border-radius:var(--radius);
+    padding:6px;margin-bottom:18px;box-shadow:var(--shadow-sm);
+    width:fit-content;
+  }
+  .tab-btn{
+    padding:8px 20px;border-radius:7px;font-size:13px;font-weight:500;
+    cursor:pointer;border:none;background:transparent;color:var(--text-muted);
+    transition:all .16s;font-family:'Inter',sans-serif;display:flex;align-items:center;gap:7px;
+  }
+  .tab-btn svg{width:15px;height:15px;}
+  .tab-btn:hover{background:var(--bg);color:var(--text);}
+  .tab-btn.active{background:var(--primary);color:#fff;}
+  .tab-content{display:none;}
+  .tab-content.active{display:block;}
+
+  /* Toolbar */
+  .toolbar{
+    background:var(--white);border-radius:var(--radius);
+    padding:14px 18px;box-shadow:var(--shadow-sm);
+    border:1px solid var(--border);margin-bottom:16px;
+    display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+  }
+  .search-box{position:relative;flex:1;min-width:220px;}
+  .search-box input{
+    width:100%;padding:8px 12px 8px 36px;
+    border:1px solid var(--border);border-radius:var(--radius-sm);
+    font-size:13.5px;outline:none;transition:border .16s;background:var(--bg);
+    font-family:'Inter',sans-serif;
+  }
+  .search-box input:focus{border-color:var(--primary);background:#fff;}
+  .search-box svg{
+    position:absolute;left:10px;top:50%;transform:translateY(-50%);
+    width:16px;height:16px;color:var(--text-muted);
+  }
+  .filter-group{display:flex;gap:8px;align-items:center;}
+  select{
+    padding:8px 12px;border:1px solid var(--border);
+    border-radius:var(--radius-sm);font-size:13px;
+    outline:none;background:var(--bg);color:var(--text);cursor:pointer;
+    font-family:'Inter',sans-serif;
+  }
+  select:focus{border-color:var(--primary);}
+  .btn{
+    display:inline-flex;align-items:center;gap:6px;
+    padding:8px 16px;border-radius:var(--radius-sm);
+    font-size:13px;font-weight:500;cursor:pointer;
+    border:none;transition:all .16s;white-space:nowrap;
+    font-family:'Inter',sans-serif;
+  }
+  .btn svg{width:15px;height:15px;}
+  .btn-primary{background:var(--primary);color:#fff;}
+  .btn-primary:hover{background:var(--primary-dark);}
+  .btn-outline{background:var(--white);color:var(--text);border:1px solid var(--border);}
+  .btn-outline:hover{background:var(--bg);}
+  .btn-danger{background:var(--danger);color:#fff;}
+  .btn-danger:hover{background:#b91c1c;}
+  .btn-amber{background:var(--accent);color:#fff;}
+  .btn-amber:hover{background:#d97706;}
+  .btn-sm{padding:5px 10px;font-size:12px;}
+
+  /* Card & Table */
+  .card{background:var(--white);border-radius:var(--radius);box-shadow:var(--shadow-sm);border:1px solid var(--border);overflow:hidden;}
+  .card-header{padding:14px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+  .card-title{font-size:14.5px;font-weight:600;color:var(--text);}
+  .card-meta{font-size:12.5px;color:var(--text-muted);}
+  table{width:100%;border-collapse:collapse;}
+  thead th{
+    padding:11px 14px;text-align:left;
+    background:var(--bg);font-size:12px;font-weight:600;
+    color:var(--text-muted);text-transform:uppercase;letter-spacing:.5px;
+    border-bottom:1px solid var(--border);white-space:nowrap;
+  }
+  tbody td{padding:12px 14px;border-bottom:1px solid var(--border);font-size:13.5px;vertical-align:middle;}
+  tbody tr:last-child td{border-bottom:none;}
+  tbody tr:hover{background:#fafbfc;}
+
+  .gd-name{font-weight:600;color:var(--text);}
+  .gd-id{font-size:11px;color:var(--text-muted);margin-top:1px;font-family:monospace;}
+  .mill-tag{
+    display:inline-flex;align-items:center;gap:5px;
+    padding:3px 10px;border-radius:6px;font-size:12px;font-weight:600;
+  }
+  .mill-soha-auto{background:#dbeafe;color:#1d4ed8;}
+  .mill-soha-atob{background:#dcfce7;color:#15803d;}
+  .mill-vai-vai{background:#fef9c3;color:#a16207;}
+  .mill-dinajpur{background:#f3e8ff;color:#9333ea;}
+  .mill-head{background:#f1f5f9;color:#475569;}
+
+  .type-tag{
+    display:inline-block;padding:2px 9px;border-radius:99px;
+    font-size:11.5px;font-weight:500;
+  }
+  .type-raw{background:#fff7ed;color:#c2410c;}
+  .type-finished{background:#dcfce7;color:#15803d;}
+  .type-byproduct{background:#fef9c3;color:#a16207;}
+  .type-spare{background:#e0f2fe;color:#0369a1;}
+  .type-general{background:#f1f5f9;color:#475569;}
+
+  .capacity-bar{
+    width:120px;height:8px;background:var(--border);border-radius:999px;overflow:hidden;display:inline-block;vertical-align:middle;margin-right:8px;
+  }
+  .capacity-fill{height:100%;border-radius:999px;transition:width .4s;}
+  .fill-low{background:#22c55e;}
+  .fill-mid{background:#f59e0b;}
+  .fill-high{background:#ef4444;}
+
+  .status-badge{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:99px;font-size:12px;font-weight:500;}
+  .status-active{background:var(--primary-light);color:var(--primary);}
+  .status-inactive{background:#f1f5f9;color:var(--text-muted);}
+  .status-dot{width:6px;height:6px;border-radius:50%;}
+  .status-active .status-dot{background:var(--primary);}
+  .status-inactive .status-dot{background:#94a3b8;}
+
+  .action-btns{display:flex;gap:6px;}
+  .icon-btn{
+    width:30px;height:30px;display:flex;align-items:center;
+    justify-content:center;border-radius:var(--radius-sm);
+    cursor:pointer;border:1px solid var(--border);background:var(--white);transition:all .16s;
+  }
+  .icon-btn svg{width:14px;height:14px;}
+  .icon-btn.view svg{color:var(--info);}
+  .icon-btn.edit svg{color:var(--accent);}
+  .icon-btn.delete svg{color:var(--danger);}
+  .icon-btn.transfer svg{color:var(--purple);}
+  .icon-btn.view:hover{background:var(--info-light);border-color:var(--info);}
+  .icon-btn.edit:hover{background:var(--accent-light);border-color:var(--accent);}
+  .icon-btn.delete:hover{background:var(--danger-light);border-color:var(--danger);}
+  .icon-btn.transfer:hover{background:var(--purple-light);border-color:var(--purple);}
+
+  /* Pagination */
+  .pagination{display:flex;align-items:center;justify-content:space-between;padding:14px 20px;border-top:1px solid var(--border);}
+  .pagination-info{font-size:13px;color:var(--text-muted);}
+  .pagination-btns{display:flex;gap:4px;}
+  .pg-btn{
+    width:32px;height:32px;display:flex;align-items:center;
+    justify-content:center;border-radius:var(--radius-sm);
+    cursor:pointer;border:1px solid var(--border);font-size:13px;
+    background:var(--white);color:var(--text);transition:all .15s;
+  }
+  .pg-btn:hover{background:var(--bg);}
+  .pg-btn.active{background:var(--primary);color:#fff;border-color:var(--primary);}
+
+  /* Stock summary cards */
+  .stock-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:18px;}
+  .stock-card{
+    background:var(--white);border-radius:var(--radius);
+    border:1px solid var(--border);padding:16px 18px;
+    box-shadow:var(--shadow-sm);
+  }
+  .stock-card-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
+  .stock-card-title{font-size:13px;font-weight:600;color:var(--text);}
+  .stock-card-badge{font-size:11px;padding:2px 8px;border-radius:99px;font-weight:600;}
+  .stock-item-row{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--border);font-size:13px;}
+  .stock-item-row:last-child{border-bottom:none;}
+  .stock-item-name{color:var(--text-muted);}
+  .stock-item-qty{font-weight:600;color:var(--text);}
+
+  /* Modal */
+  .modal-overlay{
+    position:fixed;inset:0;background:rgba(0,0,0,.45);
+    z-index:200;display:flex;align-items:center;justify-content:center;
+    padding:20px;opacity:0;pointer-events:none;transition:opacity .2s;
+  }
+  .modal-overlay.open{opacity:1;pointer-events:all;}
+  .modal{
+    background:var(--white);border-radius:12px;
+    width:100%;max-width:620px;max-height:90vh;
+    display:flex;flex-direction:column;
+    box-shadow:var(--shadow-lg);
+    transform:scale(.96);transition:transform .2s;
+  }
+  .modal-overlay.open .modal{transform:scale(1);}
+  .modal-header{padding:18px 22px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+  .modal-title{font-size:16px;font-weight:700;color:var(--text);}
+  .modal-close{width:32px;height:32px;display:flex;align-items:center;justify-content:center;border-radius:50%;cursor:pointer;border:none;background:var(--bg);transition:background .15s;}
+  .modal-close:hover{background:var(--danger-light);}
+  .modal-close svg{width:16px;height:16px;color:var(--text-muted);}
+  .modal-body{padding:22px;overflow-y:auto;flex:1;}
+  .modal-footer{padding:14px 22px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:10px;}
+
+  /* Form */
+  .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+  .form-group{display:flex;flex-direction:column;gap:5px;}
+  .form-group.full{grid-column:1 / -1;}
+  label{font-size:12.5px;font-weight:600;color:var(--text-muted);}
+  label .req{color:var(--danger);}
+  .form-control{
+    padding:9px 12px;border:1px solid var(--border);
+    border-radius:var(--radius-sm);font-size:13.5px;
+    outline:none;transition:all .16s;background:var(--white);
+    color:var(--text);font-family:'Inter',sans-serif;
+  }
+  .form-control:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(26,107,58,.1);}
+  .form-control.error{border-color:var(--danger);}
+  .form-hint{font-size:11.5px;color:var(--text-muted);}
+  .form-error{font-size:11.5px;color:var(--danger);display:none;}
+  .form-section-title{
+    font-size:13px;font-weight:700;color:var(--primary);
+    margin:6px 0 12px;padding-bottom:8px;
+    border-bottom:2px solid var(--primary-light);
+    grid-column:1 / -1;display:flex;align-items:center;gap:8px;
+  }
+  .form-section-title svg{width:16px;height:16px;}
+
+  /* Confirm */
+  .confirm-modal{background:var(--white);border-radius:12px;width:100%;max-width:420px;padding:28px;box-shadow:var(--shadow-lg);text-align:center;transform:scale(.94);transition:transform .2s;}
+  .modal-overlay.open .confirm-modal{transform:scale(1);}
+  .confirm-icon{width:56px;height:56px;border-radius:50%;background:var(--danger-light);margin:0 auto 16px;display:flex;align-items:center;justify-content:center;}
+  .confirm-icon svg{width:28px;height:28px;color:var(--danger);}
+  .confirm-title{font-size:17px;font-weight:700;margin-bottom:8px;}
+  .confirm-msg{font-size:13.5px;color:var(--text-muted);margin-bottom:22px;line-height:1.6;}
+  .confirm-btns{display:flex;gap:10px;justify-content:center;}
+
+  /* View Drawer */
+  .drawer-overlay{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:200;opacity:0;pointer-events:none;transition:opacity .2s;}
+  .drawer-overlay.open{opacity:1;pointer-events:all;}
+  .drawer{
+    position:fixed;right:0;top:0;bottom:0;width:440px;
+    background:var(--white);z-index:201;
+    display:flex;flex-direction:column;
+    box-shadow:-8px 0 40px rgba(0,0,0,.15);
+    transform:translateX(100%);transition:transform .25s cubic-bezier(.4,0,.2,1);
+  }
+  .drawer-overlay.open .drawer{transform:translateX(0);}
+  .drawer-header{padding:18px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+  .drawer-title{font-size:16px;font-weight:700;color:var(--text);}
+  .drawer-body{flex:1;overflow-y:auto;padding:20px;}
+  .drawer-footer{padding:14px 20px;border-top:1px solid var(--border);display:flex;gap:10px;}
+
+  .gd-profile{display:flex;align-items:center;gap:16px;padding:18px;background:var(--primary-light);border-radius:var(--radius);margin-bottom:20px;}
+  .gd-avatar{width:56px;height:56px;border-radius:14px;background:var(--primary);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+  .gd-avatar svg{width:26px;height:26px;color:#fff;}
+  .gd-profile-name{font-size:16px;font-weight:700;}
+  .gd-profile-id{font-size:12px;color:var(--text-muted);font-family:monospace;margin-top:2px;}
+  .gd-profile-badges{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap;}
+
+  .info-section{margin-bottom:20px;}
+  .info-section-title{font-size:12px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:.6px;margin-bottom:12px;display:flex;align-items:center;gap:6px;}
+  .info-row{display:flex;align-items:flex-start;gap:10px;padding:9px 0;border-bottom:1px solid var(--border);font-size:13.5px;}
+  .info-row:last-child{border-bottom:none;}
+  .info-label{color:var(--text-muted);min-width:130px;flex-shrink:0;}
+  .info-value{font-weight:500;color:var(--text);}
+
+  .mini-stock-table{width:100%;border-collapse:collapse;border-radius:8px;overflow:hidden;border:1px solid var(--border);}
+  .mini-stock-table th{background:var(--bg);padding:8px 12px;font-size:11.5px;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:.5px;text-align:left;border-bottom:1px solid var(--border);}
+  .mini-stock-table td{padding:9px 12px;font-size:13px;border-bottom:1px solid var(--border);}
+  .mini-stock-table tr:last-child td{border-bottom:none;}
+
+  /* Toast */
+  .toast-container{position:fixed;bottom:24px;right:24px;z-index:999;display:flex;flex-direction:column;gap:8px;}
+  .toast{display:flex;align-items:center;gap:12px;padding:13px 18px;border-radius:var(--radius);background:var(--white);box-shadow:var(--shadow);border:1px solid var(--border);min-width:280px;animation:slideIn .3s ease-out;}
+  @keyframes slideIn{from{transform:translateX(40px);opacity:0;}to{transform:none;opacity:1;}}
+  .toast.success{border-left:4px solid var(--primary);}
+  .toast.error{border-left:4px solid var(--danger);}
+  .toast.info{border-left:4px solid var(--info);}
+  .toast-icon svg{width:18px;height:18px;}
+  .toast.success .toast-icon svg{color:var(--primary);}
+  .toast.error .toast-icon svg{color:var(--danger);}
+  .toast.info .toast-icon svg{color:var(--info);}
+  .toast-text{font-size:13.5px;font-weight:500;flex:1;}
+
+  /* Bulk bar */
+  .bulk-bar{display:none;align-items:center;gap:10px;background:#fff3cd;border:1px solid #ffc107;border-radius:var(--radius-sm);padding:8px 14px;margin-bottom:12px;}
+  .bulk-bar .bulk-info{font-size:13px;font-weight:600;color:#856404;flex:1;}
+
+  /* Empty state */
+  .empty-state{text-align:center;padding:60px 20px;color:var(--text-muted);}
+  .empty-state svg{width:48px;height:48px;margin:0 auto 14px;opacity:.35;display:block;}
+  .empty-state p{font-size:14px;}
+
+  /* Transfer modal wide */
+  .transfer-modal{max-width:560px;}
+  .transfer-arrow{display:flex;align-items:center;justify-content:center;padding:8px 0;}
+  .transfer-arrow svg{width:22px;height:22px;color:var(--primary);}
+
+  /* ── COMPLAINT FLOATING BTN ── */
+  #complaintFab {
+    position: fixed; bottom: 28px; right: 28px; z-index: 8000;
+    width: 52px; height: 52px; border-radius: 50%;
+    background: var(--primary); color: #fff; border: none; cursor: pointer;
+    box-shadow: 0 6px 24px rgba(26,107,58,.35);
+    display: flex; align-items: center; justify-content: center;
+    transition: all .2s; font-family: 'Plus Jakarta Sans', sans-serif;
+  }
+  #complaintFab:hover { background: var(--primary-dark); transform: scale(1.1); }
+  #complaintFab svg { width: 22px; height: 22px; }
+  #fabTooltip {
+    position: fixed; bottom: 90px; right: 28px; z-index: 8001;
+    background: var(--text); color: #fff; font-size: 12px; font-weight: 600;
+    padding: 5px 12px; border-radius: 8px; white-space: nowrap;
+    opacity: 0; pointer-events: none; transition: opacity .2s;
+  }
+  #complaintFab:hover + #fabTooltip,
+  #fabTooltip:hover { opacity: 1; }
+
+  /* ── COMPLAINT OVERLAY ── */
+  .cm-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,.48);
+    backdrop-filter: blur(3px); z-index: 9000;
+    display: flex; align-items: center; justify-content: center; padding: 20px;
+    opacity: 0; pointer-events: none; transition: opacity .22s;
+  }
+  .cm-overlay.open { opacity: 1; pointer-events: all; }
+  .cm-box {
+    background: #fff; border-radius: 18px; width: 100%; max-width: 540px;
+    max-height: 92vh; display: flex; flex-direction: column;
+    box-shadow: 0 24px 60px rgba(0,0,0,.20);
+    transform: scale(.94) translateY(10px);
+    transition: transform .26s cubic-bezier(.34,1.56,.64,1), opacity .22s;
+    opacity: 0;
+  }
+  .cm-overlay.open .cm-box { transform: scale(1) translateY(0); opacity: 1; }
+  .cm-head {
+    padding: 18px 22px 16px; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .cm-head-left { display: flex; align-items: center; gap: 11px; }
+  .cm-head-icon {
+    width: 36px; height: 36px; border-radius: 10px;
+    background: var(--primary-light); display: flex; align-items: center; justify-content: center;
+  }
+  .cm-head-icon svg { width: 18px; height: 18px; color: var(--primary); }
+  .cm-head-title { font-size: 15px; font-weight: 700; color: var(--text); }
+  .cm-head-sub { font-size: 11.5px; color: var(--text-muted); margin-top: 1px; }
+  .cm-close {
+    width: 30px; height: 30px; border-radius: 50%; border: none;
+    background: var(--bg); cursor: pointer; display: flex; align-items: center; justify-content: center;
+    transition: background .15s;
+  }
+  .cm-close:hover { background: var(--danger-light); }
+  .cm-close svg { width: 14px; height: 14px; color: var(--text-muted); }
+  .cm-body { padding: 20px 22px; overflow-y: auto; flex: 1; }
+  .cm-foot {
+    padding: 14px 22px; border-top: 1px solid var(--border);
+    display: flex; justify-content: flex-end; gap: 10px;
+  }
+  .cm-btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 9px 18px; border-radius: 9px;
+    font-size: 13px; font-weight: 600; cursor: pointer;
+    border: none; transition: all .16s;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+  }
+  .cm-btn svg { width: 14px; height: 14px; }
+  .cm-btn-cancel { background: var(--bg); color: var(--text); border: 1px solid var(--border); }
+  .cm-btn-cancel:hover { background: var(--border); }
+  .cm-btn-submit { background: var(--primary); color: #fff; box-shadow: 0 4px 14px rgba(26,107,58,.22); }
+  .cm-btn-submit:hover { background: var(--primary-dark); }
+  .cm-fg { display: flex; flex-direction: column; gap: 5px; margin-bottom: 14px; }
+  .cm-label { font-size: 12px; font-weight: 600; color: var(--text-muted); }
+  .cm-label .req { color: var(--danger); }
+  .cm-input, .cm-select, .cm-textarea {
+    padding: 9px 12px; border: 1.5px solid var(--border); border-radius: 9px;
+    font-size: 13.5px; outline: none; transition: all .15s;
+    background: #fff; color: var(--text); font-family: 'Plus Jakarta Sans', sans-serif; width: 100%;
+  }
+  .cm-input:focus, .cm-select:focus, .cm-textarea:focus {
+    border-color: var(--primary); box-shadow: 0 0 0 3px rgba(26,107,58,.10);
+  }
+  .cm-input.err, .cm-select.err, .cm-textarea.err { border-color: var(--danger); }
+  .cm-textarea { resize: vertical; min-height: 90px; }
+  .cm-err { font-size: 11.5px; color: var(--danger); display: none; margin-top: 3px; }
+  .cm-err.show { display: block; }
+  .cm-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .cm-full { grid-column: 1 / -1; }
+  .cm-priority-row { display: flex; gap: 8px; }
+  .cm-prio {
+    flex: 1; display: flex; align-items: center; gap: 6px;
+    padding: 8px 12px; border-radius: 9px; border: 1.5px solid var(--border);
+    cursor: pointer; font-size: 12.5px; font-weight: 500; transition: all .15s;
+  }
+  .cm-prio.sel { border-color: var(--primary); background: var(--primary-light); }
+  .cm-prio.sel-red { border-color: var(--danger); background: var(--danger-light); }
+  .cm-char { font-size: 11px; color: var(--text-muted); text-align: right; }
+
+  /* success */
+  .cm-success { text-align: center; padding: 10px 0 4px; }
+  .cm-success-ring {
+    width: 72px; height: 72px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--primary), #4C7A52);
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 18px; box-shadow: 0 10px 30px rgba(26,107,58,.28);
+  }
+  @keyframes cmPop { 0%{transform:scale(.4);opacity:0} 70%{transform:scale(1.08)} 100%{transform:scale(1);opacity:1} }
+  .cm-success-ring { animation: cmPop .45s cubic-bezier(.34,1.56,.64,1); }
+  .cm-success-ring svg { width: 32px; height: 32px; color: #fff; }
+  .cm-ticket-box {
+    background: var(--primary-light); border-radius: 10px;
+    padding: 14px 16px; text-align: left; margin: 16px 0;
+  }
+  .cm-ticket-row { display: flex; justify-content: space-between; font-size: 12.5px; padding: 4px 0; }
+  .cm-ticket-label { color: var(--text-muted); }
+  .cm-ticket-val { font-weight: 600; color: var(--text); }
+
+</style>
+</head>
+<body>
+
+<!-- ══════════════ SIDEBAR ══════════════ -->
+<aside class="sidebar">
+  <div style="padding:28px 24px 20px;border-bottom:1px solid rgba(255,255,255,.1)">
+    <div style="display:flex;align-items:center;gap:12px">
+      <div style="width:44px;height:44px;border-radius:14px;overflow:hidden;display:flex;align-items:center;justify-content:center;flex-shrink:0;background:rgba(255,255,255,.15)">
+        <img src="logo.png" alt="Logo" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" style="width:44px;height:44px;object-fit:cover">
+        <span style="display:none;width:100%;height:100%;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:15px">SF</span>
+      </div>
+      <div>
+        <p class="font-display" style="font-size:16px;font-weight:600;line-height:1.3;color:#fff">Soha Food <span style="color:#F0CE89">Industries</span></p>
+        <p style="font-size:11px;color:rgba(255,255,255,.5);letter-spacing:.05em">Rice Mill Management</p>
+      </div>
+    </div>
+  </div>
+  <div style="padding:12px 16px;border-bottom:1px solid rgba(255,255,255,.08)">
+    <div class="loc-dropdown" id="locDropdown">
+      <div class="loc-trigger" onclick="toggleLocDropdown()">
+        <div class="loc-trigger-left"><span class="loc-trigger-dot"></span><span class="loc-trigger-name" id="locName">Head Office</span></div>
+        <svg class="loc-trigger-chevron" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+      </div>
+      <div class="loc-menu" id="locMenu">
+        <div class="loc-option selected" onclick="selectLoc(this,'Head Office')"><span class="opt-dot"></span>Head Office<svg class="opt-check" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg></div>
+        <div class="loc-option" onclick="selectLoc(this,'Soha Auto Unit 1')"><span class="opt-dot"></span>Soha Auto Unit 1<svg class="opt-check" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg></div>
+        <div class="loc-option" onclick="selectLoc(this,'Soha Auto Unit 2')"><span class="opt-dot"></span>Soha Auto Unit 2<svg class="opt-check" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg></div>
+        <div class="loc-option" onclick="selectLoc(this,'Vai Vai Auto')"><span class="opt-dot"></span>Vai Vai Auto<svg class="opt-check" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg></div>
+      </div>
+    </div>
+  </div>
+  <nav class="sidebar-nav" style="flex:1;overflow-y:auto;padding:12px 0 0">
+    <a href="dashboard.html" class="menu-item"><i data-lucide="layout-dashboard"></i> Dashboard</a>
+
+    <p class="menu-group-title" style="padding:20px 18px 4px">Contacts</p>
+    <a href="customer-module.html" class="menu-item"><i data-lucide="users"></i> Customers <span class="badge">248</span></a>
+    <a href="suppliers.html" class="menu-item"><i data-lucide="truck"></i> Suppliers</a>
+    <a href="contact-groups.html" class="menu-item"><i data-lucide="folder-tree"></i> Contact Groups</a>
+
+    <p class="menu-group-title" style="padding:20px 18px 4px">Inventory</p>
+    <a href="item-categories.html" class="menu-item"><i data-lucide="tags"></i> Item Categories</a>
+    <a href="items-module.html" class="menu-item"><i data-lucide="package"></i> Items</a>
+    <a href="units-module.html" class="menu-item"><i data-lucide="ruler"></i> Units</a>
+    <a href="godowns-module.html" class="menu-item active-item"><i data-lucide="warehouse"></i> Godowns</a>
+    <a href="stock-transfer.html" class="menu-item"><i data-lucide="arrow-left-right"></i> Stock Transfer</a>
+    <a href="damage-entry.html" class="menu-item"><i data-lucide="alert-triangle"></i> Damage Entry</a>
+    <a href="stock-adjustment.html" class="menu-item"><i data-lucide="sliders-horizontal"></i> Stock Adjustment</a>
+
+    <p class="menu-group-title" style="padding:20px 18px 4px">Transactions</p>
+    <a href="purchase-module.html" class="menu-item"><i data-lucide="shopping-cart"></i> Purchase</a>
+    <a href="purchase-return.html" class="menu-item"><i data-lucide="undo-2"></i> Purchase Return</a>
+    <a href="sales-module.html" class="menu-item"><i data-lucide="receipt"></i> Sales</a>
+    <a href="sales-orders-module.html" class="menu-item"><i data-lucide="clipboard-list"></i> Sales Orders</a>
+    <a href="sales-return.html" class="menu-item"><i data-lucide="corner-up-left"></i> Sales Return</a>
+    <a href="pos-module.html" class="menu-item"><i data-lucide="store"></i> POS</a>
+    <a href="payments-received-module.html" class="menu-item"><i data-lucide="arrow-down-circle"></i> Payments Received</a>
+    <a href="payments-sent.html" class="menu-item"><i data-lucide="arrow-up-circle"></i> Payments Sent</a>
+    <a href="contra-entry.html" class="menu-item"><i data-lucide="repeat"></i> Contra Entry</a>
+    <a href="journal-entry.html" class="menu-item"><i data-lucide="book-open"></i> Journal Entry</a>
+
+    <p class="menu-group-title" style="padding:20px 18px 4px">Production</p>
+    <a href="working-orders.html" class="menu-item"><i data-lucide="settings-2"></i> Working Orders</a>
+    <a href="finished-product.html" class="menu-item"><i data-lucide="package-check"></i> Finished Products</a>
+    <a href="production-report.html" class="menu-item"><i data-lucide="bar-chart-3"></i> Production Report</a>
+
+    <p class="menu-group-title" style="padding:20px 18px 4px">Rent Milling</p>
+    <a href="rent-purchase.html" class="menu-item"><i data-lucide="log-in"></i> Rent Purchase</a>
+    <a href="rent-sale.html" class="menu-item"><i data-lucide="log-out"></i> Rent Sale</a>
+    <a href="rent-adjustment.html" class="menu-item"><i data-lucide="sliders-horizontal"></i> Rent Adjustment</a>
+    <a href="rent-voucher.html" class="menu-item"><i data-lucide="file-text"></i> Rent Voucher</a>
+    <a href="rent-report.html" class="menu-item"><i data-lucide="bar-chart-2"></i> Rent Report</a>
+
+    <p class="menu-group-title" style="padding:20px 18px 4px">Spare Parts</p>
+    <a href="parts-catalog-module.html" class="menu-item"><i data-lucide="wrench"></i> Parts Catalog</a>
+    <a href="issue-purchase.html" class="menu-item"><i data-lucide="package-plus"></i> Issue / Purchase</a>
+    <a href="maintenance-log.html" class="menu-item"><i data-lucide="wrench"></i> Maintenance Log</a>
+
+    <p class="menu-group-title" style="padding:20px 18px 4px;display:flex;align-items:center">Gate Pass <span class="new-pill-sb">NEW</span></p>
+    <a href="vehicle-entry.html" class="menu-item"><i data-lucide="truck"></i> Vehicle Entry</a>
+    <a href="vehicle-exit.html" class="menu-item"><i data-lucide="log-out"></i> Vehicle Exit</a>
+    <a href="weighbridge.html" class="menu-item"><i data-lucide="scale"></i> Weighbridge</a>
+    <a href="gate-pass-history.html" class="menu-item"><i data-lucide="history"></i> Gate Pass History</a>
+
+    <p class="menu-group-title" style="padding:20px 18px 4px;display:flex;align-items:center">Attendance <span class="new-pill-sb">NEW</span></p>
+    <a href="device-sync.html" class="menu-item"><i data-lucide="fingerprint"></i> Device Sync</a>
+    <a href="daily-attendance-module.html" class="menu-item"><i data-lucide="calendar-check"></i> Daily Attendance</a>
+    <a href="roster.html" class="menu-item"><i data-lucide="calendar-days"></i> Roster</a>
+    <a href="timesheet.html" class="menu-item"><i data-lucide="clock"></i> Timesheet</a>
+
+    <p class="menu-group-title" style="padding:20px 18px 4px">Payroll &amp; HR</p>
+    <a href="departments.html" class="menu-item"><i data-lucide="building-2"></i> Departments</a>
+    <a href="designations.html" class="menu-item"><i data-lucide="id-card"></i> Designations</a>
+    <a href="shifts.html" class="menu-item"><i data-lucide="sun"></i> Shifts</a>
+    <a href="employees.html" class="menu-item"><i data-lucide="user-round"></i> Employees</a>
+    <a href="advance-bonus.html" class="menu-item"><i data-lucide="hand-coins"></i> Advance &amp; Bonus</a>
+    <a href="salary-generation-module.html" class="menu-item"><i data-lucide="wallet"></i> Salary Generation</a>
+    <a href="labour-bills.html" class="menu-item"><i data-lucide="hard-hat"></i> Labour Bills</a>
+
+    <p class="menu-group-title" style="padding:20px 18px 4px">Accounts</p>
+    <a href="chart-of-accounts.html" class="menu-item"><i data-lucide="layers"></i> Chart of Accounts</a>
+    <a href="ledgers.html" class="menu-item"><i data-lucide="book"></i> Ledgers</a>
+    <a href="daybook-module.html" class="menu-item"><i data-lucide="calendar"></i> Day Book</a>
+    <a href="trial-balance.html" class="menu-item"><i data-lucide="scale-3d"></i> Trial Balance</a>
+    <a href="detail-trial-balance.html" class="menu-item"><i data-lucide="file-spreadsheet"></i> Detail Trial Balance</a>
+    <a href="balance-sheet.html" class="menu-item"><i data-lucide="landmark"></i> Balance Sheet</a>
+    <a href="profit-loss-module.html" class="menu-item"><i data-lucide="trending-up"></i> Profit &amp; Loss</a>
+
+    <p class="menu-group-title" style="padding:20px 18px 4px">Reports</p>
+    <a href="stock-report-module.html" class="menu-item"><i data-lucide="boxes"></i> Stock Report</a>
+    <a href="sales-purchase-module.html" class="menu-item"><i data-lucide="line-chart"></i> Sales &amp; Purchase</a>
+    <a href="payroll-report.html" class="menu-item"><i data-lucide="file-bar-chart"></i> Payroll Report</a>
+
+    <p class="menu-group-title" style="padding:20px 18px 4px">Communication</p>
+    <a href="sms-settings.html" class="menu-item"><i data-lucide="message-square"></i> SMS Settings</a>
+    <a href="notifications-module.html" class="menu-item"><i data-lucide="bell"></i> Notifications <span class="badge">12</span></a>
+    <a href="complaint-module.html" class="menu-item"><i data-lucide="ticket"></i> Complaints / Support <span class="badge" id="sidebarOpenCount">3</span></a>
+
+    <p class="menu-group-title" style="padding:20px 18px 4px">Administration</p>
+    <a href="users-roles.html" class="menu-item"><i data-lucide="shield-check"></i> Users &amp; Roles</a>
+    <a href="mills-branches.html" class="menu-item"><i data-lucide="map-pin"></i> Mills &amp; Branches</a>
+    <a href="activity-log.html" class="menu-item"><i data-lucide="activity"></i> Activity Log</a>
+    <a href="system-settings.html" class="menu-item"><i data-lucide="settings"></i> System Settings</a>
+
+    <div style="height:24px"></div>
+  </nav>
+  <div style="padding:16px 24px;border-top:1px solid rgba(255,255,255,.1);display:flex;align-items:center;gap:12px">
+    <div style="width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:13px;flex-shrink:0">SF</div>
+    <div style="flex:1;min-width:0">
+      <p style="font-size:13px;font-weight:600;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Soha Food Industries</p>
+      <p style="font-size:11px;color:rgba(255,255,255,.5)">Super Admin</p>
+    </div>
+    <i data-lucide="log-out" style="width:16px;height:16px;color:rgba(255,255,255,.4);flex-shrink:0"></i>
+  </div>
+  <div style="padding:10px 20px 12px;border-top:1px solid rgba(255,255,255,.08);background:rgba(0,0,0,.15);text-align:center">
+    <p style="font-size:10px;color:rgba(255,255,255,.3);line-height:1.8">
+      Developed by <span style="font-weight:600;color:rgba(255,255,255,.6)">Tanjim Patwary</span><br>
+      Software Version <span style="font-weight:600">1.0.0</span> &nbsp;·&nbsp; &copy; <span id="copy-year"></span> All rights reserved
+    </p>
+  </div>
+</aside>
+
+<!-- ══════════════ TOPBAR ══════════════ -->
+<header class="topbar">
+  <nav class="topbar-breadcrumb">
+    <span>Inventory</span><span>›</span><span class="current">Godowns</span>
+  </nav>
+  <div class="topbar-quick">
+    <button class="btn-quick" onclick="openTransferModal(null)">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" style="width:14px;height:14px"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/></svg>
+      Stock Transfer
+    </button>
+    <button class="btn-quick" onclick="exportData()">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" style="width:14px;height:14px"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+      Export
+    </button>
+    <button class="btn-quick green" onclick="openAddModal()">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" style="width:14px;height:14px"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+      Add Godown
+    </button>
+  </div>
+  <div class="topbar-user">
+    <div class="avatar">SA</div>
+    <div style="display:flex;flex-direction:column">
+      <span style="font-size:13px;font-weight:600">Super Admin</span>
+      <span style="font-size:11px;color:var(--text-muted)">Soha Auto Mill</span>
+    </div>
+  </div>
+</header>
+
+<!-- ══════════════ MAIN ══════════════ -->
+<main class="main">
+<div class="page-body">
+
+  <!-- Stats -->
+  <div class="stats-row">
+    <div class="stat-card">
+      <div class="stat-icon green">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 14v3m4-3v3m4-3v3M3 21h18M3 10h18M3 7l9-4 9 4M4 10h16v11H4V10z"/></svg>
+      </div>
+      <div><div class="stat-val" id="statTotal">0</div><div class="stat-lbl">Total Godowns</div></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon green">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+      </div>
+      <div><div class="stat-val" id="statActive">0</div><div class="stat-lbl">Active Godowns</div></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon amber">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
+      </div>
+      <div><div class="stat-val" id="statStock">0 MT</div><div class="stat-lbl">Total Stock (All Mills)</div></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon purple">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-2 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
+      </div>
+      <div><div class="stat-val" id="statMills">5</div><div class="stat-lbl">Mills / Branches</div></div>
+    </div>
+  </div>
+
+  <!-- Tab bar -->
+  <div class="tab-bar">
+    <button class="tab-btn active" onclick="switchTab('list',this)">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h16M4 18h16"/></svg>
+      Godown List
+    </button>
+    <button class="tab-btn" onclick="switchTab('stock',this)">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+      Stock Summary
+    </button>
+  </div>
+
+  <!-- ── TAB: LIST ── -->
+  <div class="tab-content active" id="tab-list">
+    <div class="toolbar">
+      <div class="search-box">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+        <input type="text" placeholder="Search by name, code, location..." id="searchInput" oninput="filterTable()">
+      </div>
+      <div class="filter-group">
+        <select id="millFilter" onchange="filterTable()">
+          <option value="">All Mills</option>
+          <option value="Head Office">Head Office</option>
+          <option value="Soha Auto Unit 1">Soha Auto Unit 1</option>
+          <option value="Soha Auto Unit 2">Soha Auto Unit 2</option>
+          <option value="Vai Vai Auto">Vai Vai Auto</option>
+        </select>
+        <select id="typeFilter" onchange="filterTable()">
+          <option value="">All Types</option>
+          <option value="Raw Material">Raw Material</option>
+          <option value="Finished Good">Finished Good</option>
+          <option value="By-product">By-product</option>
+          <option value="Spare Parts">Spare Parts</option>
+          <option value="General">General</option>
+        </select>
+        <select id="statusFilter" onchange="filterTable()">
+          <option value="">All Status</option>
+          <option value="Active">Active</option>
+          <option value="Inactive">Inactive</option>
+        </select>
+      </div>
+      <div class="bulk-bar" id="bulkActions">
+        <span class="bulk-info"><span id="selectedCount">0</span> selected</span>
+        <button class="btn btn-danger btn-sm" onclick="bulkDelete()">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+          Delete Selected
+        </button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">All Godowns</span>
+        <span class="card-meta" id="tableCount">—</span>
+      </div>
+      <div style="overflow-x:auto">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:40px"><input type="checkbox" id="checkAll" onclick="toggleAll(this)"></th>
+              <th>#</th>
+              <th>Godown Name</th>
+              <th>Mill / Branch</th>
+              <th>Type</th>
+              <th>Capacity</th>
+              <th>Current Stock</th>
+              <th>Location / Address</th>
+              <th>Status</th>
+              <th style="width:130px">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+      </div>
+      <div class="pagination">
+        <span class="pagination-info" id="pageInfo">—</span>
+        <div class="pagination-btns">
+          <div class="pg-btn">‹</div>
+          <div class="pg-btn active">1</div>
+          <div class="pg-btn">›</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── TAB: STOCK SUMMARY ── -->
+  <div class="tab-content" id="tab-stock">
+    <div id="stockSummaryGrid" class="stock-grid"></div>
+  </div>
+
+</div>
+</main>
+
+<!-- ══════════════ ADD / EDIT MODAL ══════════════ -->
+<div class="modal-overlay" id="addModal">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title" id="modalTitle">Add New Godown</span>
+      <button class="modal-close" onclick="closeModal('addModal')">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-section-title">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 14v3m4-3v3m4-3v3M3 21h18M3 10h18M3 7l9-4 9 4M4 10h16v11H4V10z"/></svg>
+          Godown Information
+        </div>
+        <div class="form-group">
+          <label>Godown Name <span class="req">*</span></label>
+          <input type="text" class="form-control" id="f_name" placeholder="e.g. Main Storage A">
+          <span class="form-error" id="e_name">Godown name is required</span>
+        </div>
+        <div class="form-group">
+          <label>Godown Code</label>
+          <input type="text" class="form-control" id="f_code" placeholder="Auto-generated" style="background:#f1f5f9;color:#64748b;cursor:not-allowed" readonly>
+          <span class="form-hint">Auto-generated on save</span>
+        </div>
+        <div class="form-group">
+          <label>Mill / Branch <span class="req">*</span></label>
+          <select class="form-control" id="f_mill">
+            <option value="">— Select Mill —</option>
+            <option value="Head Office">Head Office</option>
+            <option value="Soha Auto Rice Mill">Soha Auto Rice Mill</option>
+            <option value="Soha Auto Atob Unit">Soha Auto Atob Unit</option>
+            <option value="Vai Vai Auto">Vai Vai Auto</option>
+            <option value="Dinajpur Ind.">Dinajpur Ind.</option>
+          </select>
+          <span class="form-error" id="e_mill">Mill is required</span>
+        </div>
+        <div class="form-group">
+          <label>Storage Type <span class="req">*</span></label>
+          <select class="form-control" id="f_type">
+            <option value="">— Select Type —</option>
+            <option value="Raw Material">Raw Material</option>
+            <option value="Finished Good">Finished Good</option>
+            <option value="By-product">By-product</option>
+            <option value="Spare Parts">Spare Parts</option>
+            <option value="General">General</option>
+          </select>
+          <span class="form-error" id="e_type">Storage type is required</span>
+        </div>
+
+        <div class="form-section-title" style="margin-top:4px">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+          Capacity &amp; Location
+        </div>
+        <div class="form-group">
+          <label>Capacity (MT)</label>
+          <input type="number" class="form-control" id="f_capacity" placeholder="e.g. 500" min="0" step="any">
+          <span class="form-hint">Maximum storage in metric tons</span>
+        </div>
+        <div class="form-group">
+          <label>Status</label>
+          <select class="form-control" id="f_status">
+            <option value="Active">Active</option>
+            <option value="Inactive">Inactive</option>
+          </select>
+        </div>
+        <div class="form-group full">
+          <label>Address / Location</label>
+          <input type="text" class="form-control" id="f_address" placeholder="e.g. North Wing, Ground Floor, Soha Mill Campus">
+        </div>
+        <div class="form-group full">
+          <label>Notes</label>
+          <textarea class="form-control" id="f_notes" rows="2" placeholder="Optional notes..."></textarea>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('addModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveGodown()">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+        Save Godown
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ STOCK TRANSFER MODAL ══════════════ -->
+<div class="modal-overlay" id="transferModal">
+  <div class="modal transfer-modal">
+    <div class="modal-header">
+      <span class="modal-title">Stock Transfer Between Godowns</span>
+      <button class="modal-close" onclick="closeModal('transferModal')">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-section-title">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/></svg>
+          Transfer Details
+        </div>
+        <div class="form-group">
+          <label>From Godown <span class="req">*</span></label>
+          <select class="form-control" id="t_from">
+            <option value="">— Select Source Godown —</option>
+          </select>
+          <span class="form-error" id="e_from">Source godown is required</span>
+        </div>
+        <div class="form-group">
+          <label>To Godown <span class="req">*</span></label>
+          <select class="form-control" id="t_to">
+            <option value="">— Select Destination Godown —</option>
+          </select>
+          <span class="form-error" id="e_to">Destination godown is required</span>
+        </div>
+        <div class="form-group">
+          <label>Item <span class="req">*</span></label>
+          <select class="form-control" id="t_item">
+            <option value="">— Select Item —</option>
+            <option value="Paddy (Raw)">Paddy (Raw)</option>
+            <option value="Rice (White)">Rice (White)</option>
+            <option value="Rice (Brown)">Rice (Brown)</option>
+            <option value="Rice Bran">Rice Bran</option>
+            <option value="Husk">Husk</option>
+            <option value="Bran Oil">Bran Oil</option>
+            <option value="Rice Bag (50kg)">Rice Bag (50kg)</option>
+          </select>
+          <span class="form-error" id="e_item">Item is required</span>
+        </div>
+        <div class="form-group">
+          <label>Quantity <span class="req">*</span></label>
+          <input type="number" class="form-control" id="t_qty" placeholder="Enter quantity" min="0" step="any">
+          <span class="form-error" id="e_qty">Quantity is required</span>
+        </div>
+        <div class="form-group">
+          <label>Unit</label>
+          <select class="form-control" id="t_unit">
+            <option value="kg">kg</option>
+            <option value="MT" selected>MT (Metric Ton)</option>
+            <option value="qntl">Quintal</option>
+            <option value="bag50">Bag (50kg)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Transfer Date</label>
+          <input type="date" class="form-control" id="t_date">
+        </div>
+        <div class="form-group full">
+          <label>Reason / Remarks</label>
+          <input type="text" class="form-control" id="t_reason" placeholder="e.g. Shifting for processing, overflow storage...">
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('transferModal')">Cancel</button>
+      <button class="btn btn-amber" onclick="confirmTransfer()">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/></svg>
+        Confirm Transfer
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ VIEW DRAWER ══════════════ -->
+<div class="drawer-overlay" id="viewDrawer">
+  <div class="drawer">
+    <div class="drawer-header">
+      <span class="drawer-title">Godown Details</span>
+      <button class="modal-close" onclick="closeDrawer()">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="drawer-body" id="drawerBody"></div>
+    <div class="drawer-footer">
+      <button class="btn btn-outline" style="flex:1" onclick="closeDrawer()">Close</button>
+      <button class="btn btn-amber" style="flex:1" onclick="transferFromDrawer()">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/></svg>
+        Transfer Stock
+      </button>
+      <button class="btn btn-primary" style="flex:1" onclick="editFromDrawer()">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+        Edit
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ DELETE CONFIRM ══════════════ -->
+<div class="modal-overlay" id="deleteModal">
+  <div class="confirm-modal">
+    <div class="confirm-icon">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+    </div>
+    <div class="confirm-title">Delete Godown?</div>
+    <div class="confirm-msg" id="deleteMsg"></div>
+    <div class="confirm-btns">
+      <button class="btn btn-outline" onclick="closeModal('deleteModal')">Cancel</button>
+      <button class="btn btn-danger" onclick="confirmDelete()">Yes, Delete</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast-container" id="toastContainer"></div>
+
+<script>
+// ══ DATA ══════════════════════════════════════════════════════════
+const millCodeMap = {
+  'Head Office':          'HO',
+  'Soha Auto Rice Mill':  'SA',
+  'Soha Auto Atob Unit':  'SB',
+  'Vai Vai Auto':         'VV',
+  'Dinajpur Ind.':        'DI',
+};
+const millClass = {
+  'Head Office':'mill-head',
+  'Soha Auto Rice Mill':'mill-soha-auto',
+  'Soha Auto Atob Unit':'mill-soha-atob',
+  'Vai Vai Auto':'mill-vai-vai',
+  'Dinajpur Ind.':'mill-dinajpur',
+};
+const typeClass = {
+  'Raw Material':'type-raw','Finished Good':'type-finished',
+  'By-product':'type-byproduct','Spare Parts':'type-spare','General':'type-general',
+};
+
+let godowns = [
+  {id:'GD-SA-001',name:'Main Paddy Store',    mill:'Soha Auto Unit 1', type:'Raw Material', capacity:800, stock:612, address:'Ground Floor, North Wing, Soha Mill Campus, Tarimpurhat',status:'Active',  notes:'Primary paddy intake godown'},
+  {id:'GD-SA-002',name:'Rice Output Store',   mill:'Soha Auto Unit 1', type:'Finished Good',capacity:600, stock:340, address:'Ground Floor, East Wing, Soha Mill Campus',            status:'Active',  notes:'Finished white & brown rice storage'},
+  {id:'GD-SA-003',name:'Bran & Husk Store',   mill:'Soha Auto Unit 1', type:'By-product',   capacity:400, stock:210, address:'Rear Block, Soha Mill Campus',                         status:'Active',  notes:'Bran oil, white bran, husk, kun'},
+  {id:'GD-SA-004',name:'Spare Parts Room',    mill:'Soha Auto Unit 1', type:'Spare Parts',  capacity:50,  stock:18,  address:'Machine Room Adjacent, Soha Mill Campus',              status:'Active',  notes:'Belts, bearings, bolts, machine spares'},
+  {id:'GD-SB-001',name:'Atob Paddy Store',    mill:'Soha Auto Unit 2', type:'Raw Material', capacity:500, stock:290, address:'Main Hall, Soha Auto Atob Unit, Pulhat',               status:'Active',  notes:''},
+  {id:'GD-SB-002',name:'Atob Finished Store', mill:'Soha Auto Unit 2', type:'Finished Good',capacity:400, stock:175, address:'East Block, Soha Auto Atob Unit',                      status:'Active',  notes:''},
+  {id:'GD-VV-001',name:'Vai Vai Main Store',  mill:'Vai Vai Auto',        type:'Raw Material', capacity:700, stock:480, address:'Vai Vai Rice Mill Premises, Rangpur Road',              status:'Active',  notes:'Large capacity paddy storage'},
+  {id:'GD-VV-002',name:'Vai Vai Output',      mill:'Vai Vai Auto',        type:'Finished Good',capacity:500, stock:220, address:'Vai Vai Rice Mill Premises, Rangpur Road',              status:'Active',  notes:''},
+  {id:'GD-DI-001',name:'Dinajpur Paddy',      mill:'Soha Auto Unit 2',       type:'Raw Material', capacity:600, stock:395, address:'Dinajpur Industrial Area, Mill Rd',                    status:'Active',  notes:''},
+  {id:'GD-DI-002',name:'Dinajpur Output',     mill:'Soha Auto Unit 2',       type:'Finished Good',capacity:500, stock:150, address:'Dinajpur Industrial Area, Mill Rd',                    status:'Active',  notes:''},
+  {id:'GD-HO-001',name:'Head Office Store',   mill:'Head Office',         type:'General',      capacity:100, stock:22,  address:'Soha Food Industries Head Office, Dhaka',              status:'Active',  notes:'Office supplies and stationery'},
+  {id:'GD-SA-005',name:'Old Paddy Annex',     mill:'Soha Auto Unit 1', type:'Raw Material', capacity:200, stock:0,   address:'Old Building Annex, Soha Mill',                        status:'Inactive',notes:'Temporarily closed for renovation'},
+];
+
+let filtered   = [...godowns];
+let editingId  = null;
+let deletingId = null;
+let viewingId  = null;
+
+// ══ SIDEBAR ═══════════════════════════════════════════════════════
+function toggleLocDropdown() { document.getElementById('locDropdown').classList.toggle('open'); }
+function selectLoc(el, name) {
+  document.querySelectorAll('.loc-option').forEach(o=>o.classList.remove('selected'));
+  el.classList.add('selected');
+  document.getElementById('locName').textContent = name;
+  document.getElementById('locDropdown').classList.remove('open');
+}
+document.addEventListener('click', e=>{
+  const dd=document.getElementById('locDropdown');
+  if(dd&&!dd.contains(e.target)) dd.classList.remove('open');
+});
+
+// ══ TABS ══════════════════════════════════════════════════════════
+function switchTab(tab, btn) {
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(c=>c.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('tab-'+tab).classList.add('active');
+  if(tab==='stock') renderStockSummary();
+}
+
+// ══ HELPERS ═══════════════════════════════════════════════════════
+function pct(g) { return g.capacity>0 ? Math.round((g.stock/g.capacity)*100) : 0; }
+function fillClass(p) { return p<60?'fill-low':p<85?'fill-mid':'fill-high'; }
+function capBar(g) {
+  const p=pct(g);
+  return `<span class="capacity-bar"><span class="capacity-fill ${fillClass(p)}" style="width:${p}%"></span></span>${p}% (${g.stock}/${g.capacity} MT)`;
+}
+
+// ══ RENDER TABLE ══════════════════════════════════════════════════
+function renderTable() {
+  const tbody=document.getElementById('tableBody');
+  if(!filtered.length){
+    tbody.innerHTML=`<tr><td colspan="10"><div class="empty-state">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+      <p>No godowns found. Adjust your filters.</p></div></td></tr>`;
+    return;
+  }
+  tbody.innerHTML=filtered.map((g,i)=>`
+    <tr>
+      <td><input type="checkbox" class="rowCheck" onchange="updateBulk()" data-id="${g.id}"></td>
+      <td style="color:var(--text-muted);font-size:12px">${i+1}</td>
+      <td>
+        <div class="gd-name">${g.name}</div>
+        <div class="gd-id">${g.id}</div>
+      </td>
+      <td><span class="mill-tag ${millClass[g.mill]||'mill-head'}">${g.mill}</span></td>
+      <td><span class="type-tag ${typeClass[g.type]||'type-general'}">${g.type}</span></td>
+      <td style="font-size:12.5px;color:var(--text-muted)">${g.capacity?g.capacity+' MT':'—'}</td>
+      <td style="font-size:12.5px">${capBar(g)}</td>
+      <td style="font-size:12.5px;color:var(--text-muted);max-width:160px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="${g.address}">${g.address||'—'}</td>
+      <td>${g.status==='Active'
+        ?`<span class="status-badge status-active"><span class="status-dot"></span>Active</span>`
+        :`<span class="status-badge status-inactive"><span class="status-dot"></span>Inactive</span>`}</td>
+      <td>
+        <div class="action-btns">
+          <button class="icon-btn view" title="View" onclick="viewGodown('${g.id}')">
+            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+          </button>
+          <button class="icon-btn transfer" title="Transfer Stock" onclick="openTransferModal('${g.id}')">
+            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/></svg>
+          </button>
+          <button class="icon-btn edit" title="Edit" onclick="editGodown('${g.id}')">
+            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+          </button>
+          <button class="icon-btn delete" title="Delete" onclick="deleteGodown('${g.id}')">
+            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+          </button>
+        </div>
+      </td>
+    </tr>`).join('');
+  document.getElementById('tableCount').textContent=`Showing ${filtered.length} godown${filtered.length!==1?'s':''}`;
+  document.getElementById('pageInfo').textContent=`Showing 1–${filtered.length} of ${filtered.length} godowns`;
+  updateStats();
+}
+
+function updateStats() {
+  document.getElementById('statTotal').textContent  = godowns.length;
+  document.getElementById('statActive').textContent = godowns.filter(g=>g.status==='Active').length;
+  const totalMT = godowns.reduce((s,g)=>s+g.stock,0);
+  document.getElementById('statStock').textContent  = totalMT.toLocaleString()+' MT';
+}
+
+// ══ STOCK SUMMARY (by Mill) ════════════════════════════════════════
+function renderStockSummary() {
+  const mills = [...new Set(godowns.map(g=>g.mill))];
+  const items = ['Paddy (Raw)','Rice (White)','Rice (Brown)','Rice Bran','Husk','Bran Oil'];
+  const mockStockByMill = {};
+  mills.forEach(m=>{
+    mockStockByMill[m] = items.map(it=>({
+      item:it,
+      qty: Math.floor(Math.random()*500)+10,
+      unit:'MT'
+    })).slice(0,Math.floor(Math.random()*3)+3);
+  });
+
+  const badgeColors=['#dbeafe|#1d4ed8','#dcfce7|#15803d','#fef9c3|#a16207','#f3e8ff|#9333ea','#f1f5f9|#475569'];
+  document.getElementById('stockSummaryGrid').innerHTML = mills.map((m,mi)=>{
+    const gds  = godowns.filter(g=>g.mill===m && g.status==='Active');
+    const tot  = gds.reduce((s,g)=>s+g.stock,0);
+    const cap  = gds.reduce((s,g)=>s+g.capacity,0);
+    const p    = cap>0?Math.round((tot/cap)*100):0;
+    const [bg,cl] = badgeColors[mi%badgeColors.length].split('|');
+    const stk  = mockStockByMill[m];
+    return `
+    <div class="stock-card">
+      <div class="stock-card-header">
+        <span class="stock-card-title">${m}</span>
+        <span class="stock-card-badge" style="background:${bg};color:${cl}">${gds.length} godown${gds.length!==1?'s':''}</span>
+      </div>
+      <div style="margin-bottom:12px">
+        <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--text-muted);margin-bottom:5px">
+          <span>Capacity Used</span><span style="font-weight:600;color:var(--text)">${p}%</span>
+        </div>
+        <div style="height:8px;background:var(--border);border-radius:999px;overflow:hidden">
+          <div class="capacity-fill ${fillClass(p)}" style="width:${p}%;height:100%"></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--text-muted);margin-top:4px">
+          <span>${tot} MT used</span><span>${cap} MT total</span>
+        </div>
+      </div>
+      <table class="mini-stock-table">
+        <thead><tr><th>Item</th><th>Qty</th></tr></thead>
+        <tbody>
+          ${stk.map(s=>`<tr><td>${s.item}</td><td style="font-weight:600">${s.qty} ${s.unit}</td></tr>`).join('')}
+        </tbody>
+      </table>
+    </div>`;
+  }).join('');
+}
+
+// ══ FILTER ════════════════════════════════════════════════════════
+function filterTable() {
+  const q  =document.getElementById('searchInput').value.toLowerCase();
+  const ml =document.getElementById('millFilter').value;
+  const ty =document.getElementById('typeFilter').value;
+  const st =document.getElementById('statusFilter').value;
+  filtered=godowns.filter(g=>{
+    const mq=!q||g.name.toLowerCase().includes(q)||g.id.toLowerCase().includes(q)||(g.address||'').toLowerCase().includes(q);
+    return mq&&(!ml||g.mill===ml)&&(!ty||g.type===ty)&&(!st||g.status===st);
+  });
+  renderTable();
+}
+
+// ══ MODAL HELPERS ══════════════════════════════════════════════════
+function openModal(id)  { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+function closeDrawer()  { document.getElementById('viewDrawer').classList.remove('open'); }
+
+// ══ ADD MODAL ══════════════════════════════════════════════════════
+function openAddModal() {
+  editingId=null;
+  document.getElementById('modalTitle').textContent='Add New Godown';
+  clearForm();
+  openModal('addModal');
+}
+function clearForm() {
+  ['f_name','f_capacity','f_address','f_notes'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('f_mill').value  ='';
+  document.getElementById('f_type').value  ='';
+  document.getElementById('f_status').value='Active';
+  document.getElementById('f_code').value  ='';
+  document.getElementById('f_code').placeholder='Auto-generated on save';
+  ['e_name','e_mill','e_type'].forEach(id=>document.getElementById(id).style.display='none');
+  ['f_name','f_mill','f_type'].forEach(id=>document.getElementById(id).classList.remove('error'));
+}
+
+// ══ SAVE GODOWN ════════════════════════════════════════════════════
+function saveGodown() {
+  const name    =document.getElementById('f_name').value.trim();
+  const mill    =document.getElementById('f_mill').value;
+  const type    =document.getElementById('f_type').value;
+  const capacity=parseFloat(document.getElementById('f_capacity').value)||0;
+  const status  =document.getElementById('f_status').value;
+  const address =document.getElementById('f_address').value.trim();
+  const notes   =document.getElementById('f_notes').value.trim();
+
+  let valid=true;
+  [['f_name','e_name',name],['f_mill','e_mill',mill],['f_type','e_type',type]].forEach(([f,e,v])=>{
+    if(!v){document.getElementById(e).style.display='block';document.getElementById(f).classList.add('error');valid=false;}
+    else  {document.getElementById(e).style.display='none'; document.getElementById(f).classList.remove('error');}
+  });
+  if(!valid) return;
+
+  if(editingId){
+    const g=godowns.find(x=>x.id===editingId);
+    Object.assign(g,{name,mill,type,capacity,status,address,notes});
+    showToast(`"${name}" updated successfully!`,'success');
+  } else {
+    const prefix=millCodeMap[mill]||'GD';
+    const existing=godowns.filter(g=>g.mill===mill).length+1;
+    const newId=`GD-${prefix}-${String(existing).padStart(3,'0')}`;
+    godowns.push({id:newId,name,mill,type,capacity,stock:0,address,status,notes});
+    showToast(`"${name}" added successfully!`,'success');
+  }
+  filtered=[...godowns];filterTable();closeModal('addModal');
+}
+
+// ══ EDIT ═══════════════════════════════════════════════════════════
+function editGodown(id) {
+  const g=godowns.find(x=>x.id===id);if(!g) return;
+  editingId=id;
+  document.getElementById('modalTitle').textContent='Edit Godown';
+  clearForm();
+  document.getElementById('f_name').value    =g.name;
+  document.getElementById('f_mill').value    =g.mill;
+  document.getElementById('f_type').value    =g.type;
+  document.getElementById('f_capacity').value=g.capacity||'';
+  document.getElementById('f_status').value  =g.status;
+  document.getElementById('f_address').value =g.address||'';
+  document.getElementById('f_notes').value   =g.notes||'';
+  document.getElementById('f_code').value    =g.id;
+  openModal('addModal');
+}
+function editFromDrawer(){ closeDrawer(); if(viewingId) editGodown(viewingId); }
+function transferFromDrawer(){ closeDrawer(); if(viewingId) openTransferModal(viewingId); }
+
+// ══ VIEW DRAWER ════════════════════════════════════════════════════
+function viewGodown(id) {
+  const g=godowns.find(x=>x.id===id);if(!g) return;
+  viewingId=id;
+  const p=pct(g);
+  const mockStock=[
+    {item:'Paddy (Raw)',   qty:Math.floor(g.stock*.65), unit:'MT'},
+    {item:'Rice (White)',  qty:Math.floor(g.stock*.25), unit:'MT'},
+    {item:'Rice Bran',     qty:Math.floor(g.stock*.10), unit:'MT'},
+  ].filter(s=>s.qty>0 && g.type!=='Spare Parts');
+
+  document.getElementById('drawerBody').innerHTML=`
+    <div class="gd-profile">
+      <div class="gd-avatar">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 14v3m4-3v3m4-3v3M3 21h18M3 10h18M3 7l9-4 9 4M4 10h16v11H4V10z"/></svg>
+      </div>
+      <div>
+        <div class="gd-profile-name">${g.name}</div>
+        <div class="gd-profile-id">${g.id}</div>
+        <div class="gd-profile-badges">
+          <span class="mill-tag ${millClass[g.mill]||'mill-head'}" style="font-size:11.5px">${g.mill}</span>
+          <span class="type-tag ${typeClass[g.type]||'type-general'}">${g.type}</span>
+          ${g.status==='Active'
+            ?`<span class="status-badge status-active"><span class="status-dot"></span>Active</span>`
+            :`<span class="status-badge status-inactive"><span class="status-dot"></span>Inactive</span>`}
+        </div>
+      </div>
+    </div>
+
+    <div class="info-section">
+      <div class="info-section-title">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" style="width:14px;height:14px"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        Godown Details
+      </div>
+      <div class="info-row"><span class="info-label">Godown ID</span><span class="info-value" style="font-family:monospace">${g.id}</span></div>
+      <div class="info-row"><span class="info-label">Mill / Branch</span><span class="info-value">${g.mill}</span></div>
+      <div class="info-row"><span class="info-label">Storage Type</span><span class="info-value">${g.type}</span></div>
+      <div class="info-row"><span class="info-label">Address</span><span class="info-value">${g.address||'—'}</span></div>
+      ${g.notes?`<div class="info-row"><span class="info-label">Notes</span><span class="info-value">${g.notes}</span></div>`:''}
+    </div>
+
+    <div class="info-section">
+      <div class="info-section-title">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" style="width:14px;height:14px"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+        Capacity &amp; Stock
+      </div>
+      <div class="info-row"><span class="info-label">Total Capacity</span><span class="info-value">${g.capacity?g.capacity+' MT':'—'}</span></div>
+      <div class="info-row"><span class="info-label">Current Stock</span><span class="info-value" style="color:var(--primary);font-weight:700">${g.stock} MT</span></div>
+      <div class="info-row"><span class="info-label">Utilisation</span>
+        <span class="info-value" style="display:flex;align-items:center;gap:8px">
+          <span class="capacity-bar" style="width:100px"><span class="capacity-fill ${fillClass(p)}" style="width:${p}%"></span></span>
+          <strong style="color:${p>=85?'#ef4444':p>=60?'#f59e0b':'#22c55e'}">${p}%</strong>
+        </span>
+      </div>
+    </div>
+
+    ${mockStock.length?`
+    <div class="info-section">
+      <div class="info-section-title">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" style="width:14px;height:14px"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
+        Current Stock Breakdown
+      </div>
+      <table class="mini-stock-table">
+        <thead><tr><th>Item</th><th>Qty</th><th>Unit</th></tr></thead>
+        <tbody>${mockStock.map(s=>`<tr><td>${s.item}</td><td style="font-weight:600">${s.qty}</td><td>${s.unit}</td></tr>`).join('')}</tbody>
+      </table>
+    </div>`:''}`;
+
+  openModal('viewDrawer');
+}
+
+// ══ TRANSFER MODAL ════════════════════════════════════════════════
+function populateTransferSelects(prefill) {
+  const activeGD=godowns.filter(g=>g.status==='Active');
+  ['t_from','t_to'].forEach(id=>{
+    const sel=document.getElementById(id);
+    sel.innerHTML='<option value="">— Select Godown —</option>';
+    activeGD.forEach(g=>{ sel.innerHTML+=`<option value="${g.id}">[${g.mill}] ${g.name} (${g.stock} MT)</option>`; });
+  });
+  if(prefill) document.getElementById('t_from').value=prefill;
+  // Default date = today
+  document.getElementById('t_date').value=new Date().toISOString().split('T')[0];
+}
+function openTransferModal(prefillId) {
+  populateTransferSelects(prefillId);
+  ['t_item','t_qty','t_reason'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('t_unit').value='MT';
+  ['e_from','e_to','e_item','e_qty'].forEach(id=>document.getElementById(id).style.display='none');
+  openModal('transferModal');
+}
+function confirmTransfer() {
+  const from=document.getElementById('t_from').value;
+  const to  =document.getElementById('t_to').value;
+  const item=document.getElementById('t_item').value;
+  const qty =parseFloat(document.getElementById('t_qty').value);
+
+  let valid=true;
+  [['t_from','e_from',from],['t_to','e_to',to],['t_item','e_item',item]].forEach(([f,e,v])=>{
+    if(!v){document.getElementById(e).style.display='block';valid=false;}
+    else  {document.getElementById(e).style.display='none';}
+  });
+  if(!qty||qty<=0){document.getElementById('e_qty').style.display='block';valid=false;}
+  else             {document.getElementById('e_qty').style.display='none';}
+  if(!valid) return;
+  if(from===to){showToast('Source and destination godown cannot be the same!','error');return;}
+
+  const src=godowns.find(g=>g.id===from);
+  const dst=godowns.find(g=>g.id===to);
+  if(src.stock<qty){showToast(`Insufficient stock in "${src.name}"!`,'error');return;}
+  src.stock-=qty; dst.stock+=qty;
+  filtered=[...godowns]; filterTable();
+  closeModal('transferModal');
+  showToast(`${qty} MT of "${item}" transferred from "${src.name}" to "${dst.name}"!`,'info');
+}
+
+// ══ DELETE ════════════════════════════════════════════════════════
+function deleteGodown(id) {
+  const g=godowns.find(x=>x.id===id);
+  deletingId=id;
+  document.getElementById('deleteMsg').textContent=`"${g.name}" (${g.id}) will be permanently deleted. All stock data will be lost.`;
+  openModal('deleteModal');
+}
+function confirmDelete() {
+  if(!deletingId) return;
+  const g=godowns.find(x=>x.id===deletingId);
+  godowns =godowns.filter(x=>x.id!==deletingId);
+  filtered=filtered.filter(x=>x.id!==deletingId);
+  renderTable(); closeModal('deleteModal');
+  showToast(`"${g.name}" deleted`,'error');
+  deletingId=null;
+}
+
+// ══ BULK ══════════════════════════════════════════════════════════
+function toggleAll(cb){document.querySelectorAll('.rowCheck').forEach(c=>c.checked=cb.checked);updateBulk();}
+function updateBulk(){
+  const n=document.querySelectorAll('.rowCheck:checked').length;
+  document.getElementById('bulkActions').style.display=n>0?'flex':'none';
+  if(n>0) document.getElementById('selectedCount').textContent=n;
+}
+function bulkDelete(){showToast('Selected godowns deleted','error');}
+function exportData(){showToast('Excel export started...','success');}
+
+// ══ TOAST ═════════════════════════════════════════════════════════
+function showToast(msg,type='success'){
+  const c=document.getElementById('toastContainer');
+  const t=document.createElement('div');
+  t.className=`toast ${type}`;
+  const icons={
+    success:`<svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>`,
+    error  :`<svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>`,
+    info   :`<svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>`,
+  };
+  t.innerHTML=`<div class="toast-icon">${icons[type]||icons.info}</div><div class="toast-text">${msg}</div>`;
+  c.appendChild(t);
+  setTimeout(()=>t.remove(),3500);
+}
+
+// ══ INIT ══════════════════════════════════════════════════════════
+document.querySelectorAll('.modal-overlay').forEach(o=>
+  o.addEventListener('click',e=>{ if(e.target===o) o.classList.remove('open'); })
+);
+document.getElementById('viewDrawer').addEventListener('click',e=>{
+  if(e.target===document.getElementById('viewDrawer')) closeDrawer();
+});
+
+document.getElementById('copy-year').textContent=new Date().getFullYear();
+lucide.createIcons();
+renderTable();
+
+/* ── Complaint Modal ───────────────────────────────── */
+const CM_ISSUE_LABELS = {
+  login:'Can\'t Login / Password', access:'Permission Denied',
+  account:'Account Locked', '2fa':'2FA Issue',
+  data:'Data / Report Error', module:'Module Not Working',
+  bug:'Software Bug', other:'Other'
+};
+const CM_PRIO_LABELS = { low:'🟢 Low', normal:'🟡 Normal', high:'🔴 Urgent' };
+let cmCurrentPrio = 'normal';
+
+function openCM() {
+  // reset form
+  ['cm_name','cm_empid','cm_email','cm_phone','cm_msg'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) { el.value = ''; el.classList.remove('err'); }
+  });
+  const sel = document.getElementById('cm_type');
+  if (sel) { sel.value = ''; sel.classList.remove('err'); }
+  document.querySelectorAll('.cm-err').forEach(e => e.classList.remove('show'));
+  document.getElementById('cmCharVal').textContent = '0';
+  setCmPrio('normal');
+  document.getElementById('cmFormBody').style.display = 'block';
+  document.getElementById('cmSuccessBody').style.display = 'none';
+  document.getElementById('cmFoot').innerHTML = `
+    <button class="cm-btn cm-btn-cancel" onclick="closeCM()">Cancel</button>
+    <button class="cm-btn cm-btn-submit" onclick="submitCM()">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" style="width:14px;height:14px"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>
+      Send to Admin
+    </button>`;
+  document.getElementById('cmOverlay').classList.add('open');
+}
+
+function closeCM() {
+  document.getElementById('cmOverlay').classList.remove('open');
+}
+
+function setCmPrio(p) {
+  cmCurrentPrio = p;
+  document.getElementById('cmPLow').className = 'cm-prio' + (p === 'low' ? ' sel' : '');
+  document.getElementById('cmPNormal').className = 'cm-prio' + (p === 'normal' ? ' sel' : '');
+  document.getElementById('cmPHigh').className = 'cm-prio' + (p === 'high' ? ' sel-red' : '');
+}
+
+function cmCharCount() {
+  const v = document.getElementById('cm_msg').value;
+  if (v.length > 500) document.getElementById('cm_msg').value = v.slice(0, 500);
+  document.getElementById('cmCharVal').textContent = document.getElementById('cm_msg').value.length;
+}
+
+function submitCM() {
+  const name = document.getElementById('cm_name').value.trim();
+  const email = document.getElementById('cm_email').value.trim();
+  const type = document.getElementById('cm_type').value;
+  const msg = document.getElementById('cm_msg').value.trim();
+  let ok = true;
+
+  ['cme_name','cme_email','cme_type','cme_msg'].forEach(id => document.getElementById(id).classList.remove('show'));
+  ['cm_name','cm_email','cm_type','cm_msg'].forEach(id => document.getElementById(id).classList.remove('err'));
+
+  if (!name) { document.getElementById('cme_name').classList.add('show'); document.getElementById('cm_name').classList.add('err'); ok = false; }
+  if (!email || !email.includes('@')) { document.getElementById('cme_email').classList.add('show'); document.getElementById('cm_email').classList.add('err'); ok = false; }
+  if (!type) { document.getElementById('cme_type').classList.add('show'); document.getElementById('cm_type').classList.add('err'); ok = false; }
+  if (!msg || msg.length < 10) { document.getElementById('cme_msg').classList.add('show'); document.getElementById('cm_msg').classList.add('err'); ok = false; }
+  if (!ok) return;
+
+  const ticketId = 'TKT-' + new Date().getFullYear() + String(Math.floor(Math.random()*9000)+1000);
+  const now = new Date().toLocaleString('en-BD', { dateStyle:'medium', timeStyle:'short' });
+
+  document.getElementById('cmTicketId').textContent = ticketId;
+  document.getElementById('cmSumType').textContent = CM_ISSUE_LABELS[type] || type;
+  document.getElementById('cmSumPrio').textContent = CM_PRIO_LABELS[cmCurrentPrio];
+  document.getElementById('cmSumTime').textContent = now;
+
+  document.getElementById('cmFormBody').style.display = 'none';
+  document.getElementById('cmSuccessBody').style.display = 'block';
+  document.getElementById('cmFoot').innerHTML =
+    '<button class="cm-btn cm-btn-submit" onclick="closeCM()"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" style="width:14px;height:14px"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg> Done</button>';
+}
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeCM();
+});
+/* ─────────────────────────────────────────────────── */
+
+</script>
+
+<!-- ══ COMPLAINT FAB ══ -->
+<button id="complaintFab" onclick="openCM()" title="Submit a Complaint">
+  <svg fill="none" viewBox="0 0 24 24" stroke="currentColor">
+    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+      d="M18.364 5.636l-3.536 3.536m0 5.656l3.536 3.536M9.172 9.172L5.636 5.636m3.536 9.192l-3.536 3.536M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-5 0a4 4 0 11-8 0 4 4 0 018 0z"/>
+  </svg>
+</button>
+<div id="fabTooltip">Submit a Complaint</div>
+
+<!-- ══ COMPLAINT MODAL ══ -->
+<div class="cm-overlay" id="cmOverlay" onclick="if(event.target===this)closeCM()">
+  <div class="cm-box">
+    <div class="cm-head">
+      <div class="cm-head-left">
+        <div class="cm-head-icon">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M18.364 5.636l-3.536 3.536m0 5.656l3.536 3.536M9.172 9.172L5.636 5.636m3.536 9.192l-3.536 3.536M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-5 0a4 4 0 11-8 0 4 4 0 018 0z"/>
+          </svg>
+        </div>
+        <div>
+          <div class="cm-head-title">Complaints &amp; Support</div>
+          <div class="cm-head-sub">Your message goes directly to the Super Admin</div>
+        </div>
+      </div>
+      <button class="cm-close" onclick="closeCM()">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+        </svg>
+      </button>
+    </div>
+
+    <!-- FORM BODY -->
+    <div class="cm-body" id="cmFormBody">
+      <div class="cm-grid2">
+
+        <div class="cm-fg">
+          <label class="cm-label">Full Name <span class="req">*</span></label>
+          <input type="text" class="cm-input" id="cm_name" placeholder="Your full name">
+          <span class="cm-err" id="cme_name">Name is required</span>
+        </div>
+
+        <div class="cm-fg">
+          <label class="cm-label">Employee / User ID</label>
+          <input type="text" class="cm-input" id="cm_empid" placeholder="EMP-1042 or USR-005">
+        </div>
+
+        <div class="cm-fg">
+          <label class="cm-label">Email <span class="req">*</span></label>
+          <input type="email" class="cm-input" id="cm_email" placeholder="you@sohafood.com">
+          <span class="cm-err" id="cme_email">Valid email required</span>
+        </div>
+
+        <div class="cm-fg">
+          <label class="cm-label">Phone</label>
+          <input type="text" class="cm-input" id="cm_phone" placeholder="01XXXXXXXXX">
+        </div>
+
+        <div class="cm-fg cm-full">
+          <label class="cm-label">Issue Type <span class="req">*</span></label>
+          <select class="cm-select" id="cm_type">
+            <option value="">— Select issue type —</option>
+            <option value="login">Can't Login / Password Problem</option>
+            <option value="access">Permission / Access Denied</option>
+            <option value="account">Account Locked / Inactive</option>
+            <option value="2fa">Two-Factor Authentication Issue</option>
+            <option value="data">Data Entry or Report Error</option>
+            <option value="module">Module / Feature Not Working</option>
+            <option value="bug">Software Bug / System Error</option>
+            <option value="other">Other</option>
+          </select>
+          <span class="cm-err" id="cme_type">Please select an issue type</span>
+        </div>
+
+        <div class="cm-fg cm-full">
+          <label class="cm-label">Priority</label>
+          <div class="cm-priority-row">
+            <div class="cm-prio" id="cmPLow" onclick="setCmPrio('low')">🟢 Low</div>
+            <div class="cm-prio sel" id="cmPNormal" onclick="setCmPrio('normal')">🟡 Normal</div>
+            <div class="cm-prio" id="cmPHigh" onclick="setCmPrio('high')">🔴 Urgent</div>
+          </div>
+        </div>
+
+        <div class="cm-fg cm-full">
+          <label class="cm-label">Message / Details <span class="req">*</span></label>
+          <textarea class="cm-textarea" id="cm_msg" placeholder="Describe the issue in detail — what happened, what page, and when…" oninput="cmCharCount()"></textarea>
+          <div class="cm-char"><span id="cmCharVal">0</span>/500 characters</div>
+          <span class="cm-err" id="cme_msg">Please describe the issue (min 10 chars)</span>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- SUCCESS BODY -->
+    <div class="cm-body cm-success" id="cmSuccessBody" style="display:none">
+      <div class="cm-success-ring">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+      </div>
+      <h3 style="font-size:19px;font-weight:700;color:var(--text);margin-bottom:6px">Complaint Submitted!</h3>
+      <p style="font-size:13px;color:var(--text-muted);line-height:1.7;margin-bottom:16px">
+        Your message has been delivered to the <strong style="color:var(--text)">Super Admin</strong>.<br>
+        Expected response within <strong style="color:var(--primary)">24 hours</strong> via email.
+      </p>
+      <div class="cm-ticket-box">
+        <p style="font-size:11.5px;font-weight:700;color:var(--primary);margin-bottom:8px;text-transform:uppercase;letter-spacing:.05em">Ticket Summary</p>
+        <div class="cm-ticket-row"><span class="cm-ticket-label">Ticket ID</span><span class="cm-ticket-val" id="cmTicketId" style="font-family:monospace;color:var(--primary)">—</span></div>
+        <div class="cm-ticket-row"><span class="cm-ticket-label">Issue</span><span class="cm-ticket-val" id="cmSumType">—</span></div>
+        <div class="cm-ticket-row"><span class="cm-ticket-label">Priority</span><span class="cm-ticket-val" id="cmSumPrio">—</span></div>
+        <div class="cm-ticket-row"><span class="cm-ticket-label">Submitted</span><span class="cm-ticket-val" id="cmSumTime">—</span></div>
+      </div>
+      <p style="font-size:12px;color:var(--text-muted)">
+        Need urgent help?<br>
+        <strong style="color:var(--primary)">admin@sohafood.com</strong>
+      </p>
+    </div>
+
+    <div class="cm-foot" id="cmFoot">
+      <button class="cm-btn cm-btn-cancel" onclick="closeCM()">Cancel</button>
+      <button class="cm-btn cm-btn-submit" onclick="submitCM()">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>
+        Send to Admin
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ===== Global Branch/Unit Filter Engine (SARM) =====
+   Keeps the Head Office / Soha Auto Unit 1 / Soha Auto Unit 2 / Vai Vai Auto
+   selection in sync across every page of the app, and (where a page already
+   has its own mill/branch filter) drives that filter automatically. */
+(function () {
+  var STORAGE_KEY = 'sarmSelectedBranch';
+  var CANON = ['Head Office', 'Soha Auto Unit 1', 'Soha Auto Unit 2', 'Vai Vai Auto'];
+  var ALIASES = {
+    'Head Office': ['head office', 'all', 'all mills', 'all mills (consolidated)', ''],
+    'Soha Auto Unit 1': ['soha auto unit 1', 'soha auto', 'soha auto rice mill'],
+    'Soha Auto Unit 2': ['soha auto unit 2', 'soha atob', 'soha auto atob unit', 'dinajpur', 'dinajpur ind.'],
+    'Vai Vai Auto': ['vai vai auto', 'vai vai']
+  };
+
+  function getSavedBranch() {
+    try {
+      var v = localStorage.getItem(STORAGE_KEY);
+      if (v && CANON.indexOf(v) !== -1) return v;
+    } catch (e) {}
+    return 'Head Office';
+  }
+
+  function saveBranch(name) {
+    try { localStorage.setItem(STORAGE_KEY, name); } catch (e) {}
+  }
+
+  // Sync any existing page-level mill/branch filter dropdown (millFilter) with the
+  // globally chosen branch, by matching aliases, then firing its change handler.
+  function applyMillFilterSelect(branch) {
+    var sel = document.getElementById('millFilter');
+    if (!sel) return;
+    var candidates = (ALIASES[branch] || [branch.toLowerCase()]);
+    var matchedOption = null;
+    for (var i = 0; i < sel.options.length; i++) {
+      var opt = sel.options[i];
+      var val = (opt.value || '').trim().toLowerCase();
+      var label = (opt.textContent || '').trim().toLowerCase();
+      if (candidates.indexOf(val) !== -1 || candidates.indexOf(label) !== -1) {
+        matchedOption = opt;
+        break;
+      }
+    }
+    if (matchedOption && sel.value !== matchedOption.value) {
+      sel.value = matchedOption.value;
+      sel.dispatchEvent(new Event('change', { bubbles: true }));
+      sel.dispatchEvent(new Event('input', { bubbles: true }));
+    } else if (matchedOption) {
+      // Already correct, but make sure dependent views are in sync on first load.
+      sel.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+  }
+
+  // Generic show/hide for any element explicitly tagged data-branch="...".
+  // Supports comma separated lists, e.g. data-branch="Soha Auto Unit 1,Vai Vai Auto"
+  function applyDataBranchTags(branch) {
+    var nodes = document.querySelectorAll('[data-branch]');
+    nodes.forEach(function (el) {
+      if (branch === 'Head Office') {
+        el.style.display = '';
+        return;
+      }
+      var tags = el.getAttribute('data-branch').split(',').map(function (s) { return s.trim(); });
+      el.style.display = (tags.indexOf(branch) !== -1) ? '' : 'none';
+    });
+  }
+
+  // Restore the visual state of THIS page's own dropdown (each page uses its
+  // own uniquely-named click handler, so we just reuse it by clicking the
+  // matching option programmatically).
+  function syncDropdownVisual(branch) {
+    var options = document.querySelectorAll('.loc-option');
+    for (var i = 0; i < options.length; i++) {
+      var text = options[i].textContent.replace(/\s+/g, ' ').trim();
+      if (text === branch) {
+        if (!options[i].classList.contains('selected')) {
+          options[i].click();
+        }
+        return;
+      }
+    }
+  }
+
+  window.applyGlobalBranch = function (branch, opts) {
+    opts = opts || {};
+    if (CANON.indexOf(branch) === -1) branch = 'Head Office';
+    saveBranch(branch);
+    if (!opts.skipVisualSync) syncDropdownVisual(branch);
+    applyMillFilterSelect(branch);
+    applyDataBranchTags(branch);
+    document.dispatchEvent(new CustomEvent('branchchange', { detail: { branch: branch } }));
+  };
+
+  // Wire up every loc-option so a real click also persists + filters
+  // (in addition to whatever the page's own onclick already does).
+  document.addEventListener('click', function (e) {
+    var opt = e.target.closest ? e.target.closest('.loc-option') : null;
+    if (!opt) return;
+    var branch = opt.textContent.replace(/\s+/g, ' ').trim();
+    if (CANON.indexOf(branch) === -1) return;
+    saveBranch(branch);
+    applyMillFilterSelect(branch);
+    applyDataBranchTags(branch);
+    document.dispatchEvent(new CustomEvent('branchchange', { detail: { branch: branch } }));
+  });
+
+  // This script runs right before the closing body tag, so the DOM (including any
+  // page-specific renderTable() calls already triggered above it) is ready.
+  // Restore whatever branch was selected elsewhere in the app.
+  window.applyGlobalBranch(getSavedBranch());
+})();
+</script>
+</body>
+</html>

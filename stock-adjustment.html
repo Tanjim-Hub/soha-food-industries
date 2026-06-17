@@ -1,0 +1,1581 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Stock Adjustment — RiceMill ERP</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/lucide@latest/dist/umd/lucide.min.js"></script>
+<style>
+  :root {
+    --primary:#1a6b3a; --primary-dark:#144f2b; --primary-light:#e8f5ee;
+    --accent:#f59e0b; --accent-light:#fef3c7;
+    --danger:#dc2626; --danger-light:#fee2e2;
+    --info:#0ea5e9; --info-light:#e0f2fe;
+    --purple:#7c3aed; --purple-light:#ede9fe;
+    --text:#1e293b; --text-muted:#64748b;
+    --border:#e2e8f0; --bg:#f8fafc; --white:#ffffff;
+    --shadow-sm:0 1px 3px rgba(0,0,0,.08);
+    --shadow:0 4px 16px rgba(0,0,0,.10);
+    --shadow-lg:0 8px 32px rgba(0,0,0,.13);
+    --radius:10px; --radius-sm:6px;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(--text);font-size:14px;line-height:1.6;}
+
+  /* ── SIDEBAR ── */
+  .menu-group-title{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.35);font-weight:600;}
+  .menu-item{display:flex;align-items:center;gap:10px;padding:9px 18px;font-size:13px;color:rgba(255,255,255,.65);cursor:pointer;transition:all .18s ease;text-decoration:none;border-right:3px solid transparent;}
+  .menu-item:hover{background:rgba(255,255,255,.08);color:#fff;}
+  .menu-item.active-item{background:rgba(255,255,255,.13);color:#fff;border-right-color:#D9A441;}
+  .menu-item i,.menu-item svg{width:16px;height:16px;flex-shrink:0;}
+  .new-pill-sb{font-size:9.5px;font-weight:700;letter-spacing:.06em;color:#F0CE89;background:rgba(240,206,137,.15);border-radius:999px;padding:1px 8px;margin-left:6px;}
+  .loc-dropdown{position:relative;display:block;}
+  .loc-trigger{display:flex;align-items:center;gap:10px;padding:9px 16px 9px 14px;border-radius:10px;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.18);cursor:pointer;transition:.15s;justify-content:space-between;}
+  .loc-trigger:hover{background:rgba(255,255,255,.16);}
+  .loc-trigger-left{display:flex;align-items:center;gap:9px;}
+  .loc-trigger-dot{width:8px;height:8px;border-radius:999px;background:#F0CE89;flex-shrink:0;}
+  .loc-trigger-name{font-size:13px;font-weight:600;color:#fff;}
+  .loc-trigger-chevron{width:14px;height:14px;color:rgba(255,255,255,.55);transition:transform .2s;flex-shrink:0;}
+  .loc-dropdown.open .loc-trigger-chevron{transform:rotate(180deg);}
+  .loc-menu{position:absolute;top:calc(100% + 6px);left:0;right:0;background:#fff;border-radius:10px;border:1px solid #E8E3D8;box-shadow:0 8px 24px rgba(0,0,0,.13);padding:6px;z-index:999;opacity:0;pointer-events:none;transform:translateY(-6px);transition:opacity .18s,transform .18s;}
+  .loc-dropdown.open .loc-menu{opacity:1;pointer-events:all;transform:translateY(0);}
+  .loc-option{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:7px;cursor:pointer;font-size:13px;font-weight:500;color:#4A463E;transition:.13s;}
+  .loc-option:hover{background:#EAF1E7;color:#2F5233;}
+  .loc-option.selected{background:#2F5233;color:#fff;font-weight:600;}
+  .loc-option .opt-dot{width:7px;height:7px;border-radius:999px;background:#C9C2AE;flex-shrink:0;}
+  .loc-option.selected .opt-dot{background:#F0CE89;}
+  .loc-option .opt-check{margin-left:auto;width:14px;height:14px;opacity:0;}
+  .loc-option.selected .opt-check{opacity:1;}
+  .sidebar-user{padding:14px 18px;border-top:1px solid rgba(255,255,255,.1);display:flex;align-items:center;gap:11px;}
+  .sidebar-user-avatar{width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;font-weight:700;color:#fff;font-size:13px;flex-shrink:0;}
+  .sidebar-user-name{font-size:13px;font-weight:600;color:#fff;}
+  .sidebar-user-role{font-size:11px;color:rgba(255,255,255,.45);margin-top:1px;}
+  .sidebar-user-logout{margin-left:auto;color:rgba(255,255,255,.35);flex-shrink:0;cursor:pointer;padding:6px;border-radius:6px;transition:background .15s,color .15s;}
+  .sidebar-user-logout:hover{background:rgba(255,255,255,.1);color:#fff;}
+  .sidebar-user-logout svg{width:16px;height:16px;}
+  .sidebar-copyright{padding:10px 14px;border-top:1px solid rgba(255,255,255,.07);background:rgba(0,0,0,.15);text-align:center;}
+  .sidebar-copyright p{font-size:10px;color:rgba(255,255,255,.28);line-height:1.7;}
+  .sidebar-copyright .dev-name{font-weight:600;color:rgba(255,255,255,.55);}
+  #sa-nav-scroll::-webkit-scrollbar{width:0;}
+
+  /* ── TOPBAR ── */
+  .topbar{position:fixed;left:300px;right:0;top:0;height:58px;background:var(--white);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 24px;gap:14px;z-index:90;box-shadow:var(--shadow-sm);}
+  .topbar-breadcrumb{flex:1;display:flex;align-items:center;gap:6px;}
+  .topbar-breadcrumb span{color:var(--text-muted);font-size:13px;}
+  .topbar-breadcrumb .current{color:var(--text);font-weight:600;}
+  .topbar-quick{display:flex;gap:8px;}
+  .btn-quick{display:flex;align-items:center;gap:6px;padding:7px 13px;border-radius:var(--radius-sm);font-size:12.5px;font-weight:500;cursor:pointer;border:1px solid var(--border);background:var(--white);color:var(--text-muted);transition:all .16s;font-family:'Plus Jakarta Sans',sans-serif;}
+  .btn-quick:hover{background:var(--bg);color:var(--text);}
+  .btn-quick.green{background:var(--primary);color:#fff;border-color:var(--primary);}
+  .btn-quick.green:hover{background:var(--primary-dark);}
+  .btn-quick svg{width:14px;height:14px;}
+  .topbar-user{display:flex;align-items:center;gap:10px;cursor:pointer;}
+  .topbar-user .avatar{width:34px;height:34px;border-radius:50%;background:var(--primary-light);display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--primary);font-size:13px;}
+
+  /* ── MAIN ── */
+  .main{margin-left:300px;padding-top:58px;min-height:100vh;}
+  .page-body{padding:24px;}
+
+  /* ── STATS ── */
+  .stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:22px;}
+  .stat-card{background:var(--white);border-radius:var(--radius);padding:18px 20px;box-shadow:var(--shadow-sm);border:1px solid var(--border);display:flex;align-items:center;gap:14px;}
+  .stat-icon{width:44px;height:44px;border-radius:var(--radius-sm);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+  .stat-icon.green{background:var(--primary-light);}
+  .stat-icon.amber{background:var(--accent-light);}
+  .stat-icon.blue{background:var(--info-light);}
+  .stat-icon.red{background:var(--danger-light);}
+  .stat-icon.purple{background:var(--purple-light);}
+  .stat-icon svg{width:22px;height:22px;}
+  .stat-icon.green svg{color:var(--primary);}
+  .stat-icon.amber svg{color:var(--accent);}
+  .stat-icon.blue svg{color:var(--info);}
+  .stat-icon.red svg{color:var(--danger);}
+  .stat-icon.purple svg{color:var(--purple);}
+  .stat-val{font-size:22px;font-weight:700;color:var(--text);line-height:1.1;}
+  .stat-lbl{font-size:12px;color:var(--text-muted);margin-top:2px;}
+  .stat-trend{font-size:11px;margin-top:3px;}
+  .stat-trend.up{color:var(--primary);}
+  .stat-trend.down{color:var(--danger);}
+
+  /* ── TOOLBAR ── */
+  .toolbar{background:var(--white);border-radius:var(--radius);padding:14px 18px;box-shadow:var(--shadow-sm);border:1px solid var(--border);margin-bottom:16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;}
+  .search-box{position:relative;flex:1;min-width:220px;}
+  .search-box input{width:100%;padding:8px 12px 8px 36px;border:1px solid var(--border);border-radius:var(--radius-sm);font-size:13.5px;outline:none;transition:border .16s;background:var(--bg);font-family:'Plus Jakarta Sans',sans-serif;}
+  .search-box input:focus{border-color:var(--primary);background:#fff;}
+  .search-box svg{position:absolute;left:10px;top:50%;transform:translateY(-50%);width:16px;height:16px;color:var(--text-muted);}
+  .filter-group{display:flex;gap:8px;align-items:center;flex-wrap:wrap;}
+  select{padding:8px 12px;border:1px solid var(--border);border-radius:var(--radius-sm);font-size:13px;outline:none;background:var(--bg);color:var(--text);cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;}
+  select:focus{border-color:var(--primary);}
+  input[type=date]{padding:7px 10px;border:1px solid var(--border);border-radius:var(--radius-sm);font-size:13px;outline:none;background:var(--bg);font-family:'Plus Jakarta Sans',sans-serif;}
+  input[type=date]:focus{border-color:var(--primary);}
+
+  /* ── BUTTONS ── */
+  .btn{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:var(--radius-sm);font-size:13px;font-weight:500;cursor:pointer;border:none;transition:all .16s;white-space:nowrap;font-family:'Plus Jakarta Sans',sans-serif;}
+  .btn svg{width:15px;height:15px;}
+  .btn-primary{background:var(--primary);color:#fff;}
+  .btn-primary:hover{background:var(--primary-dark);}
+  .btn-outline{background:var(--white);color:var(--text);border:1px solid var(--border);}
+  .btn-outline:hover{background:var(--bg);}
+  .btn-danger{background:var(--danger);color:#fff;}
+  .btn-danger:hover{background:#b91c1c;}
+  .btn-amber{background:var(--accent);color:#fff;}
+  .btn-amber:hover{background:#d97706;}
+  .btn-sm{padding:5px 10px;font-size:12px;}
+  .btn-xs{padding:3px 8px;font-size:11.5px;}
+  .btn-icon-only{width:30px;height:30px;padding:0;display:flex;align-items:center;justify-content:center;}
+
+  /* ── CARD / TABLE ── */
+  .card{background:var(--white);border-radius:var(--radius);box-shadow:var(--shadow-sm);border:1px solid var(--border);overflow:hidden;margin-bottom:20px;}
+  .card-header{padding:14px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+  .card-title{font-size:14.5px;font-weight:600;color:var(--text);display:flex;align-items:center;gap:8px;}
+  .card-title svg{width:17px;height:17px;color:var(--primary);}
+  .card-meta{font-size:12.5px;color:var(--text-muted);}
+  table{width:100%;border-collapse:collapse;}
+  thead th{padding:11px 14px;text-align:left;background:var(--bg);font-size:12px;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:.5px;border-bottom:1px solid var(--border);white-space:nowrap;}
+  thead th.sortable{cursor:pointer;user-select:none;}
+  thead th.sortable:hover{color:var(--primary);}
+  thead th .sort-icon{display:inline-flex;flex-direction:column;gap:1px;margin-left:4px;vertical-align:middle;}
+  thead th .sort-icon span{display:block;width:0;height:0;border-left:4px solid transparent;border-right:4px solid transparent;}
+  thead th .sort-icon .asc{border-bottom:4px solid currentColor;opacity:.4;}
+  thead th .sort-icon .desc{border-top:4px solid currentColor;opacity:.4;}
+  thead th.sort-asc .sort-icon .asc{opacity:1;}
+  thead th.sort-desc .sort-icon .desc{opacity:1;}
+  tbody td{padding:12px 14px;border-bottom:1px solid var(--border);font-size:13px;vertical-align:top;}
+  tbody tr:last-child td{border-bottom:none;}
+  tbody tr:hover{background:#fafbfc;}
+
+  /* ── BADGE ── */
+  .badge{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:99px;font-size:11.5px;font-weight:500;}
+  .badge-success{background:var(--primary-light);color:var(--primary);}
+  .badge-danger{background:var(--danger-light);color:var(--danger);}
+  .badge-warning{background:var(--accent-light);color:#b45309;}
+  .badge-info{background:var(--info-light);color:#0369a1;}
+  .badge-gray{background:#f1f5f9;color:#475569;}
+  .badge-purple{background:var(--purple-light);color:var(--purple);}
+  .status-dot{width:6px;height:6px;border-radius:50%;background:currentColor;}
+
+  /* ── ACTION BUTTONS ── */
+  .action-btns{display:flex;gap:5px;align-items:center;}
+  .icon-btn{width:30px;height:30px;display:flex;align-items:center;justify-content:center;border-radius:var(--radius-sm);cursor:pointer;border:1px solid var(--border);background:var(--white);transition:all .16s;}
+  .icon-btn svg{width:14px;height:14px;}
+  .icon-btn.view svg{color:var(--info);}
+  .icon-btn.edit svg{color:var(--accent);}
+  .icon-btn.delete svg{color:var(--danger);}
+  .icon-btn.print svg{color:var(--primary);}
+  .icon-btn.view:hover{background:var(--info-light);border-color:var(--info);}
+  .icon-btn.edit:hover{background:var(--accent-light);border-color:var(--accent);}
+  .icon-btn.delete:hover{background:var(--danger-light);border-color:var(--danger);}
+  .icon-btn.print:hover{background:var(--primary-light);border-color:var(--primary);}
+
+  /* ── PAGINATION ── */
+  .pagination{display:flex;align-items:center;justify-content:space-between;padding:14px 20px;border-top:1px solid var(--border);}
+  .pagination-info{font-size:13px;color:var(--text-muted);}
+  .pagination-btns{display:flex;gap:4px;}
+  .pg-btn{width:32px;height:32px;display:flex;align-items:center;justify-content:center;border-radius:var(--radius-sm);cursor:pointer;border:1px solid var(--border);font-size:13px;background:var(--white);color:var(--text);transition:all .15s;}
+  .pg-btn:hover{background:var(--bg);}
+  .pg-btn.active{background:var(--primary);color:#fff;border-color:var(--primary);}
+
+  /* ── LIST ITEMS inside cell ── */
+  .item-list{display:flex;flex-direction:column;gap:3px;}
+  .item-line{font-size:12.5px;line-height:1.5;}
+  .item-line .item-name{font-weight:500;color:var(--text);}
+  .item-line .item-detail{color:var(--text-muted);font-size:12px;}
+  .item-line.generated .item-name{color:var(--primary);}
+  .item-line.consumed .item-name{color:var(--danger);}
+
+  /* ── MODAL ── */
+  .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:200;display:flex;align-items:center;justify-content:center;padding:20px;opacity:0;pointer-events:none;transition:opacity .2s;}
+  .modal-overlay.open{opacity:1;pointer-events:all;}
+  .modal{background:var(--white);border-radius:12px;width:100%;max-width:980px;max-height:92vh;display:flex;flex-direction:column;box-shadow:var(--shadow-lg);transform:scale(.96);transition:transform .2s;}
+  .modal-overlay.open .modal{transform:scale(1);}
+  .modal-sm{max-width:480px;}
+  .modal-view{max-width:780px;}
+  .modal-header{padding:18px 22px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-shrink:0;}
+  .modal-title{font-size:16px;font-weight:700;color:var(--text);}
+  .modal-subtitle{font-size:12px;color:var(--text-muted);margin-top:2px;}
+  .modal-close{width:32px;height:32px;display:flex;align-items:center;justify-content:center;border-radius:50%;cursor:pointer;border:none;background:var(--bg);transition:background .15s;}
+  .modal-close:hover{background:var(--danger-light);}
+  .modal-close svg{width:16px;height:16px;color:var(--text-muted);}
+  .modal-body{padding:22px;overflow-y:auto;flex:1;}
+  .modal-footer{padding:14px 22px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:10px;flex-shrink:0;}
+
+  /* ── FORM ── */
+  .form-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-bottom:20px;}
+  .form-group{display:flex;flex-direction:column;gap:5px;}
+  .form-group.full{grid-column:1/-1;}
+  label.form-label{font-size:12.5px;font-weight:600;color:var(--text-muted);}
+  label.form-label .req{color:var(--danger);}
+  .form-control{padding:9px 12px;border:1px solid var(--border);border-radius:var(--radius-sm);font-size:13.5px;outline:none;transition:all .16s;background:var(--white);color:var(--text);width:100%;font-family:'Plus Jakarta Sans',sans-serif;}
+  .form-control:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(26,107,58,.1);}
+  .form-control[readonly]{background:#f8fafc;color:var(--text-muted);}
+  .form-hint{font-size:11.5px;color:var(--text-muted);}
+
+  /* ── ADJUSTMENT SECTION HEADER (Generated/Consumed) ── */
+  .adj-section{border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;margin-bottom:20px;}
+  .adj-section-header{padding:12px 18px;display:flex;align-items:center;gap:10px;font-size:14px;font-weight:700;color:#fff;}
+  .adj-section-header.generated{background:#1a6b3a;}
+  .adj-section-header.consumed{background:#dc2626;}
+  .adj-section-header svg{width:18px;height:18px;}
+  .adj-section-body{padding:0;}
+
+  /* ── ITEMS TABLE inside modal ── */
+  .items-tbl{width:100%;border-collapse:collapse;}
+  .items-tbl thead th{padding:9px 12px;background:var(--bg);font-size:11.5px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:.4px;border-bottom:1px solid var(--border);text-align:left;}
+  .items-tbl tbody td{padding:8px 10px;border-bottom:1px solid var(--border);vertical-align:middle;}
+  .items-tbl tbody tr:last-child td{border-bottom:none;}
+  .items-tbl select,.items-tbl input{width:100%;padding:6px 9px;border:1px solid var(--border);border-radius:var(--radius-sm);font-size:13px;outline:none;font-family:'Plus Jakarta Sans',sans-serif;background:var(--white);}
+  .items-tbl select:focus,.items-tbl input:focus{border-color:var(--primary);}
+  .items-tbl input[readonly]{background:#f8fafc;color:var(--text-muted);}
+  .remove-row-btn{width:28px;height:28px;border-radius:var(--radius-sm);border:none;background:var(--danger-light);color:var(--danger);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:.15s;flex-shrink:0;}
+  .remove-row-btn:hover{background:var(--danger);color:#fff;}
+  .remove-row-btn svg{width:13px;height:13px;}
+  .add-row-btn{display:flex;align-items:center;gap:7px;color:var(--primary);font-size:13px;font-weight:600;cursor:pointer;padding:10px 14px;transition:.15s;border-top:1px solid var(--border);}
+  .add-row-btn:hover{background:var(--primary-light);}
+  .add-row-btn svg{width:15px;height:15px;}
+  .section-total-row{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:var(--bg);font-size:13px;}
+  .section-total-row .lbl{color:var(--text-muted);font-weight:500;}
+  .section-total-row .val{font-weight:700;color:var(--text);}
+
+  /* ── GRAND TOTAL ── */
+  .grand-total-box{background:var(--bg);border:1px solid var(--border);border-radius:var(--radius-sm);padding:14px 18px;display:flex;justify-content:space-between;align-items:center;margin-top:16px;}
+  .gt-left{display:flex;gap:24px;}
+  .gt-item{text-align:center;}
+  .gt-item .gt-val{font-size:17px;font-weight:700;}
+  .gt-item .gt-lbl{font-size:11.5px;color:var(--text-muted);margin-top:2px;}
+  .gt-item.generated .gt-val{color:var(--primary);}
+  .gt-item.consumed .gt-val{color:var(--danger);}
+  .gt-item.net-positive .gt-val{color:var(--primary);}
+  .gt-item.net-negative .gt-val{color:var(--danger);}
+
+  /* ── VIEW DRAWER ── */
+  .drawer-overlay{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:200;opacity:0;pointer-events:none;transition:opacity .2s;}
+  .drawer-overlay.open{opacity:1;pointer-events:all;}
+  .drawer{position:fixed;right:0;top:0;bottom:0;width:540px;background:var(--white);z-index:201;display:flex;flex-direction:column;box-shadow:-8px 0 40px rgba(0,0,0,.15);transform:translateX(100%);transition:transform .25s cubic-bezier(.4,0,.2,1);}
+  .drawer-overlay.open .drawer{transform:translateX(0);}
+  .drawer-header{padding:18px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-shrink:0;}
+  .drawer-title{font-size:15px;font-weight:700;color:var(--text);}
+  .drawer-body{flex:1;overflow-y:auto;padding:20px;}
+  .drawer-footer{padding:14px 20px;border-top:1px solid var(--border);display:flex;gap:10px;flex-shrink:0;}
+
+  /* inside drawer */
+  .vch-badge{display:inline-block;background:var(--primary-light);color:var(--primary);font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;font-family:monospace;}
+  .info-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px;}
+  .info-item{background:var(--bg);border-radius:var(--radius-sm);padding:10px 14px;}
+  .info-item-lbl{font-size:11px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:3px;}
+  .info-item-val{font-size:13.5px;font-weight:600;color:var(--text);}
+  .drawer-section-title{font-size:12px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:.6px;margin:16px 0 8px;}
+  .drawer-items-tbl{width:100%;border-collapse:collapse;border:1px solid var(--border);border-radius:var(--radius-sm);overflow:hidden;}
+  .drawer-items-tbl th{padding:8px 12px;background:var(--bg);font-size:11.5px;font-weight:700;color:var(--text-muted);text-transform:uppercase;border-bottom:1px solid var(--border);text-align:left;}
+  .drawer-items-tbl td{padding:9px 12px;font-size:13px;border-bottom:1px solid var(--border);}
+  .drawer-items-tbl tr:last-child td{border-bottom:none;}
+  .section-label{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;font-size:12px;font-weight:700;margin-bottom:8px;}
+  .section-label.gen{background:var(--primary-light);color:var(--primary);}
+  .section-label.con{background:var(--danger-light);color:var(--danger);}
+  .section-label svg{width:13px;height:13px;}
+
+  /* ── CONFIRM MODAL ── */
+  .confirm-modal{background:var(--white);border-radius:12px;width:100%;max-width:420px;padding:28px;box-shadow:var(--shadow-lg);text-align:center;transform:scale(.94);transition:transform .2s;}
+  .modal-overlay.open .confirm-modal{transform:scale(1);}
+  .confirm-icon{width:56px;height:56px;border-radius:50%;background:var(--danger-light);margin:0 auto 16px;display:flex;align-items:center;justify-content:center;}
+  .confirm-icon svg{width:28px;height:28px;color:var(--danger);}
+  .confirm-title{font-size:17px;font-weight:700;margin-bottom:8px;}
+  .confirm-msg{font-size:13.5px;color:var(--text-muted);margin-bottom:22px;line-height:1.6;}
+  .confirm-btns{display:flex;gap:10px;justify-content:center;}
+
+  /* ── TOAST ── */
+  .toast-container{position:fixed;bottom:24px;right:24px;z-index:999;display:flex;flex-direction:column;gap:8px;}
+  .toast{display:flex;align-items:center;gap:12px;padding:13px 18px;border-radius:var(--radius);background:var(--white);box-shadow:var(--shadow);border:1px solid var(--border);min-width:280px;animation:slideIn .3s ease-out;}
+  @keyframes slideIn{from{transform:translateX(40px);opacity:0;}to{transform:none;opacity:1;}}
+  .toast.success{border-left:4px solid var(--primary);}
+  .toast.error{border-left:4px solid var(--danger);}
+  .toast.info{border-left:4px solid var(--info);}
+  .toast-icon svg{width:18px;height:18px;}
+  .toast.success .toast-icon svg{color:var(--primary);}
+  .toast.error .toast-icon svg{color:var(--danger);}
+  .toast.info .toast-icon svg{color:var(--info);}
+  .toast-text{font-size:13.5px;font-weight:500;flex:1;}
+
+  /* ── LOGOUT ── */
+  .logout-overlay{position:fixed;inset:0;background:rgba(0,0,0,.50);z-index:9999;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .22s ease;}
+  .logout-overlay.open{opacity:1;pointer-events:all;}
+  .logout-modal{background:#fff;border-radius:20px;width:100%;max-width:400px;padding:36px 32px 28px;box-shadow:0 24px 60px rgba(0,0,0,.20);transform:scale(.92) translateY(12px);transition:transform .25s cubic-bezier(.34,1.56,.64,1),opacity .22s ease;opacity:0;text-align:center;font-family:'Plus Jakarta Sans',sans-serif;}
+  .logout-overlay.open .logout-modal{transform:scale(1) translateY(0);opacity:1;}
+  .logout-modal-icon{width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,#fee2e2,#fecaca);display:flex;align-items:center;justify-content:center;margin:0 auto 20px;}
+  .logout-modal-icon svg{width:30px;height:30px;color:#dc2626;}
+  .logout-modal h3{font-size:20px;font-weight:700;color:var(--text);margin-bottom:8px;}
+  .logout-modal p{font-size:13.5px;color:var(--text-muted);line-height:1.6;margin-bottom:28px;}
+  .logout-modal-btns{display:flex;gap:10px;}
+  .logout-btn-cancel{flex:1;padding:11px 0;border-radius:10px;border:1.5px solid var(--border);background:#fff;font-size:13.5px;font-weight:600;color:var(--text);cursor:pointer;transition:.16s;font-family:'Plus Jakarta Sans',sans-serif;}
+  .logout-btn-cancel:hover{background:var(--primary-light);border-color:var(--primary);color:var(--primary);}
+  .logout-btn-confirm{flex:1;padding:11px 0;border-radius:10px;border:none;background:#dc2626;color:#fff;font-size:13.5px;font-weight:600;cursor:pointer;transition:.16s;font-family:'Plus Jakarta Sans',sans-serif;display:flex;align-items:center;justify-content:center;gap:7px;}
+  .logout-btn-confirm:hover{background:#b91c1c;}
+  .logout-btn-confirm svg{width:15px;height:15px;}
+
+  /* misc */
+  .empty-state{text-align:center;padding:48px 24px;color:var(--text-muted);}
+  .empty-state svg{width:52px;height:52px;margin:0 auto 14px;opacity:.3;}
+  .empty-state p{font-size:13.5px;}
+  .divider{height:1px;background:var(--border);margin:16px 0;}
+</style>
+</head>
+<body>
+
+<!-- ══════════════ SIDEBAR ══════════════ -->
+<aside style="width:300px;flex-shrink:0;display:flex;flex-direction:column;height:100vh;position:fixed;top:0;left:0;background:#1F3A2C;box-shadow:4px 0 20px rgba(0,0,0,.18);z-index:100;">
+
+  <!-- Brand -->
+  <div style="padding:28px 24px 20px;border-bottom:1px solid rgba(255,255,255,.1)">
+    <div style="display:flex;align-items:center;gap:12px">
+      <div style="width:44px;height:44px;border-radius:16px;overflow:hidden;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.15);flex-shrink:0;">
+        <img src="logo.png" alt="Logo" style="width:44px;height:44px;object-fit:cover;" onerror="this.style.display='none';document.getElementById('sa-logo-fb').style.display='flex';">
+        <span id="sa-logo-fb" style="display:none;width:100%;height:100%;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:15px;font-family:'Plus Jakarta Sans',sans-serif">SF</span>
+      </div>
+      <div>
+        <p style="font-family:'Fraunces',serif;font-size:16px;font-weight:600;color:#fff;line-height:1.2">Soha Food <span style="color:#F0CE89">Industries</span></p>
+        <p style="font-size:11px;color:rgba(255,255,255,.5);margin-top:2px;letter-spacing:.03em">Rice Mill Management</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mill Switcher -->
+  <div style="padding:12px 16px;border-bottom:1px solid rgba(255,255,255,.08)">
+    <div class="loc-dropdown" id="saLocDD">
+      <div class="loc-trigger" onclick="toggleLocDD()">
+        <div class="loc-trigger-left">
+          <span class="loc-trigger-dot"></span>
+          <span class="loc-trigger-name" id="saLocName">Head Office</span>
+        </div>
+        <svg class="loc-trigger-chevron" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+      </div>
+      <div class="loc-menu" id="saLocMenu">
+        <div class="loc-option selected" onclick="selectLoc(this,'Head Office')"><span class="opt-dot"></span>Head Office<svg class="opt-check" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg></div>
+        <div class="loc-option" onclick="selectLoc(this,'Soha Auto Unit 1')"><span class="opt-dot"></span>Soha Auto Unit 1<svg class="opt-check" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg></div>
+        <div class="loc-option" onclick="selectLoc(this,'Soha Auto Unit 2')"><span class="opt-dot"></span>Soha Auto Unit 2<svg class="opt-check" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg></div>
+        <div class="loc-option" onclick="selectLoc(this,'Vai Vai Auto')"><span class="opt-dot"></span>Vai Vai Auto<svg class="opt-check" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg></div>
+</div>
+    </div>
+  </div>
+
+  <!-- Nav -->
+  <nav style="flex:1;overflow-y:auto;padding:16px 0;" id="sa-nav-scroll">
+    <a href="dashboard.html" class="menu-item"><i data-lucide="layout-dashboard"></i> Dashboard</a>
+
+    <p class="menu-group-title" style="padding:20px 18px 4px">Contacts</p>
+    <a href="customer-module.html" class="menu-item"><i data-lucide="users"></i> Customers <span class="badge">248</span></a>
+    <a href="suppliers.html" class="menu-item"><i data-lucide="truck"></i> Suppliers</a>
+    <a href="contact-groups.html" class="menu-item"><i data-lucide="folder-tree"></i> Contact Groups</a>
+
+    <p class="menu-group-title" style="padding:20px 18px 4px">Inventory</p>
+    <a href="item-categories.html" class="menu-item"><i data-lucide="tags"></i> Item Categories</a>
+    <a href="items-module.html" class="menu-item"><i data-lucide="package"></i> Items</a>
+    <a href="units-module.html" class="menu-item"><i data-lucide="ruler"></i> Units</a>
+    <a href="godowns-module.html" class="menu-item"><i data-lucide="warehouse"></i> Godowns</a>
+    <a href="stock-transfer.html" class="menu-item"><i data-lucide="arrow-left-right"></i> Stock Transfer</a>
+    <a href="damage-entry.html" class="menu-item"><i data-lucide="alert-triangle"></i> Damage Entry</a>
+    <a href="stock-adjustment.html" class="menu-item active-item"><i data-lucide="sliders-horizontal"></i> Stock Adjustment</a>
+
+    <p class="menu-group-title" style="padding:20px 18px 4px">Transactions</p>
+    <a href="purchase-module.html" class="menu-item"><i data-lucide="shopping-cart"></i> Purchase</a>
+    <a href="purchase-return.html" class="menu-item"><i data-lucide="undo-2"></i> Purchase Return</a>
+    <a href="sales-module.html" class="menu-item"><i data-lucide="receipt"></i> Sales</a>
+    <a href="sales-orders-module.html" class="menu-item"><i data-lucide="clipboard-list"></i> Sales Orders</a>
+    <a href="sales-return.html" class="menu-item"><i data-lucide="corner-up-left"></i> Sales Return</a>
+    <a href="pos-module.html" class="menu-item"><i data-lucide="store"></i> POS</a>
+    <a href="payments-received-module.html" class="menu-item"><i data-lucide="arrow-down-circle"></i> Payments Received</a>
+    <a href="payments-sent.html" class="menu-item"><i data-lucide="arrow-up-circle"></i> Payments Sent</a>
+    <a href="contra-entry.html" class="menu-item"><i data-lucide="repeat"></i> Contra Entry</a>
+    <a href="journal-entry.html" class="menu-item"><i data-lucide="book-open"></i> Journal Entry</a>
+
+    <p class="menu-group-title" style="padding:20px 18px 4px">Production</p>
+    <a href="working-orders.html" class="menu-item"><i data-lucide="settings-2"></i> Working Orders</a>
+    <a href="finished-product.html" class="menu-item"><i data-lucide="package-check"></i> Finished Products</a>
+    <a href="production-report.html" class="menu-item"><i data-lucide="bar-chart-3"></i> Production Report</a>
+
+    <p class="menu-group-title" style="padding:20px 18px 4px">Rent Milling</p>
+    <a href="rent-purchase.html" class="menu-item"><i data-lucide="log-in"></i> Rent Purchase</a>
+    <a href="rent-sale.html" class="menu-item"><i data-lucide="log-out"></i> Rent Sale</a>
+    <a href="rent-adjustment.html" class="menu-item"><i data-lucide="sliders-horizontal"></i> Rent Adjustment</a>
+    <a href="rent-voucher.html" class="menu-item"><i data-lucide="file-text"></i> Rent Voucher</a>
+    <a href="rent-report.html" class="menu-item"><i data-lucide="bar-chart-2"></i> Rent Report</a>
+
+    <p class="menu-group-title" style="padding:20px 18px 4px">Spare Parts</p>
+    <a href="parts-catalog-module.html" class="menu-item"><i data-lucide="wrench"></i> Parts Catalog</a>
+    <a href="issue-purchase.html" class="menu-item"><i data-lucide="package-plus"></i> Issue / Purchase</a>
+    <a href="maintenance-log.html" class="menu-item"><i data-lucide="wrench"></i> Maintenance Log</a>
+
+    <p class="menu-group-title" style="padding:20px 18px 4px;display:flex;align-items:center">Gate Pass <span class="new-pill-sb">NEW</span></p>
+    <a href="vehicle-entry.html" class="menu-item"><i data-lucide="truck"></i> Vehicle Entry</a>
+    <a href="vehicle-exit.html" class="menu-item"><i data-lucide="log-out"></i> Vehicle Exit</a>
+    <a href="weighbridge.html" class="menu-item"><i data-lucide="scale"></i> Weighbridge</a>
+    <a href="gate-pass-history.html" class="menu-item"><i data-lucide="history"></i> Gate Pass History</a>
+
+    <p class="menu-group-title" style="padding:20px 18px 4px;display:flex;align-items:center">Attendance <span class="new-pill-sb">NEW</span></p>
+    <a href="device-sync.html" class="menu-item"><i data-lucide="fingerprint"></i> Device Sync</a>
+    <a href="daily-attendance-module.html" class="menu-item"><i data-lucide="calendar-check"></i> Daily Attendance</a>
+    <a href="roster.html" class="menu-item"><i data-lucide="calendar-days"></i> Roster</a>
+    <a href="timesheet.html" class="menu-item"><i data-lucide="clock"></i> Timesheet</a>
+
+    <p class="menu-group-title" style="padding:20px 18px 4px">Payroll &amp; HR</p>
+    <a href="departments.html" class="menu-item"><i data-lucide="building-2"></i> Departments</a>
+    <a href="designations.html" class="menu-item"><i data-lucide="id-card"></i> Designations</a>
+    <a href="shifts.html" class="menu-item"><i data-lucide="sun"></i> Shifts</a>
+    <a href="employees.html" class="menu-item"><i data-lucide="user-round"></i> Employees</a>
+    <a href="advance-bonus.html" class="menu-item"><i data-lucide="hand-coins"></i> Advance &amp; Bonus</a>
+    <a href="salary-generation-module.html" class="menu-item"><i data-lucide="wallet"></i> Salary Generation</a>
+    <a href="labour-bills.html" class="menu-item"><i data-lucide="hard-hat"></i> Labour Bills</a>
+
+    <p class="menu-group-title" style="padding:20px 18px 4px">Accounts</p>
+    <a href="chart-of-accounts.html" class="menu-item"><i data-lucide="layers"></i> Chart of Accounts</a>
+    <a href="ledgers.html" class="menu-item"><i data-lucide="book"></i> Ledgers</a>
+    <a href="daybook-module.html" class="menu-item"><i data-lucide="calendar"></i> Day Book</a>
+    <a href="trial-balance.html" class="menu-item"><i data-lucide="scale-3d"></i> Trial Balance</a>
+    <a href="detail-trial-balance.html" class="menu-item"><i data-lucide="file-spreadsheet"></i> Detail Trial Balance</a>
+    <a href="balance-sheet.html" class="menu-item"><i data-lucide="landmark"></i> Balance Sheet</a>
+    <a href="profit-loss-module.html" class="menu-item"><i data-lucide="trending-up"></i> Profit &amp; Loss</a>
+
+    <p class="menu-group-title" style="padding:20px 18px 4px">Reports</p>
+    <a href="stock-report-module.html" class="menu-item"><i data-lucide="boxes"></i> Stock Report</a>
+    <a href="sales-purchase-module.html" class="menu-item"><i data-lucide="line-chart"></i> Sales &amp; Purchase</a>
+    <a href="payroll-report.html" class="menu-item"><i data-lucide="file-bar-chart"></i> Payroll Report</a>
+
+    <p class="menu-group-title" style="padding:20px 18px 4px">Communication</p>
+    <a href="sms-settings.html" class="menu-item"><i data-lucide="message-square"></i> SMS Settings</a>
+    <a href="notifications-module.html" class="menu-item"><i data-lucide="bell"></i> Notifications <span class="badge">12</span></a>
+    <a href="complaint-module.html" class="menu-item"><i data-lucide="ticket"></i> Complaints / Support <span class="badge" id="sidebarOpenCount">3</span></a>
+
+    <p class="menu-group-title" style="padding:20px 18px 4px">Administration</p>
+    <a href="users-roles.html" class="menu-item"><i data-lucide="shield-check"></i> Users &amp; Roles</a>
+    <a href="mills-branches.html" class="menu-item"><i data-lucide="map-pin"></i> Mills &amp; Branches</a>
+    <a href="activity-log.html" class="menu-item"><i data-lucide="activity"></i> Activity Log</a>
+    <a href="system-settings.html" class="menu-item"><i data-lucide="settings"></i> System Settings</a>
+
+    <div style="height:24px"></div>
+  </nav>
+
+  <!-- User -->
+  <div class="sidebar-user">
+    <div class="sidebar-user-avatar">SF</div>
+    <div>
+      <div class="sidebar-user-name">Soha Food Industries</div>
+      <div class="sidebar-user-role">Super Admin</div>
+    </div>
+    <div class="sidebar-user-logout" onclick="openLogoutModal()">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+    </div>
+  </div>
+  <div class="sidebar-copyright">
+    <p>Developed by <span class="dev-name">Tanjim Patwary</span><br>
+    Software Version <strong style="color:rgba(255,255,255,.45)">1.0.0</strong> &nbsp;·&nbsp; © <span id="sa-year"></span> All rights reserved</p>
+  </div>
+</aside>
+
+<!-- ══════════════ TOPBAR ══════════════ -->
+<header class="topbar">
+  <nav class="topbar-breadcrumb">
+    <span>Inventory</span>
+    <span>›</span>
+    <span class="current">Stock Adjustment</span>
+  </nav>
+  <div class="topbar-quick">
+    <button class="btn-quick" onclick="exportData()">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+      Export Excel
+    </button>
+    <button class="btn-quick" onclick="printList()">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+      Print
+    </button>
+    <button class="btn-quick green" onclick="openAddModal()">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+      Add New
+    </button>
+  </div>
+  <div class="topbar-user">
+    <div class="avatar">SA</div>
+    <div style="display:flex;flex-direction:column">
+      <span style="font-size:13px;font-weight:600">Super Admin</span>
+      <span style="font-size:11px;color:var(--text-muted)">Soha Auto Mill</span>
+    </div>
+  </div>
+</header>
+
+<!-- ══════════════ MAIN ══════════════ -->
+<main class="main">
+  <div class="page-body">
+
+    <!-- STATS -->
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-icon green">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 11l5-5m0 0l5 5m-5-5v12"/></svg>
+        </div>
+        <div>
+          <div class="stat-val">25</div>
+          <div class="stat-lbl">Total Adjustments</div>
+          <div class="stat-trend up">↑ 4 this month</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon green">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v3m0 0v3m0-3h3m-3 0H9m12 0a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        </div>
+        <div>
+          <div class="stat-val" style="color:var(--primary)">৳ 6,42,893</div>
+          <div class="stat-lbl">Total Generated Value</div>
+          <div class="stat-trend up">↑ 12% vs last month</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon red">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12H9m12 0a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        </div>
+        <div>
+          <div class="stat-val" style="color:var(--danger)">৳ 1,87,450</div>
+          <div class="stat-lbl">Total Consumed Value</div>
+          <div class="stat-trend down">↑ 3 wastage entries</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon blue">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+        </div>
+        <div>
+          <div class="stat-val" style="color:var(--info)">৳ 4,55,443</div>
+          <div class="stat-lbl">Net Stock Value Added</div>
+          <div class="stat-trend up">Generated − Consumed</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TOOLBAR -->
+    <div class="toolbar">
+      <div class="search-box">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+        <input type="text" id="searchInput" placeholder="Search by voucher no, product, godown…" oninput="filterTable()">
+      </div>
+      <div class="filter-group">
+        <select id="filterGodown" onchange="filterTable()">
+          <option value="">All Godowns</option>
+          <option>Main Godown</option>
+          <option>Mill-1 Store</option>
+          <option>Mill-2 Store</option>
+          <option>Vai Vai Store</option>
+        </select>
+        <select id="filterType" onchange="filterTable()">
+          <option value="">All Types</option>
+          <option value="generated">Generated Only</option>
+          <option value="consumed">Consumed Only</option>
+          <option value="both">Both (Mixed)</option>
+        </select>
+        <input type="date" id="filterFrom" onchange="filterTable()" title="From Date">
+        <input type="date" id="filterTo" onchange="filterTable()" title="To Date">
+        <button class="btn btn-outline btn-sm" onclick="resetFilters()">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+          Reset
+        </button>
+      </div>
+    </div>
+
+    <!-- TABLE CARD -->
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">
+            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h16M4 18h16"/></svg>
+            All Stock Adjustments
+          </div>
+          <div class="card-meta" id="tableCount">Showing 25 records</div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <label style="font-size:13px;color:var(--text-muted)">Show</label>
+          <select style="padding:5px 10px;font-size:13px" onchange="changePerPage(this.value)">
+            <option value="10" selected>10</option>
+            <option value="25">25</option>
+            <option value="50">50</option>
+            <option value="100">100</option>
+          </select>
+          <label style="font-size:13px;color:var(--text-muted)">entries</label>
+        </div>
+      </div>
+
+      <div style="overflow-x:auto">
+        <table>
+          <thead>
+            <tr>
+              <th class="sortable" onclick="sortTable('sl')">SL <span class="sort-icon"><span class="asc"></span><span class="desc"></span></span></th>
+              <th class="sortable sort-asc" onclick="sortTable('vch')">Vch. No <span class="sort-icon"><span class="asc"></span><span class="desc"></span></span></th>
+              <th class="sortable" onclick="sortTable('date')">Date <span class="sort-icon"><span class="asc"></span><span class="desc"></span></span></th>
+              <th>Generated <span class="badge badge-success" style="margin-left:4px;font-size:10px">(+)</span></th>
+              <th>Consumed <span class="badge badge-danger" style="margin-left:4px;font-size:10px">(−)</span></th>
+              <th style="min-width:90px">Gen. Value</th>
+              <th style="min-width:90px">Con. Value</th>
+              <th>Ref. No</th>
+              <th>Mill</th>
+              <th style="width:110px;text-align:center">Action</th>
+            </tr>
+          </thead>
+          <tbody id="adjTableBody">
+            <!-- Populated by JS -->
+          </tbody>
+        </table>
+      </div>
+
+      <div class="pagination">
+        <div class="pagination-info" id="paginationInfo">1–10 of 25 entries</div>
+        <div class="pagination-btns" id="paginationBtns"></div>
+      </div>
+    </div>
+
+  </div><!-- /page-body -->
+</main>
+
+<!-- ═══════════════════════════════════
+     ADD / EDIT MODAL
+═══════════════════════════════════ -->
+<div class="modal-overlay" id="addModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div>
+        <div class="modal-title" id="modalTitle">Add Stock Adjustment</div>
+        <div class="modal-subtitle">Generate (+) new stock or mark Consumed (−) wastage</div>
+      </div>
+      <button class="modal-close" onclick="closeModal('addModal')">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+
+      <!-- Header fields: Date, Vch No, Ref No -->
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label">Date <span class="req">*</span></label>
+          <input type="date" class="form-control" id="adj_date">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Voucher No</label>
+          <input type="text" class="form-control" id="adj_vch" readonly placeholder="Auto-generated">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Reference No</label>
+          <input type="text" class="form-control" id="adj_ref" placeholder="e.g. WO-2026-0089">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Mill / Godown</label>
+          <select class="form-control" id="adj_mill">
+            <option>Soha Auto Unit 1</option>
+            <option>Soha Auto Unit 2</option>
+            <option>Vai Vai Auto</option>
+            <option>Soha Auto Atob Unit</option>
+          </select>
+        </div>
+        <div class="form-group full">
+          <label class="form-label">Note / Remark</label>
+          <input type="text" class="form-control" id="adj_note" placeholder="Optional note about this adjustment…">
+        </div>
+      </div>
+
+      <!-- ── GENERATED SECTION ── -->
+      <div class="adj-section">
+        <div class="adj-section-header generated">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v3m0 0v3m0-3h3m-3 0H9m12 0a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          Generated (Create)(+)
+        </div>
+        <div class="adj-section-body">
+          <table class="items-tbl">
+            <thead>
+              <tr>
+                <th style="width:32px">#</th>
+                <th>Product</th>
+                <th style="width:150px">Godown</th>
+                <th style="width:110px">Quantity</th>
+                <th style="width:50px">Unit</th>
+                <th style="width:130px">Pur. Price (৳)</th>
+                <th style="width:140px">Subtotal (৳)</th>
+                <th style="width:36px"></th>
+              </tr>
+            </thead>
+            <tbody id="genBody">
+              <!-- rows added by JS -->
+            </tbody>
+          </table>
+          <div class="add-row-btn" onclick="addGenRow()">
+            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+            Add Product Row
+          </div>
+          <div class="section-total-row">
+            <span class="lbl">Total Items: <strong id="genItemCount">0</strong></span>
+            <span class="val" style="color:var(--primary)">Total: ৳ <span id="genTotal">0.00</span></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── CONSUMED SECTION ── -->
+      <div class="adj-section">
+        <div class="adj-section-header consumed">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12H9m12 0a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          Consumed (Wasted)(−)
+        </div>
+        <div class="adj-section-body">
+          <table class="items-tbl">
+            <thead>
+              <tr>
+                <th style="width:32px">#</th>
+                <th>Product</th>
+                <th style="width:150px">Godown</th>
+                <th style="width:110px">Quantity</th>
+                <th style="width:50px">Unit</th>
+                <th style="width:130px">Pur. Price (৳)</th>
+                <th style="width:140px">Subtotal (৳)</th>
+                <th style="width:36px"></th>
+              </tr>
+            </thead>
+            <tbody id="conBody">
+              <!-- rows added by JS -->
+            </tbody>
+          </table>
+          <div class="add-row-btn" onclick="addConRow()">
+            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+            Add Product Row
+          </div>
+          <div class="section-total-row">
+            <span class="lbl">Total Items: <strong id="conItemCount">0</strong></span>
+            <span class="val" style="color:var(--danger)">Total: ৳ <span id="conTotal">0.00</span></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- GRAND TOTAL -->
+      <div class="grand-total-box">
+        <div class="gt-left">
+          <div class="gt-item generated">
+            <div class="gt-val" id="gtGenVal">৳ 0.00</div>
+            <div class="gt-lbl">Generated Total</div>
+          </div>
+          <div class="gt-item consumed">
+            <div class="gt-val" id="gtConVal">৳ 0.00</div>
+            <div class="gt-lbl">Consumed Total</div>
+          </div>
+          <div class="gt-item net-positive" id="netItem">
+            <div class="gt-val" id="gtNetVal">৳ 0.00</div>
+            <div class="gt-lbl">Net Value</div>
+          </div>
+        </div>
+        <div style="font-size:12px;color:var(--text-muted);text-align:right">
+          Net = Generated − Consumed<br>
+          <span id="netNote" style="font-weight:600;color:var(--primary)">No items yet</span>
+        </div>
+      </div>
+
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('addModal')">Cancel</button>
+      <button class="btn btn-outline" onclick="saveDraft()">Save as Draft</button>
+      <button class="btn btn-primary" onclick="saveAdjustment()">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+        Save Adjustment
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════
+     VIEW DRAWER
+═══════════════════════════════════ -->
+<div class="drawer-overlay" id="viewDrawer">
+  <div class="drawer">
+    <div class="drawer-header">
+      <div>
+        <div class="drawer-title">Adjustment Detail</div>
+        <div style="margin-top:4px" id="drawerVch"></div>
+      </div>
+      <div style="display:flex;gap:8px">
+        <button class="btn btn-outline btn-sm" onclick="printVoucher()">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+          Print
+        </button>
+        <button class="modal-close" onclick="closeDrawer()">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="drawer-body" id="drawerBody">
+      <!-- Rendered by JS -->
+    </div>
+    <div class="drawer-footer">
+      <button class="btn btn-outline" style="flex:1" onclick="closeDrawer()">Close</button>
+      <button class="btn btn-amber btn-sm" id="drawerEditBtn" onclick="editFromDrawer()">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+        Edit
+      </button>
+      <button class="btn btn-primary btn-sm" onclick="showToast('PDF downloaded!','success')">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+        PDF
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- DELETE CONFIRM -->
+<div class="modal-overlay" id="deleteModal">
+  <div class="confirm-modal">
+    <div class="confirm-icon">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+    </div>
+    <div class="confirm-title">Delete Adjustment?</div>
+    <div class="confirm-msg" id="deleteMsg">This stock adjustment will be permanently deleted and stock levels will be reversed.</div>
+    <div class="confirm-btns">
+      <button class="btn btn-outline" onclick="closeModal('deleteModal')">Cancel</button>
+      <button class="btn btn-danger" onclick="confirmDelete()">Yes, Delete</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- LOGOUT -->
+<div class="logout-overlay" id="logoutOverlay" onclick="if(event.target===this)closeLogoutModal()">
+  <div class="logout-modal">
+    <div class="logout-modal-icon">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+    </div>
+    <h3>Sign Out?</h3>
+    <p>Are you sure you want to sign out?<br>Your current session will be ended.</p>
+    <div class="logout-modal-btns">
+      <button class="logout-btn-cancel" onclick="closeLogoutModal()">Cancel</button>
+      <button class="logout-btn-confirm" onclick="confirmLogout()">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+        Sign Out
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════ SCRIPT ══════════════════════════════════ -->
+<script>
+// ── SAMPLE DATA (matching the screenshots exactly) ──────────────────────────
+const products = [
+  'White Plastic Bag','Empty Bran Bag','Najir Empty Plastic Bag-25 Kg',
+  'Busting Jute Bag','Koin Bhusha','28 Empty Plastic Bag-50 Kg',
+  'Boiled Bran - 55 Kg Bag','Sumon Najir Rice - 25 Kg Bag',
+  'Siddho Bhusha','Miniket Rice (50kg)','Najirshail Rice (50kg)',
+  'IRRI-6 Rice (50kg)','Paddy (Raw)','Bran Oil','Husk'
+];
+const godowns = ['Main Godown','Mill-1 Store','Mill-2 Store','Vai Vai Store','Soha Auto Atob Store'];
+const mills   = ['Soha Auto Unit 1','Soha Auto Unit 2','Vai Vai Auto','Soha Auto Atob Unit'];
+
+const allData = [
+  {
+    id:1, vch:'SAd-024-26', date:'2026-06-04', mill:'Soha Auto Unit 1', ref:'', note:'',
+    generated:[
+      {product:'White Plastic Bag',    godown:'Mill-1 Store', qty:90,   unit:'Pcs', price:10,   sub:900},
+      {product:'Empty Bran Bag',       godown:'Mill-1 Store', qty:97,   unit:'Pcs', price:15,   sub:1455},
+      {product:'Najir Empty Plastic Bag-25 Kg', godown:'Main Godown', qty:2405, unit:'Pcs', price:14, sub:33670},
+    ],
+    consumed:[]
+  },
+  {
+    id:2, vch:'SAd-021-26', date:'2026-05-31', mill:'Soha Auto Unit 1', ref:'', note:'',
+    generated:[
+      {product:'Busting Jute Bag', godown:'Mill-1 Store', qty:6005, unit:'Pcs', price:13,  sub:78065},
+      {product:'Empty Bran Bag',   godown:'Mill-1 Store', qty:73,   unit:'Pcs', price:15,  sub:1095},
+      {product:'Koin Bhusha',      godown:'Mill-1 Store', qty:4500, unit:'Pcs', price:16,  sub:72000},
+    ],
+    consumed:[]
+  },
+  {
+    id:3, vch:'SAd-022-26', date:'2026-05-31', mill:'Soha Auto Unit 2', ref:'', note:'',
+    generated:[
+      {product:'Busting Jute Bag', godown:'Mill-2 Store', qty:10110, unit:'Pcs', price:12, sub:121320},
+      {product:'Empty Bran Bag',   godown:'Mill-2 Store', qty:282,   unit:'Pcs', price:15, sub:4230},
+    ],
+    consumed:[]
+  },
+  {
+    id:4, vch:'SAd-023-26', date:'2026-05-31', mill:'Soha Auto Unit 1', ref:'', note:'',
+    generated:[
+      {product:'Siddho Bhusha',            godown:'Mill-1 Store', qty:14020, unit:'Pcs', price:8,  sub:112160},
+      {product:'28 Empty Plastic Bag-50 Kg', godown:'Mill-1 Store', qty:314,  unit:'Pcs', price:18, sub:5652},
+      {product:'Busting Jute Bag',         godown:'Mill-1 Store', qty:6355,  unit:'Pcs', price:12, sub:76260},
+      {product:'Empty Bran Bag',           godown:'Mill-1 Store', qty:202,   unit:'Pcs', price:15, sub:3030},
+    ],
+    consumed:[]
+  },
+  {
+    id:5, vch:'SAd-018-26', date:'2026-04-30', mill:'Soha Auto Unit 1', ref:'WO-2026-0042', note:'Monthly stock count',
+    generated:[
+      {product:'Boiled Bran - 55 Kg Bag',      godown:'Mill-1 Store', qty:14,  unit:'Pcs', price:2007, sub:28098},
+      {product:'Sumon Najir Rice - 25 Kg Bag',  godown:'Main Godown',  qty:1,   unit:'Pcs', price:1100, sub:1100},
+    ],
+    consumed:[
+      {product:'White Plastic Bag',             godown:'Mill-1 Store', qty:150, unit:'Pcs', price:10, sub:1500},
+      {product:'Najir Empty Plastic Bag-25 Kg', godown:'Main Godown',  qty:90,  unit:'Pcs', price:12, sub:1080},
+    ]
+  },
+  {
+    id:6, vch:'SAd-017-26', date:'2026-04-25', mill:'Vai Vai Auto', ref:'', note:'Spare bags correction',
+    generated:[
+      {product:'Empty Bran Bag', godown:'Vai Vai Store', qty:500, unit:'Pcs', price:15, sub:7500},
+    ],
+    consumed:[
+      {product:'Busting Jute Bag', godown:'Vai Vai Store', qty:200, unit:'Pcs', price:13, sub:2600},
+    ]
+  },
+  {
+    id:7, vch:'SAd-016-26', date:'2026-04-20', mill:'Soha Auto Unit 2', ref:'', note:'',
+    generated:[
+      {product:'Miniket Rice (50kg)', godown:'Mill-2 Store', qty:100, unit:'Bag', price:2800, sub:280000},
+    ],
+    consumed:[]
+  },
+  {
+    id:8, vch:'SAd-015-26', date:'2026-04-15', mill:'Soha Auto Unit 1', ref:'', note:'Damage write-off',
+    generated:[],
+    consumed:[
+      {product:'IRRI-6 Rice (50kg)',   godown:'Mill-1 Store', qty:10, unit:'Bag', price:2600, sub:26000},
+      {product:'Paddy (Raw)',          godown:'Main Godown',  qty:500, unit:'Kg', price:22, sub:11000},
+    ]
+  },
+  {
+    id:9, vch:'SAd-014-26', date:'2026-04-10', mill:'Soha Auto Unit 1', ref:'', note:'',
+    generated:[
+      {product:'Bran Oil',  godown:'Mill-1 Store', qty:200, unit:'Litre', price:180, sub:36000},
+      {product:'Husk',      godown:'Mill-1 Store', qty:2000, unit:'Kg',   price:8,  sub:16000},
+    ],
+    consumed:[]
+  },
+  {
+    id:10, vch:'SAd-013-26', date:'2026-04-05', mill:'Soha Auto Unit 2', ref:'REF-0201', note:'Quarter opening',
+    generated:[
+      {product:'Najirshail Rice (50kg)', godown:'Mill-2 Store', qty:50, unit:'Bag', price:3000, sub:150000},
+    ],
+    consumed:[
+      {product:'Empty Bran Bag', godown:'Mill-2 Store', qty:100, unit:'Pcs', price:15, sub:1500},
+    ]
+  },
+];
+
+// ── STATE ──────────────────────────────────────────────────────────────────
+let currentPage = 1;
+let perPage     = 10;
+let sortCol     = 'vch';
+let sortDir     = 'asc';
+let filteredData = [...allData];
+let deleteTarget = null;
+let viewTarget   = null;
+let editTarget   = null;
+let genRowCount  = 0;
+let conRowCount  = 0;
+
+// ── UTILS ──────────────────────────────────────────────────────────────────
+function fmt(n){ return Number(n).toLocaleString('en-BD', {minimumFractionDigits:2, maximumFractionDigits:2}); }
+function fmtShort(n){ return Number(n).toLocaleString('en-BD', {minimumFractionDigits:2, maximumFractionDigits:2}); }
+
+function genSum(row){ return row.generated.reduce((s,i)=>s+i.sub,0); }
+function conSum(row){ return row.consumed.reduce((s,i)=>s+i.sub,0); }
+
+function typeOf(row){
+  const g = row.generated.length>0, c = row.consumed.length>0;
+  if(g && c)  return 'both';
+  if(g)       return 'generated';
+  return 'consumed';
+}
+
+// ── RENDER TABLE ───────────────────────────────────────────────────────────
+function renderTable(){
+  const start = (currentPage-1)*perPage;
+  const pageData = filteredData.slice(start, start+perPage);
+  const tbody = document.getElementById('adjTableBody');
+
+  if(filteredData.length === 0){
+    tbody.innerHTML = `<tr><td colspan="10"><div class="empty-state">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 6h16M4 10h16M4 14h16M4 18h16"/></svg>
+      <p>No stock adjustments found.</p></div></td></tr>`;
+    document.getElementById('paginationInfo').textContent = '0 entries';
+    document.getElementById('tableCount').textContent = 'Showing 0 records';
+    renderPagination();
+    return;
+  }
+
+  tbody.innerHTML = pageData.map((row, idx) => {
+    const sl = start + idx + 1;
+    const gs = genSum(row), cs = conSum(row);
+
+    const genLines = row.generated.map(i =>
+      `<div class="item-line generated">
+        <span class="item-name">${i.product}</span>
+        <span class="item-detail"> — ${fmt2(i.qty)} ${i.unit} @৳${fmtShort(i.price)} = <strong>৳${fmtShort(i.sub)}</strong></span>
+       </div>`
+    ).join('') || '<span style="font-size:12px;color:var(--text-muted)">—</span>';
+
+    const conLines = row.consumed.map(i =>
+      `<div class="item-line consumed">
+        <span class="item-name">${i.product}</span>
+        <span class="item-detail"> — ${fmt2(i.qty)} ${i.unit} @৳${fmtShort(i.price)} = <strong>৳${fmtShort(i.sub)}</strong></span>
+       </div>`
+    ).join('') || '<span style="font-size:12px;color:var(--text-muted)">—</span>';
+
+    return `<tr>
+      <td style="font-weight:600;color:var(--text-muted)">${sl}</td>
+      <td><span style="font-family:monospace;font-weight:700;color:var(--primary);font-size:13px">${row.vch}</span></td>
+      <td style="white-space:nowrap">${row.date}</td>
+      <td><div class="item-list">${genLines}</div></td>
+      <td><div class="item-list">${conLines}</div></td>
+      <td style="font-weight:700;color:var(--primary);white-space:nowrap">৳${fmtShort(gs)}</td>
+      <td style="font-weight:700;color:${cs>0?'var(--danger)':'var(--text-muted)'};white-space:nowrap">${cs>0?'৳'+fmtShort(cs):'—'}</td>
+      <td style="font-size:12px;color:var(--text-muted)">${row.ref||'—'}</td>
+      <td><span class="badge badge-gray" style="font-size:11px">${row.mill}</span></td>
+      <td>
+        <div class="action-btns" style="justify-content:center">
+          <div class="icon-btn view" title="View" onclick="viewRow(${row.id})">
+            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+          </div>
+          <div class="icon-btn edit" title="Edit" onclick="editRow(${row.id})">
+            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+          </div>
+          <div class="icon-btn print" title="Print" onclick="showToast('Printing '+encodeURIComponent('${row.vch}')+'...','info')">
+            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+          </div>
+          <div class="icon-btn delete" title="Delete" onclick="openDelete(${row.id})">
+            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+          </div>
+        </div>
+      </td>
+    </tr>`;
+  }).join('');
+
+  document.getElementById('tableCount').textContent = `Showing ${filteredData.length} records`;
+  renderPagination();
+}
+
+function fmt2(n){ return Number(n).toLocaleString('en-BD'); }
+
+function renderPagination(){
+  const total = filteredData.length;
+  const pages = Math.max(1, Math.ceil(total/perPage));
+  const start = total===0 ? 0 : (currentPage-1)*perPage+1;
+  const end   = Math.min(currentPage*perPage, total);
+  document.getElementById('paginationInfo').textContent = `${start}–${end} of ${total} entries`;
+
+  const btns = document.getElementById('paginationBtns');
+  let html = `<div class="pg-btn" onclick="gotoPage(${currentPage-1})">‹</div>`;
+  for(let p=1;p<=pages;p++){
+    if(pages>7 && p>2 && p<pages-1 && Math.abs(p-currentPage)>1){ if(p===3||p===pages-2) html+=`<div class="pg-btn" style="pointer-events:none">…</div>`; continue; }
+    html += `<div class="pg-btn${p===currentPage?' active':''}" onclick="gotoPage(${p})">${p}</div>`;
+  }
+  html += `<div class="pg-btn" onclick="gotoPage(${currentPage+1})">›</div>`;
+  btns.innerHTML = html;
+}
+
+function gotoPage(p){
+  const pages = Math.ceil(filteredData.length/perPage);
+  if(p<1||p>pages)return;
+  currentPage=p; renderTable();
+}
+
+function changePerPage(v){ perPage=parseInt(v); currentPage=1; renderTable(); }
+
+// ── FILTER ─────────────────────────────────────────────────────────────────
+function filterTable(){
+  const q   = document.getElementById('searchInput').value.toLowerCase();
+  const gd  = document.getElementById('filterGodown').value;
+  const tp  = document.getElementById('filterType').value;
+  const fr  = document.getElementById('filterFrom').value;
+  const to  = document.getElementById('filterTo').value;
+
+  filteredData = allData.filter(row => {
+    const matchQ = !q || row.vch.toLowerCase().includes(q) ||
+      row.generated.some(i=>i.product.toLowerCase().includes(q)||i.godown.toLowerCase().includes(q)) ||
+      row.consumed.some(i=>i.product.toLowerCase().includes(q)||i.godown.toLowerCase().includes(q)) ||
+      row.date.includes(q) || (row.ref||'').toLowerCase().includes(q) || (row.note||'').toLowerCase().includes(q);
+
+    const matchGD = !gd ||
+      row.generated.some(i=>i.godown===gd) ||
+      row.consumed.some(i=>i.godown===gd);
+
+    const rowType = typeOf(row);
+    const matchTp = !tp || rowType === tp;
+
+    const matchFr = !fr || row.date >= fr;
+    const matchTo = !to || row.date <= to;
+
+    return matchQ && matchGD && matchTp && matchFr && matchTo;
+  });
+
+  currentPage = 1;
+  renderTable();
+}
+
+function resetFilters(){
+  document.getElementById('searchInput').value = '';
+  document.getElementById('filterGodown').value = '';
+  document.getElementById('filterType').value = '';
+  document.getElementById('filterFrom').value = '';
+  document.getElementById('filterTo').value = '';
+  filteredData = [...allData];
+  currentPage = 1;
+  renderTable();
+}
+
+// ── SORT ───────────────────────────────────────────────────────────────────
+function sortTable(col){
+  if(sortCol===col) sortDir = sortDir==='asc'?'desc':'asc';
+  else { sortCol=col; sortDir='asc'; }
+  document.querySelectorAll('thead th').forEach(th=>th.classList.remove('sort-asc','sort-desc'));
+  const map = {sl:0,vch:1,date:2};
+  const idx = map[col];
+  if(idx!==undefined){
+    const th = document.querySelectorAll('thead th')[idx];
+    th.classList.add(sortDir==='asc'?'sort-asc':'sort-desc');
+  }
+  filteredData.sort((a,b)=>{
+    let va,vb;
+    if(col==='sl')   { va=a.id; vb=b.id; }
+    if(col==='vch')  { va=a.vch; vb=b.vch; }
+    if(col==='date') { va=a.date; vb=b.date; }
+    if(typeof va==='string') return sortDir==='asc'?va.localeCompare(vb):vb.localeCompare(va);
+    return sortDir==='asc'?va-vb:vb-va;
+  });
+  renderTable();
+}
+
+// ── VIEW DRAWER ────────────────────────────────────────────────────────────
+function viewRow(id){
+  const row = allData.find(r=>r.id===id);
+  if(!row) return;
+  viewTarget = row;
+
+  document.getElementById('drawerVch').innerHTML = `<span class="vch-badge">${row.vch}</span>`;
+  const gs = genSum(row), cs = conSum(row), net = gs - cs;
+
+  document.getElementById('drawerBody').innerHTML = `
+    <div class="info-grid">
+      <div class="info-item"><div class="info-item-lbl">Voucher No</div><div class="info-item-val" style="font-family:monospace;color:var(--primary)">${row.vch}</div></div>
+      <div class="info-item"><div class="info-item-lbl">Date</div><div class="info-item-val">${row.date}</div></div>
+      <div class="info-item"><div class="info-item-lbl">Mill</div><div class="info-item-val">${row.mill}</div></div>
+      <div class="info-item"><div class="info-item-lbl">Reference No</div><div class="info-item-val">${row.ref||'—'}</div></div>
+      ${row.note?`<div class="info-item" style="grid-column:1/-1"><div class="info-item-lbl">Note</div><div class="info-item-val">${row.note}</div></div>`:''}
+    </div>
+
+    ${row.generated.length>0?`
+    <div class="section-label gen">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v3m0 0v3m0-3h3m-3 0H9"/></svg>
+      Generated (Create)(+)
+    </div>
+    <table class="drawer-items-tbl" style="margin-bottom:14px">
+      <thead><tr><th>#</th><th>Product</th><th>Godown</th><th>Qty</th><th>Unit</th><th>Price</th><th>Subtotal</th></tr></thead>
+      <tbody>
+        ${row.generated.map((i,n)=>`<tr>
+          <td style="color:var(--text-muted)">${n+1}</td>
+          <td style="font-weight:600">${i.product}</td>
+          <td style="font-size:12px;color:var(--text-muted)">${i.godown}</td>
+          <td style="font-weight:600">${fmt2(i.qty)}</td>
+          <td style="color:var(--text-muted)">${i.unit}</td>
+          <td>৳${fmtShort(i.price)}</td>
+          <td style="font-weight:700;color:var(--primary)">৳${fmtShort(i.sub)}</td>
+        </tr>`).join('')}
+        <tr style="background:var(--primary-light)">
+          <td colspan="5"></td>
+          <td style="font-weight:700;font-size:13px">Total</td>
+          <td style="font-weight:700;color:var(--primary)">৳${fmtShort(gs)}</td>
+        </tr>
+      </tbody>
+    </table>`:''}
+
+    ${row.consumed.length>0?`
+    <div class="section-label con">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12H9"/></svg>
+      Consumed (Wasted)(−)
+    </div>
+    <table class="drawer-items-tbl" style="margin-bottom:14px">
+      <thead><tr><th>#</th><th>Product</th><th>Godown</th><th>Qty</th><th>Unit</th><th>Price</th><th>Subtotal</th></tr></thead>
+      <tbody>
+        ${row.consumed.map((i,n)=>`<tr>
+          <td style="color:var(--text-muted)">${n+1}</td>
+          <td style="font-weight:600">${i.product}</td>
+          <td style="font-size:12px;color:var(--text-muted)">${i.godown}</td>
+          <td style="font-weight:600">${fmt2(i.qty)}</td>
+          <td style="color:var(--text-muted)">${i.unit}</td>
+          <td>৳${fmtShort(i.price)}</td>
+          <td style="font-weight:700;color:var(--danger)">৳${fmtShort(i.sub)}</td>
+        </tr>`).join('')}
+        <tr style="background:var(--danger-light)">
+          <td colspan="5"></td>
+          <td style="font-weight:700;font-size:13px">Total</td>
+          <td style="font-weight:700;color:var(--danger)">৳${fmtShort(cs)}</td>
+        </tr>
+      </tbody>
+    </table>`:''}
+
+    <div style="background:var(--bg);border:1px solid var(--border);border-radius:var(--radius-sm);padding:14px 18px;display:flex;justify-content:space-between;align-items:center;margin-top:8px">
+      <div style="display:flex;gap:24px">
+        <div><div style="font-size:11px;color:var(--text-muted);text-transform:uppercase;letter-spacing:.5px">Generated</div><div style="font-size:17px;font-weight:700;color:var(--primary)">৳${fmtShort(gs)}</div></div>
+        <div><div style="font-size:11px;color:var(--text-muted);text-transform:uppercase;letter-spacing:.5px">Consumed</div><div style="font-size:17px;font-weight:700;color:var(--danger)">৳${fmtShort(cs)}</div></div>
+        <div><div style="font-size:11px;color:var(--text-muted);text-transform:uppercase;letter-spacing:.5px">Net Value</div><div style="font-size:17px;font-weight:700;color:${net>=0?'var(--primary)':'var(--danger)'}">৳${fmtShort(Math.abs(net))} ${net<0?'(−)':'(+)'}</div></div>
+      </div>
+    </div>`;
+
+  document.getElementById('viewDrawer').classList.add('open');
+}
+
+function closeDrawer(){ document.getElementById('viewDrawer').classList.remove('open'); }
+function editFromDrawer(){ if(viewTarget){ closeDrawer(); editRow(viewTarget.id); } }
+
+// ── ADD / EDIT MODAL ───────────────────────────────────────────────────────
+function productOptions(selected=''){
+  return `<option value="">— Select a Product —</option>`+
+    products.map(p=>`<option value="${p}"${p===selected?' selected':''}>${p}</option>`).join('');
+}
+function godownOptions(selected=''){
+  return `<option value="">— Select a Godown —</option>`+
+    godowns.map(g=>`<option value="${g}"${g===selected?' selected':''}>${g}</option>`).join('');
+}
+function millOptions(selected=''){
+  return mills.map(m=>`<option value="${m}"${m===selected?' selected':''}>${m}</option>`).join('');
+}
+
+function makeRow(type, idx, data={}){
+  const p = data.product||'', g = data.godown||'', q = data.qty||'', u = data.unit||'Pcs', pr = data.price||'', sub = data.sub||'';
+  return `<tr id="${type}-row-${idx}">
+    <td style="color:var(--text-muted);font-size:12px;text-align:center">${idx}</td>
+    <td><select onchange="calcRow('${type}',${idx})">${productOptions(p)}</select></td>
+    <td><select>${godownOptions(g)}</select></td>
+    <td><input type="number" min="0" step="any" value="${q}" placeholder="0" oninput="calcRow('${type}',${idx})"></td>
+    <td><select style="padding:6px 4px">
+      <option${u==='Pcs'?' selected':''}>Pcs</option>
+      <option${u==='Kg'?' selected':''}>Kg</option>
+      <option${u==='Bag'?' selected':''}>Bag</option>
+      <option${u==='Ton'?' selected':''}>Ton</option>
+      <option${u==='Litre'?' selected':''}>Litre</option>
+    </select></td>
+    <td><input type="number" min="0" step="any" value="${pr}" placeholder="0.00" oninput="calcRow('${type}',${idx})"></td>
+    <td><input type="number" value="${sub}" readonly placeholder="0.00" id="${type}-sub-${idx}" style="background:#f8fafc;font-weight:600;color:var(--text)"></td>
+    <td><button class="remove-row-btn" onclick="removeRow('${type}',${idx})">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+    </button></td>
+  </tr>`;
+}
+
+function addGenRow(data={}){
+  genRowCount++;
+  document.getElementById('genBody').insertAdjacentHTML('beforeend', makeRow('gen',genRowCount,data));
+  updateTotals();
+}
+function addConRow(data={}){
+  conRowCount++;
+  document.getElementById('conBody').insertAdjacentHTML('beforeend', makeRow('con',conRowCount,data));
+  updateTotals();
+}
+
+function removeRow(type, idx){
+  document.getElementById(`${type}-row-${idx}`)?.remove();
+  updateTotals();
+}
+
+function calcRow(type, idx){
+  const row  = document.getElementById(`${type}-row-${idx}`);
+  if(!row) return;
+  const inputs = row.querySelectorAll('input[type=number]');
+  const qty  = parseFloat(inputs[0]?.value)||0;
+  const price= parseFloat(inputs[1]?.value)||0;
+  const sub  = qty*price;
+  const subEl= document.getElementById(`${type}-sub-${idx}`);
+  if(subEl) subEl.value = sub ? sub.toFixed(2) : '';
+  updateTotals();
+}
+
+function updateTotals(){
+  let gs=0, gc=0;
+  document.querySelectorAll('#genBody tr').forEach(tr=>{
+    const sub = parseFloat(tr.querySelector('input[readonly]')?.value)||0;
+    gs += sub; gc++;
+  });
+  let cs=0, cc=0;
+  document.querySelectorAll('#conBody tr').forEach(tr=>{
+    const sub = parseFloat(tr.querySelector('input[readonly]')?.value)||0;
+    cs += sub; cc++;
+  });
+
+  document.getElementById('genTotal').textContent    = fmt(gs);
+  document.getElementById('conTotal').textContent    = fmt(cs);
+  document.getElementById('genItemCount').textContent= gc;
+  document.getElementById('conItemCount').textContent= cc;
+  document.getElementById('gtGenVal').textContent    = '৳ '+fmt(gs);
+  document.getElementById('gtConVal').textContent    = '৳ '+fmt(cs);
+  const net = gs-cs;
+  document.getElementById('gtNetVal').textContent    = '৳ '+fmt(Math.abs(net));
+  const ni = document.getElementById('netItem');
+  ni.className = 'gt-item '+(net>=0?'net-positive':'net-negative');
+  document.getElementById('netNote').textContent     = net>=0?`+৳${fmt(net)} net gain`:`−৳${fmt(Math.abs(net))} net loss`;
+  document.getElementById('netNote').style.color     = net>=0?'var(--primary)':'var(--danger)';
+}
+
+function openAddModal(){
+  editTarget = null;
+  genRowCount = 0; conRowCount = 0;
+  document.getElementById('modalTitle').textContent = 'Add Stock Adjustment';
+  document.getElementById('adj_date').value = new Date().toISOString().split('T')[0];
+  document.getElementById('adj_vch').value  = 'SAd-0'+String(allData.length+26).padStart(2,'0')+'-26';
+  document.getElementById('adj_ref').value  = '';
+  document.getElementById('adj_note').value = '';
+  document.getElementById('genBody').innerHTML = '';
+  document.getElementById('conBody').innerHTML = '';
+  addGenRow(); addConRow();
+  updateTotals();
+  openModal('addModal');
+}
+
+function editRow(id){
+  const row = allData.find(r=>r.id===id);
+  if(!row) return;
+  editTarget = row;
+  genRowCount = 0; conRowCount = 0;
+  document.getElementById('modalTitle').textContent = `Edit Adjustment — ${row.vch}`;
+  document.getElementById('adj_date').value = row.date;
+  document.getElementById('adj_vch').value  = row.vch;
+  document.getElementById('adj_ref').value  = row.ref||'';
+  document.getElementById('adj_note').value = row.note||'';
+  document.getElementById('adj_mill').innerHTML = millOptions(row.mill);
+  document.getElementById('genBody').innerHTML = '';
+  document.getElementById('conBody').innerHTML = '';
+  if(row.generated.length) row.generated.forEach(d=>addGenRow(d));
+  else addGenRow();
+  if(row.consumed.length)  row.consumed.forEach(d=>addConRow(d));
+  else addConRow();
+  updateTotals();
+  openModal('addModal');
+}
+
+function saveAdjustment(){
+  const date = document.getElementById('adj_date').value;
+  const vch  = document.getElementById('adj_vch').value;
+  if(!date){ showToast('Please select a date','error'); return; }
+
+  const genRows = [...document.querySelectorAll('#genBody tr')].map(tr=>{
+    const sels   = tr.querySelectorAll('select');
+    const inputs = tr.querySelectorAll('input[type=number]');
+    return { product:sels[0]?.value, godown:sels[1]?.value,
+             qty:parseFloat(inputs[0]?.value)||0, unit:sels[2]?.value,
+             price:parseFloat(inputs[1]?.value)||0, sub:parseFloat(inputs[2]?.value)||0 };
+  }).filter(r=>r.product && r.qty>0);
+
+  const conRows = [...document.querySelectorAll('#conBody tr')].map(tr=>{
+    const sels   = tr.querySelectorAll('select');
+    const inputs = tr.querySelectorAll('input[type=number]');
+    return { product:sels[0]?.value, godown:sels[1]?.value,
+             qty:parseFloat(inputs[0]?.value)||0, unit:sels[2]?.value,
+             price:parseFloat(inputs[1]?.value)||0, sub:parseFloat(inputs[2]?.value)||0 };
+  }).filter(r=>r.product && r.qty>0);
+
+  if(genRows.length===0 && conRows.length===0){
+    showToast('Add at least one product row in Generated or Consumed','error'); return;
+  }
+
+  if(editTarget){
+    const idx = allData.findIndex(r=>r.id===editTarget.id);
+    allData[idx] = {...editTarget, date, ref:document.getElementById('adj_ref').value,
+      note:document.getElementById('adj_note').value, generated:genRows, consumed:conRows,
+      mill:document.getElementById('adj_mill').value};
+    showToast(`${vch} updated successfully!`,'success');
+  } else {
+    allData.unshift({ id:allData.length+1, vch, date,
+      mill:document.getElementById('adj_mill').value,
+      ref:document.getElementById('adj_ref').value,
+      note:document.getElementById('adj_note').value,
+      generated:genRows, consumed:conRows });
+    showToast(`${vch} saved successfully!`,'success');
+  }
+  filteredData = [...allData];
+  renderTable();
+  closeModal('addModal');
+}
+
+function saveDraft(){ showToast('Draft saved locally','info'); closeModal('addModal'); }
+
+// ── DELETE ─────────────────────────────────────────────────────────────────
+function openDelete(id){
+  deleteTarget = id;
+  const row = allData.find(r=>r.id===id);
+  document.getElementById('deleteMsg').textContent =
+    `Voucher "${row?.vch}" will be permanently deleted and stock levels will be reversed.`;
+  openModal('deleteModal');
+}
+function confirmDelete(){
+  if(!deleteTarget) return;
+  const idx = allData.findIndex(r=>r.id===deleteTarget);
+  if(idx>-1){ const v=allData[idx].vch; allData.splice(idx,1); showToast(`${v} deleted`,'error'); }
+  filteredData = [...allData];
+  deleteTarget = null;
+  renderTable();
+  closeModal('deleteModal');
+}
+
+// ── MODAL HELPERS ──────────────────────────────────────────────────────────
+function openModal(id){ document.getElementById(id).classList.add('open'); }
+function closeModal(id){ document.getElementById(id).classList.remove('open'); }
+document.querySelectorAll('.modal-overlay').forEach(o=>
+  o.addEventListener('click', e=>{ if(e.target===o) o.classList.remove('open'); })
+);
+
+// ── SIDEBAR ────────────────────────────────────────────────────────────────
+function toggleLocDD(){ document.getElementById('saLocDD').classList.toggle('open'); }
+function selectLoc(el, name){
+  document.querySelectorAll('#saLocMenu .loc-option').forEach(o=>o.classList.remove('selected'));
+  el.classList.add('selected');
+  document.getElementById('saLocName').textContent = name;
+  document.getElementById('saLocDD').classList.remove('open');
+}
+document.addEventListener('click', e=>{
+  const dd = document.getElementById('saLocDD');
+  if(dd && !dd.contains(e.target)) dd.classList.remove('open');
+});
+
+// ── LOGOUT ─────────────────────────────────────────────────────────────────
+function openLogoutModal(){ document.getElementById('logoutOverlay').classList.add('open'); }
+function closeLogoutModal(){ document.getElementById('logoutOverlay').classList.remove('open'); }
+function confirmLogout(){ closeLogoutModal(); showToast('Signed out successfully','info'); }
+document.addEventListener('keydown', e=>{ if(e.key==='Escape'){ closeLogoutModal(); closeDrawer(); } });
+
+// ── TOAST ──────────────────────────────────────────────────────────────────
+function showToast(msg, type='success'){
+  const c = document.getElementById('toastContainer');
+  const t = document.createElement('div');
+  t.className = `toast ${type}`;
+  const icons = {
+    success:`<svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>`,
+    error:`<svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>`,
+    info:`<svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>`
+  };
+  t.innerHTML = `<div class="toast-icon">${icons[type]||icons.info}</div><div class="toast-text">${msg}</div>`;
+  c.appendChild(t);
+  setTimeout(()=>t.remove(), 3500);
+}
+
+// ── MISC ───────────────────────────────────────────────────────────────────
+function exportData(){ showToast('Excel file downloading…','info'); }
+function printList(){ showToast('Sending to printer…','info'); }
+function printVoucher(){ showToast('Printing voucher…','info'); }
+
+// ── INIT ───────────────────────────────────────────────────────────────────
+document.getElementById('sa-year').textContent = new Date().getFullYear();
+filteredData = [...allData];
+renderTable();
+lucide.createIcons();
+</script>
+<script>
+/* ===== Global Branch/Unit Filter Engine (SARM) =====
+   Keeps the Head Office / Soha Auto Unit 1 / Soha Auto Unit 2 / Vai Vai Auto
+   selection in sync across every page of the app, and (where a page already
+   has its own mill/branch filter) drives that filter automatically. */
+(function () {
+  var STORAGE_KEY = 'sarmSelectedBranch';
+  var CANON = ['Head Office', 'Soha Auto Unit 1', 'Soha Auto Unit 2', 'Vai Vai Auto'];
+  var ALIASES = {
+    'Head Office': ['head office', 'all', 'all mills', 'all mills (consolidated)', ''],
+    'Soha Auto Unit 1': ['soha auto unit 1', 'soha auto', 'soha auto rice mill'],
+    'Soha Auto Unit 2': ['soha auto unit 2', 'soha atob', 'soha auto atob unit', 'dinajpur', 'dinajpur ind.'],
+    'Vai Vai Auto': ['vai vai auto', 'vai vai']
+  };
+
+  function getSavedBranch() {
+    try {
+      var v = localStorage.getItem(STORAGE_KEY);
+      if (v && CANON.indexOf(v) !== -1) return v;
+    } catch (e) {}
+    return 'Head Office';
+  }
+
+  function saveBranch(name) {
+    try { localStorage.setItem(STORAGE_KEY, name); } catch (e) {}
+  }
+
+  // Sync any existing page-level mill/branch filter dropdown (millFilter) with the
+  // globally chosen branch, by matching aliases, then firing its change handler.
+  function applyMillFilterSelect(branch) {
+    var sel = document.getElementById('millFilter');
+    if (!sel) return;
+    var candidates = (ALIASES[branch] || [branch.toLowerCase()]);
+    var matchedOption = null;
+    for (var i = 0; i < sel.options.length; i++) {
+      var opt = sel.options[i];
+      var val = (opt.value || '').trim().toLowerCase();
+      var label = (opt.textContent || '').trim().toLowerCase();
+      if (candidates.indexOf(val) !== -1 || candidates.indexOf(label) !== -1) {
+        matchedOption = opt;
+        break;
+      }
+    }
+    if (matchedOption && sel.value !== matchedOption.value) {
+      sel.value = matchedOption.value;
+      sel.dispatchEvent(new Event('change', { bubbles: true }));
+      sel.dispatchEvent(new Event('input', { bubbles: true }));
+    } else if (matchedOption) {
+      // Already correct, but make sure dependent views are in sync on first load.
+      sel.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+  }
+
+  // Generic show/hide for any element explicitly tagged data-branch="...".
+  // Supports comma separated lists, e.g. data-branch="Soha Auto Unit 1,Vai Vai Auto"
+  function applyDataBranchTags(branch) {
+    var nodes = document.querySelectorAll('[data-branch]');
+    nodes.forEach(function (el) {
+      if (branch === 'Head Office') {
+        el.style.display = '';
+        return;
+      }
+      var tags = el.getAttribute('data-branch').split(',').map(function (s) { return s.trim(); });
+      el.style.display = (tags.indexOf(branch) !== -1) ? '' : 'none';
+    });
+  }
+
+  // Restore the visual state of THIS page's own dropdown (each page uses its
+  // own uniquely-named click handler, so we just reuse it by clicking the
+  // matching option programmatically).
+  function syncDropdownVisual(branch) {
+    var options = document.querySelectorAll('.loc-option');
+    for (var i = 0; i < options.length; i++) {
+      var text = options[i].textContent.replace(/\s+/g, ' ').trim();
+      if (text === branch) {
+        if (!options[i].classList.contains('selected')) {
+          options[i].click();
+        }
+        return;
+      }
+    }
+  }
+
+  window.applyGlobalBranch = function (branch, opts) {
+    opts = opts || {};
+    if (CANON.indexOf(branch) === -1) branch = 'Head Office';
+    saveBranch(branch);
+    if (!opts.skipVisualSync) syncDropdownVisual(branch);
+    applyMillFilterSelect(branch);
+    applyDataBranchTags(branch);
+    document.dispatchEvent(new CustomEvent('branchchange', { detail: { branch: branch } }));
+  };
+
+  // Wire up every loc-option so a real click also persists + filters
+  // (in addition to whatever the page's own onclick already does).
+  document.addEventListener('click', function (e) {
+    var opt = e.target.closest ? e.target.closest('.loc-option') : null;
+    if (!opt) return;
+    var branch = opt.textContent.replace(/\s+/g, ' ').trim();
+    if (CANON.indexOf(branch) === -1) return;
+    saveBranch(branch);
+    applyMillFilterSelect(branch);
+    applyDataBranchTags(branch);
+    document.dispatchEvent(new CustomEvent('branchchange', { detail: { branch: branch } }));
+  });
+
+  // This script runs right before the closing body tag, so the DOM (including any
+  // page-specific renderTable() calls already triggered above it) is ready.
+  // Restore whatever branch was selected elsewhere in the app.
+  window.applyGlobalBranch(getSavedBranch());
+})();
+</script>
+</body>
+</html>

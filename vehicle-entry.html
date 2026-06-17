@@ -1,0 +1,1852 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vehicle Entry (Gate Pass) — RiceMill ERP</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/lucide@latest/dist/umd/lucide.min.js"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+  :root {
+    --primary:#1a6b3a; --primary-dark:#144f2b; --primary-light:#e8f5ee;
+    --accent:#f59e0b; --accent-light:#fef3c7;
+    --danger:#dc2626; --danger-light:#fee2e2;
+    --info:#0ea5e9; --info-light:#e0f2fe;
+    --purple:#7c3aed; --purple-light:#ede9fe;
+    --text:#1e293b; --text-muted:#64748b;
+    --border:#e2e8f0; --bg:#f8fafc; --white:#ffffff;
+    --shadow-sm:0 1px 3px rgba(0,0,0,.08);
+    --shadow:0 4px 16px rgba(0,0,0,.10);
+    --shadow-lg:0 8px 32px rgba(0,0,0,.13);
+    --radius:10px; --radius-sm:6px;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(--text);font-size:14px;line-height:1.6;}
+
+  /* ── SIDEBAR (exact customer-module.html) ── */
+  .menu-group-title{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.35);font-weight:600;}
+  .menu-item{display:flex;align-items:center;gap:10px;padding:9px 18px;font-size:13px;color:rgba(255,255,255,.65);cursor:pointer;transition:all .18s ease;text-decoration:none;border-right:3px solid transparent;}
+  .menu-item:hover{background:rgba(255,255,255,.08);color:#fff;}
+  .menu-item.active-item{background:rgba(255,255,255,.13);color:#fff;border-right-color:#D9A441;}
+  .menu-item i,.menu-item svg{width:16px;height:16px;flex-shrink:0;}
+  .menu-item .badge{margin-left:auto;background:#D9A441;color:#fff;font-size:10px;padding:1px 6px;border-radius:99px;font-weight:600;}
+  .new-pill-sb{font-size:9.5px;font-weight:700;letter-spacing:.06em;color:#F0CE89;background:rgba(240,206,137,.15);border-radius:999px;padding:1px 8px;margin-left:6px;}
+  .loc-dropdown{position:relative;display:block;}
+  .loc-trigger{display:flex;align-items:center;gap:10px;padding:9px 16px 9px 14px;border-radius:10px;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.18);cursor:pointer;transition:.15s;justify-content:space-between;}
+  .loc-trigger:hover{background:rgba(255,255,255,.16);}
+  .loc-trigger-left{display:flex;align-items:center;gap:9px;}
+  .loc-trigger-dot{width:8px;height:8px;border-radius:999px;background:#F0CE89;flex-shrink:0;}
+  .loc-trigger-name{font-size:13px;font-weight:600;color:#fff;}
+  .loc-trigger-chevron{width:14px;height:14px;color:rgba(255,255,255,.55);transition:transform .2s;flex-shrink:0;}
+  .loc-dropdown.open .loc-trigger-chevron{transform:rotate(180deg);}
+  .loc-menu{position:absolute;top:calc(100% + 6px);left:0;right:0;background:#fff;border-radius:10px;border:1px solid #E8E3D8;box-shadow:0 8px 24px rgba(0,0,0,.13);padding:6px;z-index:999;opacity:0;pointer-events:none;transform:translateY(-6px);transition:opacity .18s,transform .18s;}
+  .loc-dropdown.open .loc-menu{opacity:1;pointer-events:all;transform:translateY(0);}
+  .loc-option{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:7px;cursor:pointer;font-size:13px;font-weight:500;color:#4A463E;transition:.13s;}
+  .loc-option:hover{background:#EAF1E7;color:#2F5233;}
+  .loc-option.selected{background:#2F5233;color:#fff;font-weight:600;}
+  .loc-option .opt-dot{width:7px;height:7px;border-radius:999px;background:#C9C2AE;flex-shrink:0;}
+  .loc-option.selected .opt-dot{background:#F0CE89;}
+  .loc-option .opt-check{margin-left:auto;width:14px;height:14px;opacity:0;}
+  .loc-option.selected .opt-check{opacity:1;}
+  .sidebar-user{padding:14px 18px;border-top:1px solid rgba(255,255,255,.1);display:flex;align-items:center;gap:11px;}
+  .sidebar-user-avatar{width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;font-weight:700;color:#fff;font-size:13px;flex-shrink:0;}
+  .sidebar-user-name{font-size:13px;font-weight:600;color:#fff;}
+  .sidebar-user-role{font-size:11px;color:rgba(255,255,255,.45);margin-top:1px;}
+  .sidebar-user-logout{margin-left:auto;color:rgba(255,255,255,.35);flex-shrink:0;cursor:pointer;padding:6px;border-radius:6px;transition:background .15s,color .15s;}
+  .sidebar-user-logout:hover{background:rgba(255,255,255,.1);color:#fff;}
+  .sidebar-user-logout svg{width:16px;height:16px;}
+  .sidebar-copyright{padding:10px 14px;border-top:1px solid rgba(255,255,255,.07);background:rgba(0,0,0,.15);text-align:center;}
+  .sidebar-copyright p{font-size:10px;color:rgba(255,255,255,.28);line-height:1.7;}
+  .sidebar-copyright .dev-name{font-weight:600;color:rgba(255,255,255,.55);}
+  #ve-nav-scroll::-webkit-scrollbar{width:0;}
+
+  /* ── TOPBAR ── */
+  .topbar{position:fixed;left:300px;right:0;top:0;height:58px;background:var(--white);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 24px;gap:14px;z-index:90;box-shadow:var(--shadow-sm);}
+  .topbar-breadcrumb{flex:1;display:flex;align-items:center;gap:6px;}
+  .topbar-breadcrumb span{color:var(--text-muted);font-size:13px;}
+  .topbar-breadcrumb .current{color:var(--text);font-weight:600;}
+  .topbar-quick{display:flex;gap:8px;}
+  .btn-quick{display:flex;align-items:center;gap:6px;padding:7px 13px;border-radius:var(--radius-sm);font-size:12.5px;font-weight:500;cursor:pointer;border:1px solid var(--border);background:var(--white);color:var(--text-muted);transition:all .16s;font-family:'Plus Jakarta Sans',sans-serif;}
+  .btn-quick:hover{background:var(--bg);color:var(--text);}
+  .btn-quick.green{background:var(--primary);color:#fff;border-color:var(--primary);}
+  .btn-quick.green:hover{background:var(--primary-dark);}
+  .topbar-user{display:flex;align-items:center;gap:10px;cursor:pointer;}
+  .topbar-user .avatar{width:34px;height:34px;border-radius:50%;background:var(--primary-light);display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--primary);font-size:13px;}
+
+  /* ── MAIN ── */
+  .main{margin-left:300px;padding-top:58px;min-height:100vh;}
+  .page-body{padding:24px;}
+
+  /* ── STATS ── */
+  .stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:22px;}
+  .stat-card{background:var(--white);border-radius:var(--radius);padding:18px 20px;box-shadow:var(--shadow-sm);border:1px solid var(--border);display:flex;align-items:center;gap:14px;}
+  .stat-icon{width:44px;height:44px;border-radius:var(--radius-sm);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+  .stat-icon.green{background:var(--primary-light);} .stat-icon.amber{background:var(--accent-light);}
+  .stat-icon.blue{background:var(--info-light);}     .stat-icon.red{background:var(--danger-light);}
+  .stat-icon.purple{background:var(--purple-light);}
+  .stat-icon svg{width:22px;height:22px;}
+  .stat-icon.green svg{color:var(--primary);} .stat-icon.amber svg{color:var(--accent);}
+  .stat-icon.blue svg{color:var(--info);}     .stat-icon.red svg{color:var(--danger);}
+  .stat-icon.purple svg{color:var(--purple);}
+  .stat-val{font-size:22px;font-weight:700;color:var(--text);line-height:1.1;}
+  .stat-lbl{font-size:12px;color:var(--text-muted);margin-top:2px;}
+
+  /* ── TOOLBAR ── */
+  .toolbar{background:var(--white);border-radius:var(--radius);padding:14px 18px;box-shadow:var(--shadow-sm);border:1px solid var(--border);margin-bottom:16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;}
+  .search-box{position:relative;flex:1;min-width:220px;}
+  .search-box input{width:100%;padding:8px 12px 8px 36px;border:1px solid var(--border);border-radius:var(--radius-sm);font-size:13.5px;outline:none;transition:border .16s;background:var(--bg);font-family:'Plus Jakarta Sans',sans-serif;}
+  .search-box input:focus{border-color:var(--primary);background:#fff;}
+  .search-box svg{position:absolute;left:10px;top:50%;transform:translateY(-50%);width:16px;height:16px;color:var(--text-muted);}
+  .filter-group{display:flex;gap:8px;align-items:center;}
+  select{padding:8px 12px;border:1px solid var(--border);border-radius:var(--radius-sm);font-size:13px;outline:none;background:var(--bg);color:var(--text);cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;}
+  select:focus{border-color:var(--primary);}
+  .btn{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:var(--radius-sm);font-size:13px;font-weight:500;cursor:pointer;border:none;transition:all .16s;white-space:nowrap;font-family:'Plus Jakarta Sans',sans-serif;}
+  .btn svg{width:15px;height:15px;}
+  .btn-primary{background:var(--primary);color:#fff;} .btn-primary:hover{background:var(--primary-dark);}
+  .btn-outline{background:var(--white);color:var(--text);border:1px solid var(--border);} .btn-outline:hover{background:var(--bg);}
+  .btn-danger{background:var(--danger);color:#fff;} .btn-danger:hover{background:#b91c1c;}
+  .btn-sm{padding:5px 10px;font-size:12px;}
+
+  /* ── TABLE CARD ── */
+  .card{background:var(--white);border-radius:var(--radius);box-shadow:var(--shadow-sm);border:1px solid var(--border);overflow:hidden;}
+  .card-header{padding:14px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+  .card-title{font-size:14.5px;font-weight:600;color:var(--text);}
+  .card-meta{font-size:12.5px;color:var(--text-muted);}
+  table{width:100%;border-collapse:collapse;}
+  thead th{padding:11px 14px;text-align:left;background:var(--bg);font-size:12px;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:.5px;border-bottom:1px solid var(--border);white-space:nowrap;}
+  tbody td{padding:12px 14px;border-bottom:1px solid var(--border);font-size:13.5px;vertical-align:middle;}
+  tbody tr:last-child td{border-bottom:none;}
+  tbody tr:hover{background:#fafbfc;}
+
+  .gp-no{font-family:monospace;font-size:12px;color:var(--primary);font-weight:600;}
+  .truck-no{font-weight:700;font-size:14px;color:var(--text);letter-spacing:.04em;}
+  .truck-sub{font-size:11px;color:var(--text-muted);}
+
+  /* Purpose badges */
+  .purpose-badge{display:inline-block;padding:2px 9px;border-radius:99px;font-size:11.5px;font-weight:500;}
+  .purpose-purchase{background:#dcfce7;color:#15803d;}
+  .purpose-sales{background:#dbeafe;color:#1d4ed8;}
+  .purpose-spare{background:#fce7f3;color:#9d174d;}
+  .purpose-rent{background:#fef9c3;color:#a16207;}
+  .purpose-other{background:#f1f5f9;color:#475569;}
+
+  /* Status badges */
+  .status-badge{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:99px;font-size:12px;font-weight:500;}
+  .status-inside{background:var(--primary-light);color:var(--primary);}
+  .status-exited{background:#f1f5f9;color:var(--text-muted);}
+  .status-pending{background:var(--accent-light);color:#92400e;}
+  .status-dot{width:6px;height:6px;border-radius:50%;}
+  .status-inside .status-dot{background:var(--primary);}
+  .status-exited .status-dot{background:#94a3b8;}
+  .status-pending .status-dot{background:var(--accent);}
+
+  .action-btns{display:flex;gap:6px;}
+  .icon-btn{width:30px;height:30px;display:flex;align-items:center;justify-content:center;border-radius:var(--radius-sm);cursor:pointer;border:1px solid var(--border);background:var(--white);transition:all .16s;}
+  .icon-btn svg{width:14px;height:14px;}
+  .icon-btn.view svg{color:var(--info);}      .icon-btn.view:hover{background:var(--info-light);border-color:var(--info);}
+  .icon-btn.edit svg{color:var(--accent);}    .icon-btn.edit:hover{background:var(--accent-light);border-color:var(--accent);}
+  .icon-btn.delete svg{color:var(--danger);}  .icon-btn.delete:hover{background:var(--danger-light);border-color:var(--danger);}
+  .icon-btn.exit svg{color:var(--purple);}    .icon-btn.exit:hover{background:var(--purple-light);border-color:var(--purple);}
+  .icon-btn.print svg{color:var(--text-muted);} .icon-btn.print:hover{background:var(--bg);border-color:var(--text-muted);}
+
+  /* ── PAGINATION ── */
+  .pagination{display:flex;align-items:center;justify-content:space-between;padding:14px 20px;border-top:1px solid var(--border);}
+  .pagination-info{font-size:13px;color:var(--text-muted);}
+  .pagination-btns{display:flex;gap:4px;}
+  .pg-btn{width:32px;height:32px;display:flex;align-items:center;justify-content:center;border-radius:var(--radius-sm);cursor:pointer;border:1px solid var(--border);font-size:13px;background:var(--white);color:var(--text);transition:all .15s;font-family:'Plus Jakarta Sans',sans-serif;}
+  .pg-btn:hover{background:var(--bg);}
+  .pg-btn.active{background:var(--primary);color:#fff;border-color:var(--primary);}
+
+  /* ── MODAL ── */
+  .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:200;display:flex;align-items:center;justify-content:center;padding:20px;opacity:0;pointer-events:none;transition:opacity .2s;}
+  .modal-overlay.open{opacity:1;pointer-events:all;}
+  .modal{background:var(--white);border-radius:12px;width:100%;max-width:700px;max-height:92vh;display:flex;flex-direction:column;box-shadow:var(--shadow-lg);transform:scale(.96);transition:transform .2s;}
+  .modal-overlay.open .modal{transform:scale(1);}
+  .modal-header{padding:18px 22px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+  .modal-title{font-size:16px;font-weight:700;color:var(--text);}
+  .modal-close{width:32px;height:32px;display:flex;align-items:center;justify-content:center;border-radius:50%;cursor:pointer;border:none;background:var(--bg);transition:background .15s;}
+  .modal-close:hover{background:var(--danger-light);}
+  .modal-close svg{width:16px;height:16px;color:var(--text-muted);}
+  .modal-body{padding:22px;overflow-y:auto;flex:1;}
+  .modal-footer{padding:14px 22px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:10px;}
+
+  /* ── FORM ── */
+  .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+  .form-group{display:flex;flex-direction:column;gap:5px;}
+  .form-group.full{grid-column:1/-1;}
+  label{font-size:12.5px;font-weight:600;color:var(--text-muted);}
+  label .req{color:var(--danger);}
+  .form-control{padding:9px 12px;border:1px solid var(--border);border-radius:var(--radius-sm);font-size:13.5px;outline:none;transition:all .16s;background:var(--white);color:var(--text);font-family:'Plus Jakarta Sans',sans-serif;}
+  .form-control:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(26,107,58,.1);}
+  .form-control.error{border-color:var(--danger);}
+  .form-hint{font-size:11.5px;color:var(--text-muted);}
+  .form-error{font-size:11.5px;color:var(--danger);}
+  .form-section-title{font-size:13px;font-weight:700;color:var(--primary);margin:6px 0 12px;padding-bottom:8px;border-bottom:2px solid var(--primary-light);grid-column:1/-1;display:flex;align-items:center;gap:8px;}
+  .form-section-title svg{width:16px;height:16px;}
+
+  /* Weight input group */
+  .input-group{display:flex;gap:8px;align-items:center;}
+  .input-group .form-control{flex:1;}
+  .input-group .unit-tag{padding:9px 12px;background:var(--bg);border:1px solid var(--border);border-radius:var(--radius-sm);font-size:13px;font-weight:600;color:var(--text-muted);white-space:nowrap;}
+  .net-weight-box{background:var(--primary-light);border:1.5px solid var(--primary);border-radius:var(--radius-sm);padding:10px 14px;display:flex;justify-content:space-between;align-items:center;grid-column:1/-1;}
+  .net-weight-box .nw-label{font-size:12px;font-weight:700;color:var(--primary);text-transform:uppercase;letter-spacing:.05em;}
+  .net-weight-box .nw-val{font-size:20px;font-weight:800;color:var(--primary-dark);}
+
+  /* ── GATE PASS PRINT ── */
+  .gp-print-modal{background:var(--white);border-radius:12px;width:100%;max-width:560px;max-height:90vh;overflow-y:auto;box-shadow:var(--shadow-lg);transform:scale(.96);transition:transform .2s;}
+  .modal-overlay.open .gp-print-modal{transform:scale(1);}
+  .gp-print-body{padding:28px;}
+  .gp-header{text-align:center;border-bottom:2px solid var(--primary);padding-bottom:14px;margin-bottom:20px;}
+  .gp-header h2{font-family:'Fraunces',serif;font-size:20px;font-weight:700;color:var(--primary-dark);}
+  .gp-header p{font-size:12px;color:var(--text-muted);margin-top:3px;}
+  .gp-no-badge{display:inline-block;background:var(--primary);color:#fff;font-family:monospace;font-size:13px;font-weight:700;padding:4px 14px;border-radius:6px;margin-top:8px;}
+  .gp-section{margin-bottom:16px;}
+  .gp-section-title{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--primary);border-bottom:1px solid var(--primary-light);padding-bottom:5px;margin-bottom:10px;}
+  .gp-row{display:flex;gap:8px;padding:5px 0;border-bottom:1px dashed var(--border);font-size:13px;}
+  .gp-row:last-child{border-bottom:none;}
+  .gp-key{color:var(--text-muted);min-width:130px;flex-shrink:0;}
+  .gp-val{font-weight:600;color:var(--text);}
+  .gp-weight-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;text-align:center;margin:14px 0;}
+  .gp-wbox{border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px;}
+  .gp-wbox .wlabel{font-size:10px;font-weight:700;color:var(--text-muted);text-transform:uppercase;}
+  .gp-wbox .wval{font-size:18px;font-weight:800;color:var(--primary-dark);margin-top:2px;}
+  .gp-wbox.net{background:var(--primary-light);border-color:var(--primary);}
+  .gp-wbox.net .wlabel{color:var(--primary);}
+  .gp-wbox.net .wval{color:var(--primary);}
+  .gp-sig{display:flex;justify-content:space-between;margin-top:24px;padding-top:12px;border-top:1px solid var(--border);}
+  .gp-sig-box{text-align:center;width:38%;}
+  .gp-sig-line{border-top:1px solid var(--text-muted);margin-top:28px;padding-top:6px;font-size:11.5px;color:var(--text-muted);}
+
+  /* ── DRAWER ── */
+  .drawer-overlay{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:200;opacity:0;pointer-events:none;transition:opacity .2s;}
+  .drawer-overlay.open{opacity:1;pointer-events:all;}
+  .drawer{position:fixed;right:0;top:0;bottom:0;width:440px;background:var(--white);z-index:201;display:flex;flex-direction:column;box-shadow:-8px 0 40px rgba(0,0,0,.15);transform:translateX(100%);transition:transform .25s cubic-bezier(.4,0,.2,1);}
+  .drawer-overlay.open .drawer{transform:translateX(0);}
+  .drawer-header{padding:18px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+  .drawer-body{flex:1;overflow-y:auto;padding:20px;}
+  .drawer-footer{padding:14px 20px;border-top:1px solid var(--border);display:flex;gap:10px;}
+
+  /* Vehicle profile in drawer */
+  .ve-profile{display:flex;align-items:flex-start;gap:14px;padding:16px;background:var(--primary-light);border-radius:var(--radius);margin-bottom:20px;}
+  .ve-avatar{width:52px;height:52px;border-radius:12px;background:var(--primary);display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;}
+  .info-section{margin-bottom:20px;}
+  .info-section-title{font-size:12px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:.6px;margin-bottom:12px;display:flex;align-items:center;gap:6px;}
+  .info-row{display:flex;align-items:flex-start;gap:10px;padding:9px 0;border-bottom:1px solid var(--border);font-size:13.5px;}
+  .info-row:last-child{border-bottom:none;}
+  .info-label{color:var(--text-muted);min-width:130px;flex-shrink:0;}
+  .info-value{font-weight:500;color:var(--text);}
+
+  /* Weight summary in drawer */
+  .wt-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:12px 0;}
+  .wt-card{border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px;text-align:center;}
+  .wt-card.net{background:var(--primary-light);border-color:var(--primary);}
+  .wt-card .wc-label{font-size:10px;font-weight:700;text-transform:uppercase;color:var(--text-muted);}
+  .wt-card.net .wc-label{color:var(--primary);}
+  .wt-card .wc-val{font-size:17px;font-weight:800;color:var(--text);margin-top:3px;}
+  .wt-card.net .wc-val{color:var(--primary);}
+
+  /* ── DELETE CONFIRM ── */
+  .confirm-modal{background:var(--white);border-radius:12px;width:100%;max-width:420px;padding:28px;box-shadow:var(--shadow-lg);text-align:center;transform:scale(.94);transition:transform .2s;}
+  .modal-overlay.open .confirm-modal{transform:scale(1);}
+  .confirm-icon{width:56px;height:56px;border-radius:50%;background:var(--danger-light);margin:0 auto 16px;display:flex;align-items:center;justify-content:center;}
+  .confirm-icon svg{width:28px;height:28px;color:var(--danger);}
+  .confirm-title{font-size:17px;font-weight:700;margin-bottom:8px;}
+  .confirm-msg{font-size:13.5px;color:var(--text-muted);margin-bottom:22px;line-height:1.6;}
+  .confirm-btns{display:flex;gap:10px;justify-content:center;}
+
+  /* ── TOAST ── */
+  .toast-container{position:fixed;bottom:24px;right:24px;z-index:999;display:flex;flex-direction:column;gap:8px;}
+  .toast{display:flex;align-items:center;gap:12px;padding:13px 18px;border-radius:var(--radius);background:var(--white);box-shadow:var(--shadow);border:1px solid var(--border);min-width:280px;animation:slideIn .3s ease-out;}
+  @keyframes slideIn{from{transform:translateX(40px);opacity:0}to{transform:none;opacity:1}}
+  .toast.success{border-left:4px solid var(--primary);}
+  .toast.error{border-left:4px solid var(--danger);}
+  .toast.warning{border-left:4px solid var(--accent);}
+  .toast-icon svg{width:18px;height:18px;}
+  .toast.success .toast-icon svg{color:var(--primary);}
+  .toast.error .toast-icon svg{color:var(--danger);}
+  .toast.warning .toast-icon svg{color:var(--accent);}
+  .toast-text{font-size:13.5px;font-weight:500;flex:1;}
+
+  /* ── LOGOUT ── */
+  .logout-overlay{position:fixed;inset:0;background:rgba(0,0,0,.50);z-index:9999;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .22s ease;}
+  .logout-overlay.open{opacity:1;pointer-events:all;}
+  .logout-modal{background:#fff;border-radius:20px;width:100%;max-width:400px;padding:36px 32px 28px;box-shadow:0 24px 60px rgba(0,0,0,.20);transform:scale(.92) translateY(12px);transition:transform .25s cubic-bezier(.34,1.56,.64,1),opacity .22s ease;opacity:0;text-align:center;font-family:'Plus Jakarta Sans',sans-serif;}
+  .logout-overlay.open .logout-modal{transform:scale(1) translateY(0);opacity:1;}
+  .logout-modal-icon{width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,#fee2e2,#fecaca);display:flex;align-items:center;justify-content:center;margin:0 auto 20px;flex-shrink:0;}
+  .logout-modal-icon svg{width:30px;height:30px;color:#dc2626;}
+  .logout-modal h3{font-size:20px;font-weight:700;color:var(--text);margin-bottom:8px;}
+  .logout-modal p{font-size:13.5px;color:var(--text-muted);line-height:1.6;margin-bottom:28px;}
+  .logout-modal-btns{display:flex;gap:10px;}
+  .logout-btn-cancel{flex:1;padding:11px 0;border-radius:10px;border:1.5px solid var(--border);background:#fff;font-size:13.5px;font-weight:600;color:var(--text);cursor:pointer;transition:.16s;font-family:'Plus Jakarta Sans',sans-serif;}
+  .logout-btn-cancel:hover{background:var(--primary-light);border-color:var(--primary);color:var(--primary);}
+  .logout-btn-confirm{flex:1;padding:11px 0;border-radius:10px;border:none;background:#dc2626;color:#fff;font-size:13.5px;font-weight:600;cursor:pointer;transition:.16s;font-family:'Plus Jakarta Sans',sans-serif;display:flex;align-items:center;justify-content:center;gap:7px;}
+  .logout-btn-confirm:hover{background:#b91c1c;}
+  .logout-btn-confirm svg{width:15px;height:15px;}
+
+  @media print{aside,.topbar,.toolbar,.action-btns,.pagination,.toast-container,#addModal,#exitModal,#deleteModal,#viewDrawer{display:none!important;}.main{margin-left:0;padding-top:0;}.card{box-shadow:none;}}
+
+  /* ── COMPLAINT FLOATING BTN ── */
+  #complaintFab {
+    position: fixed; bottom: 28px; right: 28px; z-index: 8000;
+    width: 52px; height: 52px; border-radius: 50%;
+    background: var(--primary); color: #fff; border: none; cursor: pointer;
+    box-shadow: 0 6px 24px rgba(26,107,58,.35);
+    display: flex; align-items: center; justify-content: center;
+    transition: all .2s; font-family: 'Plus Jakarta Sans', sans-serif;
+  }
+  #complaintFab:hover { background: var(--primary-dark); transform: scale(1.1); }
+  #complaintFab svg { width: 22px; height: 22px; }
+  #fabTooltip {
+    position: fixed; bottom: 90px; right: 28px; z-index: 8001;
+    background: var(--text); color: #fff; font-size: 12px; font-weight: 600;
+    padding: 5px 12px; border-radius: 8px; white-space: nowrap;
+    opacity: 0; pointer-events: none; transition: opacity .2s;
+  }
+  #complaintFab:hover + #fabTooltip,
+  #fabTooltip:hover { opacity: 1; }
+
+  /* ── COMPLAINT OVERLAY ── */
+  .cm-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,.48);
+    backdrop-filter: blur(3px); z-index: 9000;
+    display: flex; align-items: center; justify-content: center; padding: 20px;
+    opacity: 0; pointer-events: none; transition: opacity .22s;
+  }
+  .cm-overlay.open { opacity: 1; pointer-events: all; }
+  .cm-box {
+    background: #fff; border-radius: 18px; width: 100%; max-width: 540px;
+    max-height: 92vh; display: flex; flex-direction: column;
+    box-shadow: 0 24px 60px rgba(0,0,0,.20);
+    transform: scale(.94) translateY(10px);
+    transition: transform .26s cubic-bezier(.34,1.56,.64,1), opacity .22s;
+    opacity: 0;
+  }
+  .cm-overlay.open .cm-box { transform: scale(1) translateY(0); opacity: 1; }
+  .cm-head {
+    padding: 18px 22px 16px; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .cm-head-left { display: flex; align-items: center; gap: 11px; }
+  .cm-head-icon {
+    width: 36px; height: 36px; border-radius: 10px;
+    background: var(--primary-light); display: flex; align-items: center; justify-content: center;
+  }
+  .cm-head-icon svg { width: 18px; height: 18px; color: var(--primary); }
+  .cm-head-title { font-size: 15px; font-weight: 700; color: var(--text); }
+  .cm-head-sub { font-size: 11.5px; color: var(--text-muted); margin-top: 1px; }
+  .cm-close {
+    width: 30px; height: 30px; border-radius: 50%; border: none;
+    background: var(--bg); cursor: pointer; display: flex; align-items: center; justify-content: center;
+    transition: background .15s;
+  }
+  .cm-close:hover { background: var(--danger-light); }
+  .cm-close svg { width: 14px; height: 14px; color: var(--text-muted); }
+  .cm-body { padding: 20px 22px; overflow-y: auto; flex: 1; }
+  .cm-foot {
+    padding: 14px 22px; border-top: 1px solid var(--border);
+    display: flex; justify-content: flex-end; gap: 10px;
+  }
+  .cm-btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 9px 18px; border-radius: 9px;
+    font-size: 13px; font-weight: 600; cursor: pointer;
+    border: none; transition: all .16s;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+  }
+  .cm-btn svg { width: 14px; height: 14px; }
+  .cm-btn-cancel { background: var(--bg); color: var(--text); border: 1px solid var(--border); }
+  .cm-btn-cancel:hover { background: var(--border); }
+  .cm-btn-submit { background: var(--primary); color: #fff; box-shadow: 0 4px 14px rgba(26,107,58,.22); }
+  .cm-btn-submit:hover { background: var(--primary-dark); }
+  .cm-fg { display: flex; flex-direction: column; gap: 5px; margin-bottom: 14px; }
+  .cm-label { font-size: 12px; font-weight: 600; color: var(--text-muted); }
+  .cm-label .req { color: var(--danger); }
+  .cm-input, .cm-select, .cm-textarea {
+    padding: 9px 12px; border: 1.5px solid var(--border); border-radius: 9px;
+    font-size: 13.5px; outline: none; transition: all .15s;
+    background: #fff; color: var(--text); font-family: 'Plus Jakarta Sans', sans-serif; width: 100%;
+  }
+  .cm-input:focus, .cm-select:focus, .cm-textarea:focus {
+    border-color: var(--primary); box-shadow: 0 0 0 3px rgba(26,107,58,.10);
+  }
+  .cm-input.err, .cm-select.err, .cm-textarea.err { border-color: var(--danger); }
+  .cm-textarea { resize: vertical; min-height: 90px; }
+  .cm-err { font-size: 11.5px; color: var(--danger); display: none; margin-top: 3px; }
+  .cm-err.show { display: block; }
+  .cm-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .cm-full { grid-column: 1 / -1; }
+  .cm-priority-row { display: flex; gap: 8px; }
+  .cm-prio {
+    flex: 1; display: flex; align-items: center; gap: 6px;
+    padding: 8px 12px; border-radius: 9px; border: 1.5px solid var(--border);
+    cursor: pointer; font-size: 12.5px; font-weight: 500; transition: all .15s;
+  }
+  .cm-prio.sel { border-color: var(--primary); background: var(--primary-light); }
+  .cm-prio.sel-red { border-color: var(--danger); background: var(--danger-light); }
+  .cm-char { font-size: 11px; color: var(--text-muted); text-align: right; }
+
+  /* success */
+  .cm-success { text-align: center; padding: 10px 0 4px; }
+  .cm-success-ring {
+    width: 72px; height: 72px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--primary), #4C7A52);
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 18px; box-shadow: 0 10px 30px rgba(26,107,58,.28);
+  }
+  @keyframes cmPop { 0%{transform:scale(.4);opacity:0} 70%{transform:scale(1.08)} 100%{transform:scale(1);opacity:1} }
+  .cm-success-ring { animation: cmPop .45s cubic-bezier(.34,1.56,.64,1); }
+  .cm-success-ring svg { width: 32px; height: 32px; color: #fff; }
+  .cm-ticket-box {
+    background: var(--primary-light); border-radius: 10px;
+    padding: 14px 16px; text-align: left; margin: 16px 0;
+  }
+  .cm-ticket-row { display: flex; justify-content: space-between; font-size: 12.5px; padding: 4px 0; }
+  .cm-ticket-label { color: var(--text-muted); }
+  .cm-ticket-val { font-weight: 600; color: var(--text); }
+
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════ SIDEBAR ══════════════════════ -->
+<aside style="width:300px;flex-shrink:0;display:flex;flex-direction:column;height:100vh;position:fixed;top:0;left:0;background:#1F3A2C;box-shadow:4px 0 20px rgba(0,0,0,.18);z-index:100;">
+
+  <!-- Brand -->
+  <div style="padding:28px 24px 20px;border-bottom:1px solid rgba(255,255,255,.1)">
+    <div style="display:flex;align-items:center;gap:12px">
+      <div style="width:44px;height:44px;border-radius:16px;overflow:hidden;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.15);flex-shrink:0;">
+        <img src="logo.png" alt="Logo" style="width:44px;height:44px;object-fit:cover;" onerror="this.style.display='none';document.getElementById('ve-logo-fb').style.display='flex';">
+        <span id="ve-logo-fb" style="display:none;width:100%;height:100%;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:15px;font-family:'Plus Jakarta Sans',sans-serif">SF</span>
+      </div>
+      <div>
+        <p style="font-family:'Fraunces',serif;font-size:16px;font-weight:600;color:#fff;line-height:1.2">Soha Food <span style="color:#F0CE89">Industries</span></p>
+        <p style="font-size:11px;color:rgba(255,255,255,.5);margin-top:2px;letter-spacing:.03em">Rice Mill Management</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mill switcher -->
+  <div style="padding:12px 16px;border-bottom:1px solid rgba(255,255,255,.08)">
+    <div class="loc-dropdown" id="veLocDropdown">
+      <div class="loc-trigger" onclick="toggleVeLocDD()">
+        <div class="loc-trigger-left"><span class="loc-trigger-dot"></span><span class="loc-trigger-name" id="veLocName">Head Office</span></div>
+        <svg class="loc-trigger-chevron" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+      </div>
+      <div class="loc-menu" id="veLocMenu">
+        <div class="loc-option selected" onclick="selectVeLoc(this,'Head Office')"><span class="opt-dot"></span>Head Office<svg class="opt-check" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg></div>
+        <div class="loc-option" onclick="selectVeLoc(this,'Soha Auto Unit 1')"><span class="opt-dot"></span>Soha Auto Unit 1<svg class="opt-check" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg></div>
+        <div class="loc-option" onclick="selectVeLoc(this,'Soha Auto Unit 2')"><span class="opt-dot"></span>Soha Auto Unit 2<svg class="opt-check" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg></div>
+        <div class="loc-option" onclick="selectVeLoc(this,'Vai Vai Auto')"><span class="opt-dot"></span>Vai Vai Auto<svg class="opt-check" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Nav -->
+  <nav style="flex:1;overflow-y:auto;padding:16px 0;" id="ve-nav-scroll">
+    <a href="dashboard.html" class="menu-item"><i data-lucide="layout-dashboard"></i> Dashboard</a>
+
+    <p class="menu-group-title" style="padding:20px 18px 4px">Contacts</p>
+    <a href="customer-module.html" class="menu-item"><i data-lucide="users"></i> Customers <span class="badge">248</span></a>
+    <a href="suppliers.html" class="menu-item"><i data-lucide="truck"></i> Suppliers</a>
+    <a href="contact-groups.html" class="menu-item"><i data-lucide="folder-tree"></i> Contact Groups</a>
+
+    <p class="menu-group-title" style="padding:20px 18px 4px">Inventory</p>
+    <a href="item-categories.html" class="menu-item"><i data-lucide="tags"></i> Item Categories</a>
+    <a href="items-module.html" class="menu-item"><i data-lucide="package"></i> Items</a>
+    <a href="units-module.html" class="menu-item"><i data-lucide="ruler"></i> Units</a>
+    <a href="godowns-module.html" class="menu-item"><i data-lucide="warehouse"></i> Godowns</a>
+    <a href="stock-transfer.html" class="menu-item"><i data-lucide="arrow-left-right"></i> Stock Transfer</a>
+    <a href="damage-entry.html" class="menu-item"><i data-lucide="alert-triangle"></i> Damage Entry</a>
+    <a href="stock-adjustment.html" class="menu-item"><i data-lucide="sliders-horizontal"></i> Stock Adjustment</a>
+
+    <p class="menu-group-title" style="padding:20px 18px 4px">Transactions</p>
+    <a href="purchase-module.html" class="menu-item"><i data-lucide="shopping-cart"></i> Purchase</a>
+    <a href="purchase-return.html" class="menu-item"><i data-lucide="undo-2"></i> Purchase Return</a>
+    <a href="sales-module.html" class="menu-item"><i data-lucide="receipt"></i> Sales</a>
+    <a href="sales-orders-module.html" class="menu-item"><i data-lucide="clipboard-list"></i> Sales Orders</a>
+    <a href="sales-return.html" class="menu-item"><i data-lucide="corner-up-left"></i> Sales Return</a>
+    <a href="pos-module.html" class="menu-item"><i data-lucide="store"></i> POS</a>
+    <a href="payments-received-module.html" class="menu-item"><i data-lucide="arrow-down-circle"></i> Payments Received</a>
+    <a href="payments-sent.html" class="menu-item"><i data-lucide="arrow-up-circle"></i> Payments Sent</a>
+    <a href="contra-entry.html" class="menu-item"><i data-lucide="repeat"></i> Contra Entry</a>
+    <a href="journal-entry.html" class="menu-item"><i data-lucide="book-open"></i> Journal Entry</a>
+
+    <p class="menu-group-title" style="padding:20px 18px 4px">Production</p>
+    <a href="working-orders.html" class="menu-item"><i data-lucide="settings-2"></i> Working Orders</a>
+    <a href="finished-product.html" class="menu-item"><i data-lucide="package-check"></i> Finished Products</a>
+    <a href="production-report.html" class="menu-item"><i data-lucide="bar-chart-3"></i> Production Report</a>
+
+    <p class="menu-group-title" style="padding:20px 18px 4px">Rent Milling</p>
+    <a href="rent-purchase.html" class="menu-item"><i data-lucide="log-in"></i> Rent Purchase</a>
+    <a href="rent-sale.html" class="menu-item"><i data-lucide="log-out"></i> Rent Sale</a>
+    <a href="rent-adjustment.html" class="menu-item"><i data-lucide="sliders-horizontal"></i> Rent Adjustment</a>
+    <a href="rent-voucher.html" class="menu-item"><i data-lucide="file-text"></i> Rent Voucher</a>
+    <a href="rent-report.html" class="menu-item"><i data-lucide="bar-chart-2"></i> Rent Report</a>
+
+    <p class="menu-group-title" style="padding:20px 18px 4px">Spare Parts</p>
+    <a href="parts-catalog-module.html" class="menu-item"><i data-lucide="wrench"></i> Parts Catalog</a>
+    <a href="issue-purchase.html" class="menu-item"><i data-lucide="package-plus"></i> Issue / Purchase</a>
+    <a href="maintenance-log.html" class="menu-item"><i data-lucide="wrench"></i> Maintenance Log</a>
+
+    <p class="menu-group-title" style="padding:20px 18px 4px;display:flex;align-items:center">Gate Pass <span class="new-pill-sb">NEW</span></p>
+    <a href="vehicle-entry.html" class="menu-item active-item"><i data-lucide="truck"></i> Vehicle Entry</a>
+    <a href="vehicle-exit.html" class="menu-item"><i data-lucide="log-out"></i> Vehicle Exit</a>
+    <a href="weighbridge.html" class="menu-item"><i data-lucide="scale"></i> Weighbridge</a>
+    <a href="gate-pass-history.html" class="menu-item"><i data-lucide="history"></i> Gate Pass History</a>
+
+    <p class="menu-group-title" style="padding:20px 18px 4px;display:flex;align-items:center">Attendance <span class="new-pill-sb">NEW</span></p>
+    <a href="device-sync.html" class="menu-item"><i data-lucide="fingerprint"></i> Device Sync</a>
+    <a href="daily-attendance-module.html" class="menu-item"><i data-lucide="calendar-check"></i> Daily Attendance</a>
+    <a href="roster.html" class="menu-item"><i data-lucide="calendar-days"></i> Roster</a>
+    <a href="timesheet.html" class="menu-item"><i data-lucide="clock"></i> Timesheet</a>
+
+    <p class="menu-group-title" style="padding:20px 18px 4px">Payroll &amp; HR</p>
+    <a href="departments.html" class="menu-item"><i data-lucide="building-2"></i> Departments</a>
+    <a href="designations.html" class="menu-item"><i data-lucide="id-card"></i> Designations</a>
+    <a href="shifts.html" class="menu-item"><i data-lucide="sun"></i> Shifts</a>
+    <a href="employees.html" class="menu-item"><i data-lucide="user-round"></i> Employees</a>
+    <a href="advance-bonus.html" class="menu-item"><i data-lucide="hand-coins"></i> Advance &amp; Bonus</a>
+    <a href="salary-generation-module.html" class="menu-item"><i data-lucide="wallet"></i> Salary Generation</a>
+    <a href="labour-bills.html" class="menu-item"><i data-lucide="hard-hat"></i> Labour Bills</a>
+
+    <p class="menu-group-title" style="padding:20px 18px 4px">Accounts</p>
+    <a href="chart-of-accounts.html" class="menu-item"><i data-lucide="layers"></i> Chart of Accounts</a>
+    <a href="ledgers.html" class="menu-item"><i data-lucide="book"></i> Ledgers</a>
+    <a href="daybook-module.html" class="menu-item"><i data-lucide="calendar"></i> Day Book</a>
+    <a href="trial-balance.html" class="menu-item"><i data-lucide="scale-3d"></i> Trial Balance</a>
+    <a href="detail-trial-balance.html" class="menu-item"><i data-lucide="file-spreadsheet"></i> Detail Trial Balance</a>
+    <a href="balance-sheet.html" class="menu-item"><i data-lucide="landmark"></i> Balance Sheet</a>
+    <a href="profit-loss-module.html" class="menu-item"><i data-lucide="trending-up"></i> Profit &amp; Loss</a>
+
+    <p class="menu-group-title" style="padding:20px 18px 4px">Reports</p>
+    <a href="stock-report-module.html" class="menu-item"><i data-lucide="boxes"></i> Stock Report</a>
+    <a href="sales-purchase-module.html" class="menu-item"><i data-lucide="line-chart"></i> Sales &amp; Purchase</a>
+    <a href="payroll-report.html" class="menu-item"><i data-lucide="file-bar-chart"></i> Payroll Report</a>
+
+    <p class="menu-group-title" style="padding:20px 18px 4px">Communication</p>
+    <a href="sms-settings.html" class="menu-item"><i data-lucide="message-square"></i> SMS Settings</a>
+    <a href="notifications-module.html" class="menu-item"><i data-lucide="bell"></i> Notifications <span class="badge">12</span></a>
+    <a href="complaint-module.html" class="menu-item"><i data-lucide="ticket"></i> Complaints / Support <span class="badge" id="sidebarOpenCount">3</span></a>
+
+    <p class="menu-group-title" style="padding:20px 18px 4px">Administration</p>
+    <a href="users-roles.html" class="menu-item"><i data-lucide="shield-check"></i> Users &amp; Roles</a>
+    <a href="mills-branches.html" class="menu-item"><i data-lucide="map-pin"></i> Mills &amp; Branches</a>
+    <a href="activity-log.html" class="menu-item"><i data-lucide="activity"></i> Activity Log</a>
+    <a href="system-settings.html" class="menu-item"><i data-lucide="settings"></i> System Settings</a>
+
+    <div style="height:24px"></div>
+  </nav>
+
+  <div class="sidebar-user">
+    <div class="sidebar-user-avatar">SF</div>
+    <div><div class="sidebar-user-name">Soha Food Industries</div><div class="sidebar-user-role">Super Admin</div></div>
+    <div class="sidebar-user-logout" onclick="openLogoutModal()">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+    </div>
+  </div>
+  <div class="sidebar-copyright">
+    <p>Developed by <span class="dev-name">Tanjim Patwary</span><br>
+    Software Version <strong style="color:rgba(255,255,255,.45)">1.0.0</strong> &nbsp;·&nbsp; &copy; <span id="ve-copy-year"></span> All rights reserved</p>
+  </div>
+</aside>
+
+<!-- ══════════════════════ TOPBAR ══════════════════════ -->
+<header class="topbar">
+  <nav class="topbar-breadcrumb">
+    <span>Gate Pass</span><span>›</span><span class="current">Vehicle Entry</span>
+  </nav>
+  <div class="topbar-quick">
+    <button class="btn-quick" onclick="exportData()">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" style="width:14px;height:14px"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+      Export Excel
+    </button>
+    <button class="btn-quick" onclick="printTable()">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" style="width:14px;height:14px"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+      Print
+    </button>
+    <button class="btn-quick green" onclick="openAddModal()">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" style="width:14px;height:14px"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+      New Vehicle Entry
+    </button>
+  </div>
+  <div class="topbar-user">
+    <div class="avatar">SA</div>
+    <div style="display:flex;flex-direction:column">
+      <span style="font-size:13px;font-weight:600">Super Admin</span>
+      <span style="font-size:11px;color:var(--text-muted)">Soha Auto Mill</span>
+    </div>
+  </div>
+</header>
+
+<!-- ══════════════════════ MAIN ══════════════════════ -->
+<main class="main">
+  <div class="page-body">
+
+    <!-- Stats -->
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-icon green">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/></svg>
+        </div>
+        <div><div class="stat-val" id="stat-today">0</div><div class="stat-lbl">Entries Today</div></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon amber">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        </div>
+        <div><div class="stat-val" id="stat-inside">0</div><div class="stat-lbl">Currently Inside</div></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon blue">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 6l3 1m0 0l-3 9a5.002 5.002 0 006.001 0M6 7l3 9M6 7l6-2m6 2l3-1m-3 1l-3 9a5.002 5.002 0 006.001 0M18 7l3 9m-3-9l-6-2m0-2v2m0 16V5m0 16H9m3 0h3"/></svg>
+        </div>
+        <div><div class="stat-val" id="stat-net-wt">0 T</div><div class="stat-lbl">Net Weight (Today)</div></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon purple">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        </div>
+        <div><div class="stat-val" id="stat-total">0</div><div class="stat-lbl">Total This Month</div></div>
+      </div>
+    </div>
+
+    <!-- Toolbar -->
+    <div class="toolbar">
+      <div class="search-box">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+        <input type="text" id="searchInput" placeholder="Search by GP no, vehicle no, driver, sender..." oninput="filterTable()">
+      </div>
+      <div class="filter-group">
+        <select id="purposeFilter" onchange="filterTable()">
+          <option value="">All Purposes</option>
+          <option value="Purchase">Purchase (Paddy In)</option>
+          <option value="Sales">Sales (Rice Out)</option>
+          <option value="Spare Parts">Spare Parts</option>
+          <option value="Rent">Rent Milling</option>
+          <option value="Other">Other</option>
+        </select>
+        <select id="statusFilter" onchange="filterTable()">
+          <option value="">All Status</option>
+          <option value="Inside">Inside</option>
+          <option value="Exited">Exited</option>
+          <option value="Pending">Pending</option>
+        </select>
+        <select id="millFilter" onchange="filterTable()">
+          <option value="">All Mills</option>
+          <option value="Soha Auto Unit 2">Soha Auto Unit 2</option>
+          <option value="Vai Vai Auto">Vai Vai Auto</option>
+          <option value="Soha Auto Unit 1">Soha Auto Unit 1</option>
+        </select>
+        <input type="date" id="dateFilter" onchange="filterTable()" style="padding:8px 10px;border:1px solid var(--border);border-radius:var(--radius-sm);font-size:13px;outline:none;background:var(--bg);font-family:'Plus Jakarta Sans',sans-serif;" title="Filter by date">
+      </div>
+      <button class="btn btn-outline" onclick="resetFilters()">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+        Reset
+      </button>
+      <div id="bulkActions" style="display:none;align-items:center;gap:8px">
+        <span id="selectedCount" style="font-size:13px;color:var(--text-muted)"></span>
+        <button class="btn btn-danger btn-sm" onclick="bulkDelete()">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+          Delete Selected
+        </button>
+      </div>
+    </div>
+
+    <!-- Table -->
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">Vehicle Entry — Gate Pass List</div>
+          <div class="card-meta" id="tableCount">Loading...</div>
+        </div>
+        <div style="display:flex;gap:8px">
+          <button class="btn btn-outline btn-sm" onclick="printTable()">
+            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+            Print
+          </button>
+          <button class="btn btn-outline btn-sm" onclick="exportData()">
+            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+            Excel
+          </button>
+        </div>
+      </div>
+
+      <table>
+        <thead>
+          <tr>
+            <th style="width:36px"><input type="checkbox" id="checkAll" onchange="toggleAll(this)"></th>
+            <th onclick="sortTable('entryDate')" style="cursor:pointer">Date &amp; Time ↕</th>
+            <th>Gate Pass No.</th>
+            <th onclick="sortTable('vehicleNo')" style="cursor:pointer">Vehicle No. ↕</th>
+            <th>Driver / Sender</th>
+            <th>Purpose</th>
+            <th>Goods</th>
+            <th>Gross Wt.</th>
+            <th>Net Wt.</th>
+            <th>Mill</th>
+            <th>Status</th>
+            <th style="width:130px">Actions</th>
+          </tr>
+        </thead>
+        <tbody id="tableBody"></tbody>
+      </table>
+
+      <div class="pagination">
+        <div class="pagination-info" id="pageInfo">—</div>
+        <div class="pagination-btns" id="paginationBtns"></div>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+
+<!-- ══════ ENTRY MODAL (Add / Edit) ══════ -->
+<div class="modal-overlay" id="addModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="modalTitle">New Vehicle Entry</div>
+      <button class="modal-close" onclick="closeModal('addModal')">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+
+        <!-- Gate Pass Info -->
+        <div class="form-section-title">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 5v2m0 4v2m0 4v2M5 5a2 2 0 00-2 2v3a2 2 0 110 4v3a2 2 0 002 2h14a2 2 0 002-2v-3a2 2 0 110-4V7a2 2 0 00-2-2H5z"/></svg>
+          Gate Pass Information
+        </div>
+
+        <div class="form-group">
+          <label>Gate Pass No.</label>
+          <input type="text" class="form-control" id="f_gpno" placeholder="Auto-generated" style="background:#f1f5f9;color:#64748b;cursor:not-allowed" readonly>
+          <span class="form-hint">Format: GP-MILL1-2026-001</span>
+        </div>
+        <div class="form-group">
+          <label>Entry Date &amp; Time <span class="req">*</span></label>
+          <input type="datetime-local" class="form-control" id="f_entry_dt">
+          <span class="form-error" id="e_entry_dt" style="display:none">Required</span>
+        </div>
+        <div class="form-group">
+          <label>Mill / Gate <span class="req">*</span></label>
+          <select class="form-control" id="f_mill">
+            <option value="">Select Mill</option>
+            <option value="Soha Auto">Soha Auto Rice Mill</option>
+            <option value="Vai Vai">Vai Vai Auto</option>
+            <option value="Dinajpur">Dinajpur Ind.</option>
+            <option value="Soha Atob">Soha Auto Atob Unit</option>
+          </select>
+          <span class="form-error" id="e_mill" style="display:none">Required</span>
+        </div>
+        <div class="form-group">
+          <label>Purpose / Type <span class="req">*</span></label>
+          <select class="form-control" id="f_purpose">
+            <option value="">Select Purpose</option>
+            <option value="Purchase">Purchase — Paddy / Goods In</option>
+            <option value="Sales">Sales — Rice / Goods Out</option>
+            <option value="Spare Parts">Spare Parts Delivery</option>
+            <option value="Rent">Rent Milling</option>
+            <option value="Other">Other</option>
+          </select>
+          <span class="form-error" id="e_purpose" style="display:none">Required</span>
+        </div>
+
+        <!-- Vehicle Info -->
+        <div class="form-section-title">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 17a5 5 0 01-.916-9.916 5.002 5.002 0 019.832 0A5 5 0 0116 17H8zm0 0v2h8v-2"/></svg>
+          Vehicle &amp; Driver Details
+        </div>
+
+        <div class="form-group">
+          <label>Vehicle / Truck No. <span class="req">*</span></label>
+          <input type="text" class="form-control" id="f_vehicle_no" placeholder="e.g. DHAKA-METRO-GA-1234" style="text-transform:uppercase">
+          <span class="form-error" id="e_vehicle_no" style="display:none">Required</span>
+        </div>
+        <div class="form-group">
+          <label>Vehicle Type</label>
+          <select class="form-control" id="f_vehicle_type">
+            <option value="">Select Type</option>
+            <option value="Truck">Truck (ট্রাক)</option>
+            <option value="Pickup">Pickup (পিকআপ)</option>
+            <option value="Van">Van (ভ্যান)</option>
+            <option value="Tempo">Tempo (টেম্পো)</option>
+            <option value="Boat">Boat / Nouka (নৌকা)</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Driver Name <span class="req">*</span></label>
+          <input type="text" class="form-control" id="f_driver" placeholder="Driver full name">
+          <span class="form-error" id="e_driver" style="display:none">Required</span>
+        </div>
+        <div class="form-group">
+          <label>Driver Mobile</label>
+          <input type="tel" class="form-control" id="f_driver_mobile" placeholder="01XXXXXXXXX">
+        </div>
+        <div class="form-group">
+          <label>Sender / Supplier Name</label>
+          <input type="text" class="form-control" id="f_sender" placeholder="Party name (supplier or customer)">
+        </div>
+        <div class="form-group">
+          <label>Sender Phone</label>
+          <input type="tel" class="form-control" id="f_sender_mobile" placeholder="01XXXXXXXXX">
+        </div>
+
+        <!-- Goods Info -->
+        <div class="form-section-title">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10"/></svg>
+          Goods &amp; Weight Details
+        </div>
+
+        <div class="form-group">
+          <label>Goods / Item Name <span class="req">*</span></label>
+          <select class="form-control" id="f_goods">
+            <option value="">Select Goods</option>
+            <option value="Miniket Paddy">Miniket Paddy</option>
+            <option value="Nazirshail Paddy">Nazirshail Paddy</option>
+            <option value="BR-28 Paddy">BR-28 Paddy</option>
+            <option value="Chinigura Paddy">Chinigura Paddy</option>
+            <option value="Miniket Rice">Miniket Rice</option>
+            <option value="Nazirshail Rice">Nazirshail Rice</option>
+            <option value="Rice Bran">Rice Bran</option>
+            <option value="Husk">Husk</option>
+            <option value="Woven Bag">Woven Bags</option>
+            <option value="Spare Parts">Spare Parts / Misc</option>
+            <option value="Other">Other</option>
+          </select>
+          <span class="form-error" id="e_goods" style="display:none">Required</span>
+        </div>
+        <div class="form-group">
+          <label>Quantity (Bags / Units)</label>
+          <div class="input-group">
+            <input type="number" class="form-control" id="f_qty" placeholder="0" min="0">
+            <select class="form-control" id="f_qty_unit" style="width:90px">
+              <option>Bags</option><option>Pcs</option><option>Tons</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Gross Weight (Tare + Net) <span class="req">*</span></label>
+          <div class="input-group">
+            <input type="number" class="form-control" id="f_gross" placeholder="0.00" min="0" step="0.01" oninput="calcNet()">
+            <span class="unit-tag">kg</span>
+          </div>
+          <span class="form-error" id="e_gross" style="display:none">Required</span>
+        </div>
+        <div class="form-group">
+          <label>Tare Weight (Empty Vehicle)</label>
+          <div class="input-group">
+            <input type="number" class="form-control" id="f_tare" placeholder="0.00" min="0" step="0.01" oninput="calcNet()">
+            <span class="unit-tag">kg</span>
+          </div>
+        </div>
+        <div class="net-weight-box">
+          <div>
+            <div class="nw-label">Net Weight (Gross − Tare)</div>
+            <div style="font-size:12px;color:var(--primary);margin-top:2px">Auto-calculated from weighbridge</div>
+          </div>
+          <div class="nw-val" id="f_net_display">0.00 kg</div>
+        </div>
+
+        <!-- Reference & Auth -->
+        <div class="form-section-title">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+          Reference &amp; Authorization
+        </div>
+
+        <div class="form-group">
+          <label>Purchase / Sales Ref. No.</label>
+          <input type="text" class="form-control" id="f_ref" placeholder="e.g. PUR-SA-0421 or INV-0019">
+          <span class="form-hint">Link to transaction (optional)</span>
+        </div>
+        <div class="form-group">
+          <label>Authorized By</label>
+          <input type="text" class="form-control" id="f_auth_by" placeholder="Gate officer / Manager name">
+        </div>
+        <div class="form-group full">
+          <label>Remarks</label>
+          <textarea class="form-control" id="f_remarks" rows="2" placeholder="Any notes about this vehicle entry..."></textarea>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('addModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveEntry()">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" style="width:15px;height:15px"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+        <span id="saveBtnText">Save &amp; Generate Gate Pass</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+
+<!-- ══════ EXIT MODAL ══════ -->
+<div class="modal-overlay" id="exitModal">
+  <div class="modal" style="max-width:520px">
+    <div class="modal-header">
+      <div class="modal-title">Record Vehicle Exit</div>
+      <button class="modal-close" onclick="closeModal('exitModal')">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group full">
+          <div style="background:var(--bg);border-radius:var(--radius-sm);padding:12px 14px;border:1px solid var(--border);font-size:13.5px">
+            <span style="font-weight:600;color:var(--primary)" id="exit_gpno">GP-MILL1-2026-001</span>
+            &nbsp;·&nbsp; <span id="exit_vehicle"></span> &nbsp;·&nbsp; <span id="exit_goods"></span>
+          </div>
+        </div>
+
+        <div class="form-section-title">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7"/></svg>
+          Exit Details
+        </div>
+
+        <div class="form-group">
+          <label>Exit Date &amp; Time <span class="req">*</span></label>
+          <input type="datetime-local" class="form-control" id="ex_exit_dt">
+        </div>
+        <div class="form-group">
+          <label>Tare Weight (Empty) <span class="req">*</span></label>
+          <div class="input-group">
+            <input type="number" class="form-control" id="ex_tare" placeholder="0.00" min="0" step="0.01" oninput="calcExitNet()">
+            <span class="unit-tag">kg</span>
+          </div>
+        </div>
+        <div class="net-weight-box">
+          <div>
+            <div class="nw-label">Net Weight (Gross − Tare)</div>
+          </div>
+          <div class="nw-val" id="ex_net_display">—</div>
+        </div>
+        <div class="form-group">
+          <label>Authorized By</label>
+          <input type="text" class="form-control" id="ex_auth_by" placeholder="Gate officer name">
+        </div>
+        <div class="form-group full">
+          <label>Exit Remarks</label>
+          <textarea class="form-control" id="ex_remarks" rows="2" placeholder="Any notes on exit..."></textarea>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('exitModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveExit()">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" style="width:15px;height:15px"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7"/></svg>
+        Record Exit
+      </button>
+    </div>
+  </div>
+</div>
+
+
+<!-- ══════ GATE PASS PRINT MODAL ══════ -->
+<div class="modal-overlay" id="printModal">
+  <div class="gp-print-modal">
+    <div class="modal-header">
+      <div class="modal-title">Gate Pass — Print Preview</div>
+      <button class="modal-close" onclick="closeModal('printModal')">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="gp-print-body" id="gpPrintBody"></div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('printModal')">Close</button>
+      <button class="btn btn-primary" onclick="doPrint()">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" style="width:15px;height:15px"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+        Print Gate Pass
+      </button>
+    </div>
+  </div>
+</div>
+
+
+<!-- ══════ VIEW DRAWER ══════ -->
+<div class="drawer-overlay" id="viewDrawer">
+  <div class="drawer">
+    <div class="drawer-header">
+      <div class="modal-title">Gate Pass Details</div>
+      <button class="modal-close" onclick="closeDrawer()">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="drawer-body" id="drawerContent"></div>
+    <div class="drawer-footer">
+      <button class="btn btn-outline" onclick="closeDrawer()">Close</button>
+      <button class="btn btn-outline" id="exitFromDrawer" style="color:var(--purple);border-color:var(--purple)">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" style="width:14px;height:14px"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7"/></svg>
+        Record Exit
+      </button>
+      <button class="btn btn-primary" id="printFromDrawer">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" style="width:14px;height:14px"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+        Print Pass
+      </button>
+    </div>
+  </div>
+</div>
+
+
+<!-- ══════ DELETE CONFIRM ══════ -->
+<div class="modal-overlay" id="deleteModal">
+  <div class="confirm-modal">
+    <div class="confirm-icon">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+    </div>
+    <div class="confirm-title">Delete Gate Pass?</div>
+    <div class="confirm-msg" id="deleteMsg">This gate pass record will be permanently deleted.</div>
+    <div class="confirm-btns">
+      <button class="btn btn-outline" onclick="closeModal('deleteModal')">Cancel</button>
+      <button class="btn btn-danger" onclick="confirmDelete()">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" style="width:14px;height:14px"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+        Yes, Delete
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast-container" id="toastContainer"></div>
+
+<script>
+// ─── Sample Data ──────────────────────────────────────────────────
+const today = new Date().toISOString().split('T')[0];
+const now   = new Date().toISOString().slice(0,16);
+
+let gateEntries = [
+  { id:'GP-SA1-2026-001', entryDate:'2026-06-13', entryTime:'06:42', mill:'Soha Auto Unit 1', vehicleNo:'DINAJPUR-NA-1122', vehicleType:'Truck', driver:'Md. Jahangir', driverMobile:'01711-334455', sender:'Karim Trading House', senderMobile:'01811-223344', purpose:'Purchase', goods:'Miniket Paddy', qty:120, qtyUnit:'Bags', gross:7240, tare:4180, net:3060, ref:'PUR-SA-0421', authBy:'Md. Rahim (Gate)', remarks:'', status:'Inside', exitTime:'', exitTare:0, exitNet:0, exitAuth:'', exitRemarks:'' },
+  { id:'GP-SA1-2026-002', entryDate:'2026-06-13', entryTime:'07:15', mill:'Soha Auto Unit 2', vehicleNo:'BOGURA-GA-5544', vehicleType:'Truck', driver:'Abdul Karim', driverMobile:'01612-556677', sender:'Rahman Agro Firm', senderMobile:'01812-345678', purpose:'Purchase', goods:'Nazirshail Paddy', qty:200, qtyUnit:'Bags', gross:11500, tare:4850, net:6650, ref:'PUR-SA-0422', authBy:'Md. Rahim (Gate)', remarks:'High quality paddy', status:'Exited', exitTime:'11:30', exitTare:4850, exitNet:6650, exitAuth:'Md. Rahim', exitRemarks:'' },
+  { id:'GP-VV1-2026-001', entryDate:'2026-06-13', entryTime:'08:00', mill:'Vai Vai Auto', vehicleNo:'DINAJPUR-NA-7788', vehicleType:'Truck', driver:'Md. Habib', driverMobile:'01911-998877', sender:'Akter Rice Depot', senderMobile:'01612-890123', purpose:'Sales', goods:'Miniket Rice', qty:150, qtyUnit:'Bags', gross:8100, tare:4200, net:3900, ref:'INV-VV-0031', authBy:'Md. Karim (Gate)', remarks:'', status:'Inside', exitTime:'', exitTare:0, exitNet:0, exitAuth:'', exitRemarks:'' },
+  { id:'GP-SA1-2026-003', entryDate:'2026-06-13', entryTime:'09:30', mill:'Soha Auto Unit 1', vehicleNo:'DHAKA-METRO-GA-4321', vehicleType:'Pickup', driver:'Sumon Ahmed', driverMobile:'01511-112233', sender:'Hasan Packaging Ltd.', senderMobile:'01911-456789', purpose:'Spare Parts', goods:'Woven Bag', qty:1000, qtyUnit:'Pcs', gross:1820, tare:1200, net:620, ref:'PUR-SA-0423', authBy:'Md. Rahim (Gate)', remarks:'Woven bags delivery', status:'Exited', exitTime:'10:15', exitTare:1200, exitNet:620, exitAuth:'Md. Rahim', exitRemarks:'' },
+  { id:'GP-DI1-2026-001', entryDate:'2026-06-12', entryTime:'07:00', mill:'Soha Auto Unit 2', vehicleNo:'DINAJPUR-GHA-9921', vehicleType:'Truck', driver:'Md. Ripon', driverMobile:'01722-445566', sender:'Chowdhury Agro', senderMobile:'01311-901234', purpose:'Purchase', goods:'BR-28 Paddy', qty:180, qtyUnit:'Bags', gross:10450, tare:4620, net:5830, ref:'PUR-DI-0081', authBy:'Md. Belal (Gate)', remarks:'', status:'Exited', exitTime:'12:45', exitTare:4620, exitNet:5830, exitAuth:'Md. Belal', exitRemarks:'' },
+  { id:'GP-SA1-2026-004', entryDate:'2026-06-12', entryTime:'10:00', mill:'Soha Auto Unit 1', vehicleNo:'RANGPUR-NA-3344', vehicleType:'Truck', driver:'Md. Faruk', driverMobile:'01815-667788', sender:'Sumon Traders', senderMobile:'01611-234567', purpose:'Rent', goods:'Chinigura Paddy', qty:100, qtyUnit:'Bags', gross:6200, tare:4100, net:2100, ref:'RENT-SA-0011', authBy:'Md. Rahim (Gate)', remarks:'Rent milling customer', status:'Inside', exitTime:'', exitTare:0, exitNet:0, exitAuth:'', exitRemarks:'' },
+  { id:'GP-AB1-2026-001', entryDate:'2026-06-12', entryTime:'08:30', mill:'Soha Auto Unit 2', vehicleNo:'NAOGAON-GA-5566', vehicleType:'Truck', driver:'Md. Sohel', driverMobile:'01615-778899', sender:'Nipa Agro Enterprise', senderMobile:'01821-345678', purpose:'Purchase', goods:'Miniket Paddy', qty:140, qtyUnit:'Bags', gross:8500, tare:4500, net:4000, ref:'PUR-AB-0041', authBy:'Md. Salam (Gate)', remarks:'', status:'Pending', exitTime:'', exitTare:0, exitNet:0, exitAuth:'', exitRemarks:'' },
+  { id:'GP-VV1-2026-002', entryDate:'2026-06-11', entryTime:'06:55', mill:'Vai Vai Auto', vehicleNo:'BOGURA-GA-1199', vehicleType:'Truck', driver:'Md. Alam', driverMobile:'01712-334455', sender:'Begum Traders', senderMobile:'01515-678901', purpose:'Purchase', goods:'Nazirshail Paddy', qty:160, qtyUnit:'Bags', gross:9200, tare:4300, net:4900, ref:'PUR-VV-0052', authBy:'Md. Karim (Gate)', remarks:'', status:'Exited', exitTime:'14:20', exitTare:4300, exitNet:4900, exitAuth:'Md. Karim', exitRemarks:'' },
+];
+let nextSeq = { SA1:5, VV1:3, DI1:2, AB1:2 };
+let editingId  = null;
+let deletingId = null;
+let exitingId  = null;
+let sortKey    = 'entryDate';
+let sortDir    = -1;
+let currentPage = 1;
+const PER_PAGE  = 10;
+
+// ─── Helpers ──────────────────────────────────────────────────────
+function purposeClass(p){return{'Purchase':'purpose-purchase','Sales':'purpose-sales','Spare Parts':'purpose-spare','Rent':'purpose-rent'}[p]||'purpose-other';}
+function statusClass(s){return{'Inside':'status-inside','Exited':'status-exited','Pending':'status-pending'}[s]||'status-pending';}
+function fmtWt(n){return n?n.toLocaleString()+' kg':'—';}
+function fmtDT(d,t){if(!d)return'—';const [y,m,day]=d.split('-');const mo=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];return `${day} ${mo[+m-1]}<br><small style="color:var(--text-muted)">${t||''}</small>`;}
+
+function getFiltered(){
+  const q    =(document.getElementById('searchInput').value||'').toLowerCase();
+  const purp = document.getElementById('purposeFilter').value;
+  const stat = document.getElementById('statusFilter').value;
+  const mill = document.getElementById('millFilter').value;
+  const dt   = document.getElementById('dateFilter').value;
+  let data = gateEntries.filter(e=>{
+    const mQ   = !q    || e.id.toLowerCase().includes(q)||e.vehicleNo.toLowerCase().includes(q)||(e.driver||'').toLowerCase().includes(q)||(e.sender||'').toLowerCase().includes(q);
+    const mP   = !purp || e.purpose===purp;
+    const mS   = !stat || e.status===stat;
+    const mM   = !mill || e.mill===mill;
+    const mDt  = !dt   || e.entryDate===dt;
+    return mQ&&mP&&mS&&mM&&mDt;
+  });
+  if(sortKey) data.sort((a,b)=>{
+    let av=a[sortKey],bv=b[sortKey];
+    if(typeof av==='string') av=av.toLowerCase(),bv=bv.toLowerCase();
+    return av<bv?-sortDir:av>bv?sortDir:0;
+  });
+  return data;
+}
+
+function renderTable(){
+  const data =getFiltered();
+  const start=(currentPage-1)*PER_PAGE;
+  const page =data.slice(start,start+PER_PAGE);
+  const tbody=document.getElementById('tableBody');
+
+  document.getElementById('tableCount').textContent=`Showing ${data.length} record${data.length!==1?'s':''}`;
+  document.getElementById('pageInfo').textContent  =data.length===0?'No results':`${start+1}–${Math.min(start+PER_PAGE,data.length)} of ${data.length} records`;
+
+  if(!page.length){
+    tbody.innerHTML=`<tr><td colspan="12" style="text-align:center;padding:40px;color:var(--text-muted)">
+      <svg style="width:40px;height:40px;margin:0 auto 10px;display:block;opacity:.4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M8 17a5 5 0 01-.916-9.916 5.002 5.002 0 019.832 0A5 5 0 0116 17H8z"/></svg>
+      No gate pass records found.</td></tr>`;
+    renderPagination(0);updateStats();return;
+  }
+
+  tbody.innerHTML=page.map(e=>{
+    const sc=statusClass(e.status);
+    const net=e.status==='Exited'?e.exitNet:e.net;
+    const actions=[
+      `<div class="icon-btn view" title="View Details" onclick="viewEntry('${e.id}')"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg></div>`,
+      e.status!=='Exited'?`<div class="icon-btn edit" title="Edit Entry" onclick="editEntry('${e.id}')"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg></div>`:'',
+      e.status==='Inside'||e.status==='Pending'?`<div class="icon-btn exit" title="Record Exit" onclick="openExitModal('${e.id}')"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7"/></svg></div>`:'',
+      `<div class="icon-btn print" title="Print Gate Pass" onclick="openPrintModal('${e.id}')"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg></div>`,
+      e.status!=='Exited'?`<div class="icon-btn delete" title="Delete" onclick="deleteEntry('${e.id}')"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg></div>`:'',
+    ].filter(Boolean).join('');
+
+    return `<tr>
+      <td><input type="checkbox" class="rowCheck" data-id="${e.id}" onchange="updateBulk()"></td>
+      <td style="font-size:13px;white-space:nowrap">${fmtDT(e.entryDate,e.entryTime)}</td>
+      <td><span class="gp-no">${e.id}</span></td>
+      <td><div class="truck-no">${e.vehicleNo}</div><div class="truck-sub">${e.vehicleType||''}</div></td>
+      <td><div style="font-size:13px;font-weight:500">${e.driver}</div><div class="truck-sub">${e.sender||'—'}</div></td>
+      <td><span class="purpose-badge ${purposeClass(e.purpose)}">${e.purpose}</span></td>
+      <td style="font-size:13px">${e.goods}<br><span class="truck-sub">${e.qty||0} ${e.qtyUnit||''}</span></td>
+      <td style="font-size:13px;font-weight:500">${fmtWt(e.gross)}</td>
+      <td style="font-weight:700;color:var(--primary)">${fmtWt(net)}</td>
+      <td style="font-size:13px">${e.mill}</td>
+      <td><span class="status-badge ${sc}"><span class="status-dot"></span>${e.status}</span></td>
+      <td><div class="action-btns">${actions}</div></td>
+    </tr>`;
+  }).join('');
+  renderPagination(data.length);updateStats();
+}
+
+function renderPagination(total){
+  const pages=Math.ceil(total/PER_PAGE);
+  const cont=document.getElementById('paginationBtns');
+  if(pages<=1){cont.innerHTML='';return;}
+  let h=`<div class="pg-btn" onclick="goPage(${currentPage-1})" ${currentPage===1?'style="opacity:.4;pointer-events:none"':''}>‹</div>`;
+  for(let i=1;i<=pages;i++){
+    if(i===1||i===pages||Math.abs(i-currentPage)<=1) h+=`<div class="pg-btn ${i===currentPage?'active':''}" onclick="goPage(${i})">${i}</div>`;
+    else if(Math.abs(i-currentPage)===2) h+=`<div class="pg-btn" style="cursor:default;pointer-events:none;opacity:.4">...</div>`;
+  }
+  h+=`<div class="pg-btn" onclick="goPage(${currentPage+1})" ${currentPage===pages?'style="opacity:.4;pointer-events:none"':''}>›</div>`;
+  cont.innerHTML=h;
+}
+function goPage(p){const pages=Math.ceil(getFiltered().length/PER_PAGE);if(p<1||p>pages)return;currentPage=p;renderTable();}
+
+function updateStats(){
+  const todayEntries=gateEntries.filter(e=>e.entryDate===today);
+  document.getElementById('stat-today').textContent  =todayEntries.length;
+  document.getElementById('stat-inside').textContent =gateEntries.filter(e=>e.status==='Inside').length;
+  document.getElementById('stat-total').textContent  =gateEntries.length;
+  const netToday=todayEntries.filter(e=>e.status==='Exited').reduce((s,e)=>s+e.exitNet,0);
+  document.getElementById('stat-net-wt').textContent=(netToday/1000).toFixed(1)+' T';
+}
+
+function sortTable(k){if(sortKey===k)sortDir*=-1;else{sortKey=k;sortDir=1;}currentPage=1;renderTable();}
+function filterTable(){currentPage=1;renderTable();}
+function resetFilters(){['searchInput','purposeFilter','statusFilter','millFilter','dateFilter'].forEach(id=>document.getElementById(id).value='');sortKey='entryDate';sortDir=-1;currentPage=1;renderTable();}
+
+// ─── Calc Net Weight ──────────────────────────────────────────────
+function calcNet(){
+  const gr=parseFloat(document.getElementById('f_gross').value)||0;
+  const tr=parseFloat(document.getElementById('f_tare').value)||0;
+  const net=Math.max(0,gr-tr);
+  document.getElementById('f_net_display').textContent=net.toFixed(2)+' kg';
+}
+function calcExitNet(){
+  const entry=gateEntries.find(e=>e.id===exitingId);
+  if(!entry)return;
+  const tr=parseFloat(document.getElementById('ex_tare').value)||0;
+  const net=Math.max(0,entry.gross-tr);
+  document.getElementById('ex_net_display').textContent=net.toFixed(2)+' kg';
+}
+
+// ─── Add / Edit ───────────────────────────────────────────────────
+function openAddModal(){
+  editingId=null;
+  document.getElementById('modalTitle').textContent='New Vehicle Entry';
+  document.getElementById('saveBtnText').textContent='Save & Generate Gate Pass';
+  document.getElementById('f_gpno').value='Auto-generated on Save';
+  document.getElementById('f_entry_dt').value=now;
+  ['f_mill','f_purpose','f_vehicle_no','f_vehicle_type','f_goods','f_qty_unit'].forEach(id=>document.getElementById(id).value='');
+  ['f_driver','f_driver_mobile','f_sender','f_sender_mobile','f_ref','f_auth_by','f_remarks'].forEach(id=>document.getElementById(id).value='');
+  ['f_qty','f_gross','f_tare'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('f_net_display').textContent='0.00 kg';
+  document.querySelectorAll('[id^="e_"]').forEach(e=>e.style.display='none');
+  openModal('addModal');
+}
+
+function editEntry(id){
+  const e=gateEntries.find(x=>x.id===id);
+  if(!e)return;
+  editingId=id;
+  document.getElementById('modalTitle').textContent='Edit Gate Pass Entry';
+  document.getElementById('saveBtnText').textContent='Update Entry';
+  document.getElementById('f_gpno').value        =e.id;
+  document.getElementById('f_entry_dt').value    =e.entryDate+'T'+e.entryTime;
+  document.getElementById('f_mill').value        =e.mill;
+  document.getElementById('f_purpose').value     =e.purpose;
+  document.getElementById('f_vehicle_no').value  =e.vehicleNo;
+  document.getElementById('f_vehicle_type').value=e.vehicleType||'';
+  document.getElementById('f_driver').value      =e.driver;
+  document.getElementById('f_driver_mobile').value=e.driverMobile||'';
+  document.getElementById('f_sender').value      =e.sender||'';
+  document.getElementById('f_sender_mobile').value=e.senderMobile||'';
+  document.getElementById('f_goods').value       =e.goods;
+  document.getElementById('f_qty').value         =e.qty||'';
+  document.getElementById('f_qty_unit').value    =e.qtyUnit||'Bags';
+  document.getElementById('f_gross').value       =e.gross||'';
+  document.getElementById('f_tare').value        =e.tare||'';
+  document.getElementById('f_net_display').textContent=(e.net||0).toFixed(2)+' kg';
+  document.getElementById('f_ref').value         =e.ref||'';
+  document.getElementById('f_auth_by').value     =e.authBy||'';
+  document.getElementById('f_remarks').value     =e.remarks||'';
+  document.querySelectorAll('[id^="e_"]').forEach(el=>el.style.display='none');
+  openModal('addModal');
+}
+
+function saveEntry(){
+  const entryDt =document.getElementById('f_entry_dt').value;
+  const mill    =document.getElementById('f_mill').value;
+  const purpose =document.getElementById('f_purpose').value;
+  const vehicleNo=document.getElementById('f_vehicle_no').value.trim().toUpperCase();
+  const driver  =document.getElementById('f_driver').value.trim();
+  const goods   =document.getElementById('f_goods').value;
+  const gross   =parseFloat(document.getElementById('f_gross').value)||0;
+  let valid=true;
+  if(!entryDt) {document.getElementById('e_entry_dt').style.display='block';valid=false;}else document.getElementById('e_entry_dt').style.display='none';
+  if(!mill)    {document.getElementById('e_mill').style.display='block';valid=false;}    else document.getElementById('e_mill').style.display='none';
+  if(!purpose) {document.getElementById('e_purpose').style.display='block';valid=false;} else document.getElementById('e_purpose').style.display='none';
+  if(!vehicleNo){document.getElementById('e_vehicle_no').style.display='block';valid=false;}else document.getElementById('e_vehicle_no').style.display='none';
+  if(!driver)  {document.getElementById('e_driver').style.display='block';valid=false;}  else document.getElementById('e_driver').style.display='none';
+  if(!goods)   {document.getElementById('e_goods').style.display='block';valid=false;}   else document.getElementById('e_goods').style.display='none';
+  if(!gross)   {document.getElementById('e_gross').style.display='block';valid=false;}   else document.getElementById('e_gross').style.display='none';
+  if(!valid)return;
+
+  const tare=parseFloat(document.getElementById('f_tare').value)||0;
+  const net =Math.max(0,gross-tare);
+  const [datePart,timePart]=(entryDt+'T00:00').split('T');
+  const mpref={'Soha Auto':'SA1','Vai Vai':'VV1','Dinajpur':'DI1','Soha Atob':'AB1'}[mill]||'SA1';
+
+  const data={
+    entryDate:datePart, entryTime:timePart.substring(0,5),
+    mill, purpose, vehicleNo, vehicleType:document.getElementById('f_vehicle_type').value,
+    driver, driverMobile:document.getElementById('f_driver_mobile').value.trim(),
+    sender:document.getElementById('f_sender').value.trim(),
+    senderMobile:document.getElementById('f_sender_mobile').value.trim(),
+    goods, qty:parseInt(document.getElementById('f_qty').value)||0,
+    qtyUnit:document.getElementById('f_qty_unit').value,
+    gross, tare, net,
+    ref:document.getElementById('f_ref').value.trim(),
+    authBy:document.getElementById('f_auth_by').value.trim(),
+    remarks:document.getElementById('f_remarks').value.trim(),
+    status:'Inside', exitTime:'', exitTare:0, exitNet:0, exitAuth:'', exitRemarks:'',
+  };
+
+  if(editingId){
+    const idx=gateEntries.findIndex(e=>e.id===editingId);
+    gateEntries[idx]={...gateEntries[idx],...data};
+    showToast(`"${editingId}" updated`,'success');
+  }else{
+    const seq=(nextSeq[mpref]=(nextSeq[mpref]||1)+1);
+    data.id=`GP-${mpref}-2026-${String(seq).padStart(3,'0')}`;
+    gateEntries.unshift(data);
+    showToast(`Gate Pass "${data.id}" created`,'success');
+    setTimeout(()=>openPrintModal(data.id),500);
+  }
+  closeModal('addModal');renderTable();
+}
+
+// ─── Exit Modal ───────────────────────────────────────────────────
+function openExitModal(id){
+  const e=gateEntries.find(x=>x.id===id);
+  if(!e)return;
+  exitingId=id;
+  document.getElementById('exit_gpno').textContent   =e.id;
+  document.getElementById('exit_vehicle').textContent=e.vehicleNo;
+  document.getElementById('exit_goods').textContent  =e.goods;
+  document.getElementById('ex_exit_dt').value=now;
+  document.getElementById('ex_tare').value='';
+  document.getElementById('ex_auth_by').value='';
+  document.getElementById('ex_remarks').value='';
+  document.getElementById('ex_net_display').textContent='—';
+  openModal('exitModal');
+}
+
+function saveExit(){
+  const e=gateEntries.find(x=>x.id===exitingId);
+  if(!e)return;
+  const exitDt=document.getElementById('ex_exit_dt').value;
+  const tare  =parseFloat(document.getElementById('ex_tare').value)||0;
+  const net   =Math.max(0,e.gross-tare);
+  const[,timePart]=(exitDt+'T00:00').split('T');
+  e.status   ='Exited';
+  e.exitTime =timePart.substring(0,5);
+  e.exitTare =tare;
+  e.exitNet  =net;
+  e.exitAuth =document.getElementById('ex_auth_by').value.trim();
+  e.exitRemarks=document.getElementById('ex_remarks').value.trim();
+  closeModal('exitModal');
+  renderTable();
+  showToast(`Vehicle "${e.vehicleNo}" exit recorded. Net: ${net.toLocaleString()} kg`,'success');
+}
+
+// ─── Print Gate Pass ──────────────────────────────────────────────
+function openPrintModal(id){
+  const e=gateEntries.find(x=>x.id===id);
+  if(!e)return;
+  const netWt=e.status==='Exited'?e.exitNet:e.net;
+  document.getElementById('gpPrintBody').innerHTML=`
+    <div class="gp-header">
+      <h2>Soha Food Industries</h2>
+      <p>${e.mill} — Gate Pass / Vehicle Entry Slip</p>
+      <div class="gp-no-badge">${e.id}</div>
+    </div>
+
+    <div class="gp-section">
+      <div class="gp-section-title">Entry Information</div>
+      <div class="gp-row"><span class="gp-key">Entry Date</span><span class="gp-val">${e.entryDate} ${e.entryTime}</span></div>
+      <div class="gp-row"><span class="gp-key">Mill / Gate</span><span class="gp-val">${e.mill}</span></div>
+      <div class="gp-row"><span class="gp-key">Purpose</span><span class="gp-val">${e.purpose}</span></div>
+      ${e.ref?`<div class="gp-row"><span class="gp-key">Reference</span><span class="gp-val">${e.ref}</span></div>`:''}
+    </div>
+
+    <div class="gp-section">
+      <div class="gp-section-title">Vehicle &amp; Driver</div>
+      <div class="gp-row"><span class="gp-key">Vehicle No.</span><span class="gp-val">${e.vehicleNo}</span></div>
+      <div class="gp-row"><span class="gp-key">Vehicle Type</span><span class="gp-val">${e.vehicleType||'—'}</span></div>
+      <div class="gp-row"><span class="gp-key">Driver</span><span class="gp-val">${e.driver} ${e.driverMobile?'('+e.driverMobile+')':''}</span></div>
+      <div class="gp-row"><span class="gp-key">Sender / Party</span><span class="gp-val">${e.sender||'—'} ${e.senderMobile?'('+e.senderMobile+')':''}</span></div>
+    </div>
+
+    <div class="gp-section">
+      <div class="gp-section-title">Goods</div>
+      <div class="gp-row"><span class="gp-key">Item</span><span class="gp-val">${e.goods}</span></div>
+      <div class="gp-row"><span class="gp-key">Quantity</span><span class="gp-val">${e.qty||0} ${e.qtyUnit||''}</span></div>
+    </div>
+
+    <div class="gp-section">
+      <div class="gp-section-title">Weight Record</div>
+      <div class="gp-weight-row">
+        <div class="gp-wbox">
+          <div class="wlabel">Gross Weight</div>
+          <div class="wval">${(e.gross||0).toLocaleString()}<br><small style="font-size:11px;font-weight:400">kg</small></div>
+        </div>
+        <div class="gp-wbox">
+          <div class="wlabel">Tare Weight</div>
+          <div class="wval">${(e.status==='Exited'?e.exitTare:e.tare||0).toLocaleString()}<br><small style="font-size:11px;font-weight:400">kg</small></div>
+        </div>
+        <div class="gp-wbox net">
+          <div class="wlabel">Net Weight</div>
+          <div class="wval">${(netWt||0).toLocaleString()}<br><small style="font-size:11px;font-weight:400">kg</small></div>
+        </div>
+      </div>
+      ${e.status==='Exited'?`<div class="gp-row"><span class="gp-key">Exit Time</span><span class="gp-val">${e.exitTime}</span></div>`:''}
+    </div>
+
+    ${e.remarks?`<div class="gp-section"><div class="gp-section-title">Remarks</div><p style="font-size:13px;color:var(--text-muted)">${e.remarks}</p></div>`:''}
+
+    <div class="gp-sig">
+      <div class="gp-sig-box"><div class="gp-sig-line">Authorized By<br><strong>${e.authBy||'________________'}</strong></div></div>
+      <div class="gp-sig-box"><div class="gp-sig-line">Driver Signature<br>&nbsp;</div></div>
+      <div class="gp-sig-box"><div class="gp-sig-line">Gate Officer<br>&nbsp;</div></div>
+    </div>`;
+  openModal('printModal');
+}
+
+function doPrint(){
+  const body=document.getElementById('gpPrintBody').innerHTML;
+  const win=window.open('','_blank','width=600,height=700');
+  win.document.write(`<html><head><title>Gate Pass</title><style>
+    body{font-family:'Plus Jakarta Sans',sans-serif;padding:24px;font-size:13px;}
+    .gp-header{text-align:center;border-bottom:2px solid #1a6b3a;padding-bottom:12px;margin-bottom:18px;}
+    .gp-header h2{font-size:18px;color:#1a6b3a;margin-bottom:4px;}
+    .gp-no-badge{display:inline-block;background:#1a6b3a;color:#fff;font-family:monospace;font-size:13px;padding:3px 12px;border-radius:4px;margin-top:6px;}
+    .gp-section{margin-bottom:14px;}
+    .gp-section-title{font-size:10px;font-weight:700;text-transform:uppercase;color:#1a6b3a;border-bottom:1px solid #e8f5ee;padding-bottom:4px;margin-bottom:8px;}
+    .gp-row{display:flex;gap:8px;padding:4px 0;border-bottom:1px dashed #e2e8f0;font-size:12.5px;}
+    .gp-key{color:#64748b;min-width:120px;}
+    .gp-val{font-weight:600;}
+    .gp-weight-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;text-align:center;margin:12px 0;}
+    .gp-wbox{border:1px solid #e2e8f0;border-radius:6px;padding:8px;}
+    .gp-wbox.net{background:#e8f5ee;border-color:#1a6b3a;}
+    .wlabel{font-size:9.5px;font-weight:700;text-transform:uppercase;color:#64748b;}
+    .gp-wbox.net .wlabel{color:#1a6b3a;}
+    .wval{font-size:16px;font-weight:800;color:#1e293b;margin-top:2px;}
+    .gp-wbox.net .wval{color:#1a6b3a;}
+    .gp-sig{display:flex;justify-content:space-between;margin-top:22px;padding-top:10px;border-top:1px solid #e2e8f0;}
+    .gp-sig-box{text-align:center;width:30%;}
+    .gp-sig-line{border-top:1px solid #64748b;margin-top:24px;padding-top:5px;font-size:11px;color:#64748b;}
+  </style></head><body>${body}
+<!-- ══ COMPLAINT FAB ══ -->
+<button id="complaintFab" onclick="openCM()" title="Submit a Complaint">
+  <svg fill="none" viewBox="0 0 24 24" stroke="currentColor">
+    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+      d="M18.364 5.636l-3.536 3.536m0 5.656l3.536 3.536M9.172 9.172L5.636 5.636m3.536 9.192l-3.536 3.536M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-5 0a4 4 0 11-8 0 4 4 0 018 0z"/>
+  </svg>
+</button>
+<div id="fabTooltip">Submit a Complaint</div>
+
+<!-- ══ COMPLAINT MODAL ══ -->
+<div class="cm-overlay" id="cmOverlay" onclick="if(event.target===this)closeCM()">
+  <div class="cm-box">
+    <div class="cm-head">
+      <div class="cm-head-left">
+        <div class="cm-head-icon">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M18.364 5.636l-3.536 3.536m0 5.656l3.536 3.536M9.172 9.172L5.636 5.636m3.536 9.192l-3.536 3.536M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-5 0a4 4 0 11-8 0 4 4 0 018 0z"/>
+          </svg>
+        </div>
+        <div>
+          <div class="cm-head-title">Complaints &amp; Support</div>
+          <div class="cm-head-sub">Your message goes directly to the Super Admin</div>
+        </div>
+      </div>
+      <button class="cm-close" onclick="closeCM()">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+        </svg>
+      </button>
+    </div>
+
+    <!-- FORM BODY -->
+    <div class="cm-body" id="cmFormBody">
+      <div class="cm-grid2">
+
+        <div class="cm-fg">
+          <label class="cm-label">Full Name <span class="req">*</span></label>
+          <input type="text" class="cm-input" id="cm_name" placeholder="Your full name">
+          <span class="cm-err" id="cme_name">Name is required</span>
+        </div>
+
+        <div class="cm-fg">
+          <label class="cm-label">Employee / User ID</label>
+          <input type="text" class="cm-input" id="cm_empid" placeholder="EMP-1042 or USR-005">
+        </div>
+
+        <div class="cm-fg">
+          <label class="cm-label">Email <span class="req">*</span></label>
+          <input type="email" class="cm-input" id="cm_email" placeholder="you@sohafood.com">
+          <span class="cm-err" id="cme_email">Valid email required</span>
+        </div>
+
+        <div class="cm-fg">
+          <label class="cm-label">Phone</label>
+          <input type="text" class="cm-input" id="cm_phone" placeholder="01XXXXXXXXX">
+        </div>
+
+        <div class="cm-fg cm-full">
+          <label class="cm-label">Issue Type <span class="req">*</span></label>
+          <select class="cm-select" id="cm_type">
+            <option value="">— Select issue type —</option>
+            <option value="login">Can't Login / Password Problem</option>
+            <option value="access">Permission / Access Denied</option>
+            <option value="account">Account Locked / Inactive</option>
+            <option value="2fa">Two-Factor Authentication Issue</option>
+            <option value="data">Data Entry or Report Error</option>
+            <option value="module">Module / Feature Not Working</option>
+            <option value="bug">Software Bug / System Error</option>
+            <option value="other">Other</option>
+          </select>
+          <span class="cm-err" id="cme_type">Please select an issue type</span>
+        </div>
+
+        <div class="cm-fg cm-full">
+          <label class="cm-label">Priority</label>
+          <div class="cm-priority-row">
+            <div class="cm-prio" id="cmPLow" onclick="setCmPrio('low')">🟢 Low</div>
+            <div class="cm-prio sel" id="cmPNormal" onclick="setCmPrio('normal')">🟡 Normal</div>
+            <div class="cm-prio" id="cmPHigh" onclick="setCmPrio('high')">🔴 Urgent</div>
+          </div>
+        </div>
+
+        <div class="cm-fg cm-full">
+          <label class="cm-label">Message / Details <span class="req">*</span></label>
+          <textarea class="cm-textarea" id="cm_msg" placeholder="Describe the issue in detail — what happened, what page, and when…" oninput="cmCharCount()"></textarea>
+          <div class="cm-char"><span id="cmCharVal">0</span>/500 characters</div>
+          <span class="cm-err" id="cme_msg">Please describe the issue (min 10 chars)</span>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- SUCCESS BODY -->
+    <div class="cm-body cm-success" id="cmSuccessBody" style="display:none">
+      <div class="cm-success-ring">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+      </div>
+      <h3 style="font-size:19px;font-weight:700;color:var(--text);margin-bottom:6px">Complaint Submitted!</h3>
+      <p style="font-size:13px;color:var(--text-muted);line-height:1.7;margin-bottom:16px">
+        Your message has been delivered to the <strong style="color:var(--text)">Super Admin</strong>.<br>
+        Expected response within <strong style="color:var(--primary)">24 hours</strong> via email.
+      </p>
+      <div class="cm-ticket-box">
+        <p style="font-size:11.5px;font-weight:700;color:var(--primary);margin-bottom:8px;text-transform:uppercase;letter-spacing:.05em">Ticket Summary</p>
+        <div class="cm-ticket-row"><span class="cm-ticket-label">Ticket ID</span><span class="cm-ticket-val" id="cmTicketId" style="font-family:monospace;color:var(--primary)">—</span></div>
+        <div class="cm-ticket-row"><span class="cm-ticket-label">Issue</span><span class="cm-ticket-val" id="cmSumType">—</span></div>
+        <div class="cm-ticket-row"><span class="cm-ticket-label">Priority</span><span class="cm-ticket-val" id="cmSumPrio">—</span></div>
+        <div class="cm-ticket-row"><span class="cm-ticket-label">Submitted</span><span class="cm-ticket-val" id="cmSumTime">—</span></div>
+      </div>
+      <p style="font-size:12px;color:var(--text-muted)">
+        Need urgent help?<br>
+        <strong style="color:var(--primary)">admin@sohafood.com</strong>
+      </p>
+    </div>
+
+    <div class="cm-foot" id="cmFoot">
+      <button class="cm-btn cm-btn-cancel" onclick="closeCM()">Cancel</button>
+      <button class="cm-btn cm-btn-submit" onclick="submitCM()">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>
+        Send to Admin
+      </button>
+    </div>
+  </div>
+</div>
+
+</body></html>`);
+  win.document.close();win.print();
+}
+
+// ─── View Drawer ──────────────────────────────────────────────────
+function viewEntry(id){
+  const e=gateEntries.find(x=>x.id===id);
+  if(!e)return;
+  const sc=statusClass(e.status);
+  const netWt=e.status==='Exited'?e.exitNet:e.net;
+
+  document.getElementById('drawerContent').innerHTML=`
+    <div class="ve-profile">
+      <div class="ve-avatar">🚛</div>
+      <div>
+        <div style="font-size:16px;font-weight:700">${e.vehicleNo}</div>
+        <div style="font-size:12px;color:var(--text-muted);font-family:monospace;margin-top:2px">${e.id}</div>
+        <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap">
+          <span class="purpose-badge ${purposeClass(e.purpose)}">${e.purpose}</span>
+          <span class="status-badge ${sc}"><span class="status-dot"></span>${e.status}</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="info-section">
+      <div class="info-section-title">Entry Details</div>
+      <div class="info-row"><span class="info-label">Gate Pass No.</span><span class="info-value" style="font-family:monospace;color:var(--primary)">${e.id}</span></div>
+      <div class="info-row"><span class="info-label">Entry Date/Time</span><span class="info-value">${e.entryDate} ${e.entryTime}</span></div>
+      <div class="info-row"><span class="info-label">Mill / Gate</span><span class="info-value">${e.mill}</span></div>
+      <div class="info-row"><span class="info-label">Purpose</span><span class="info-value">${e.purpose}</span></div>
+      ${e.ref?`<div class="info-row"><span class="info-label">Reference</span><span class="info-value">${e.ref}</span></div>`:''}
+      <div class="info-row"><span class="info-label">Authorized By</span><span class="info-value">${e.authBy||'—'}</span></div>
+    </div>
+
+    <div class="info-section">
+      <div class="info-section-title">Vehicle &amp; Driver</div>
+      <div class="info-row"><span class="info-label">Vehicle No.</span><span class="info-value" style="font-weight:700;font-size:15px">${e.vehicleNo}</span></div>
+      <div class="info-row"><span class="info-label">Vehicle Type</span><span class="info-value">${e.vehicleType||'—'}</span></div>
+      <div class="info-row"><span class="info-label">Driver</span><span class="info-value">${e.driver}</span></div>
+      <div class="info-row"><span class="info-label">Driver Mobile</span><span class="info-value">${e.driverMobile||'—'}</span></div>
+      <div class="info-row"><span class="info-label">Sender / Party</span><span class="info-value">${e.sender||'—'}</span></div>
+      <div class="info-row"><span class="info-label">Sender Mobile</span><span class="info-value">${e.senderMobile||'—'}</span></div>
+    </div>
+
+    <div class="info-section">
+      <div class="info-section-title">Goods &amp; Weight</div>
+      <div class="info-row"><span class="info-label">Item / Goods</span><span class="info-value">${e.goods}</span></div>
+      <div class="info-row"><span class="info-label">Quantity</span><span class="info-value">${e.qty||0} ${e.qtyUnit||''}</span></div>
+      <div class="wt-grid">
+        <div class="wt-card"><div class="wc-label">Gross</div><div class="wc-val">${(e.gross||0).toLocaleString()}<small style="font-size:10px;font-weight:500"> kg</small></div></div>
+        <div class="wt-card"><div class="wc-label">Tare</div><div class="wc-val">${(e.status==='Exited'?e.exitTare:e.tare||0).toLocaleString()}<small style="font-size:10px;font-weight:500"> kg</small></div></div>
+        <div class="wt-card net"><div class="wc-label">Net</div><div class="wc-val">${(netWt||0).toLocaleString()}<small style="font-size:10px;font-weight:500"> kg</small></div></div>
+      </div>
+    </div>
+
+    ${e.status==='Exited'?`
+    <div class="info-section">
+      <div class="info-section-title">Exit Record</div>
+      <div class="info-row"><span class="info-label">Exit Time</span><span class="info-value">${e.exitTime}</span></div>
+      <div class="info-row"><span class="info-label">Authorized By</span><span class="info-value">${e.exitAuth||'—'}</span></div>
+      ${e.exitRemarks?`<div class="info-row"><span class="info-label">Exit Remarks</span><span class="info-value">${e.exitRemarks}</span></div>`:''}
+    </div>`:''}
+
+    ${e.remarks?`<div class="info-section"><div class="info-section-title">Remarks</div><div style="background:var(--accent-light);border-radius:var(--radius-sm);padding:10px 12px;font-size:13px;color:#92400e">${e.remarks}</div></div>`:''}`;
+
+  document.getElementById('exitFromDrawer').style.display=e.status!=='Exited'?'inline-flex':'none';
+  document.getElementById('exitFromDrawer').onclick=()=>{closeDrawer();setTimeout(()=>openExitModal(e.id),200);};
+  document.getElementById('printFromDrawer').onclick=()=>{closeDrawer();setTimeout(()=>openPrintModal(e.id),200);};
+  document.getElementById('viewDrawer').classList.add('open');
+}
+function closeDrawer(){document.getElementById('viewDrawer').classList.remove('open');}
+
+// ─── Delete ───────────────────────────────────────────────────────
+function deleteEntry(id){
+  const e=gateEntries.find(x=>x.id===id);
+  if(!e)return;
+  if(e.status==='Exited'){showToast('Exited gate passes cannot be deleted.','error');return;}
+  deletingId=id;
+  document.getElementById('deleteMsg').textContent=`Gate Pass "${e.id}" — Vehicle ${e.vehicleNo} (${e.purpose}) — will be permanently deleted.`;
+  openModal('deleteModal');
+}
+function confirmDelete(){
+  if(!deletingId)return;
+  const e=gateEntries.find(x=>x.id===deletingId);
+  gateEntries=gateEntries.filter(x=>x.id!==deletingId);
+  closeModal('deleteModal');
+  showToast(`"${e.id}" deleted`,'error');
+  deletingId=null;renderTable();
+}
+
+// ─── Bulk ─────────────────────────────────────────────────────────
+function toggleAll(cb){document.querySelectorAll('.rowCheck').forEach(c=>c.checked=cb.checked);updateBulk();}
+function updateBulk(){const n=document.querySelectorAll('.rowCheck:checked').length;document.getElementById('bulkActions').style.display=n?'flex':'none';if(n)document.getElementById('selectedCount').textContent=`${n} selected`;}
+function bulkDelete(){showToast('Selected records deleted','error');}
+
+// ─── Utils ────────────────────────────────────────────────────────
+function openModal(id){document.getElementById(id).classList.add('open');}
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+function exportData(){showToast('Excel export started...','success');}
+function printTable(){window.print();}
+
+function showToast(msg,type='success'){
+  const cont=document.getElementById('toastContainer');
+  const t=document.createElement('div');
+  t.className=`toast ${type}`;
+  const icons={
+    success:`<svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>`,
+    error:  `<svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>`,
+    warning:`<svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>`,
+  };
+  t.innerHTML=`<div class="toast-icon">${icons[type]||icons.success}</div><div class="toast-text">${msg}</div>`;
+  cont.appendChild(t);
+  setTimeout(()=>t.remove(),3500);
+}
+
+function toggleVeLocDD(){document.getElementById('veLocDropdown').classList.toggle('open');}
+function selectVeLoc(el,name){
+  document.querySelectorAll('#veLocMenu .loc-option').forEach(o=>o.classList.remove('selected'));
+  el.classList.add('selected');
+  document.getElementById('veLocName').textContent=name;
+  document.getElementById('veLocDropdown').classList.remove('open');
+}
+document.addEventListener('click',e=>{const dd=document.getElementById('veLocDropdown');if(dd&&!dd.contains(e.target))dd.classList.remove('open');});
+document.querySelectorAll('.modal-overlay').forEach(o=>o.addEventListener('click',e=>{if(e.target===o)o.classList.remove('open');}));
+document.getElementById('viewDrawer').addEventListener('click',e=>{if(e.target===document.getElementById('viewDrawer'))closeDrawer();});
+
+function openLogoutModal()   {document.getElementById('logoutOverlay').classList.add('open');}
+function closeLogoutModal()  {document.getElementById('logoutOverlay').classList.remove('open');}
+function handleLogoutClick(e){if(e.target===document.getElementById('logoutOverlay'))closeLogoutModal();}
+function confirmLogout()     {closeLogoutModal();alert('You have been signed out.');}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeLogoutModal();closeDrawer();}});
+
+document.getElementById('ve-copy-year').textContent=new Date().getFullYear();
+lucide.createIcons();
+renderTable();
+
+/* ── Complaint Modal ───────────────────────────────── */
+const CM_ISSUE_LABELS = {
+  login:'Can\'t Login / Password', access:'Permission Denied',
+  account:'Account Locked', '2fa':'2FA Issue',
+  data:'Data / Report Error', module:'Module Not Working',
+  bug:'Software Bug', other:'Other'
+};
+const CM_PRIO_LABELS = { low:'🟢 Low', normal:'🟡 Normal', high:'🔴 Urgent' };
+let cmCurrentPrio = 'normal';
+
+function openCM() {
+  // reset form
+  ['cm_name','cm_empid','cm_email','cm_phone','cm_msg'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) { el.value = ''; el.classList.remove('err'); }
+  });
+  const sel = document.getElementById('cm_type');
+  if (sel) { sel.value = ''; sel.classList.remove('err'); }
+  document.querySelectorAll('.cm-err').forEach(e => e.classList.remove('show'));
+  document.getElementById('cmCharVal').textContent = '0';
+  setCmPrio('normal');
+  document.getElementById('cmFormBody').style.display = 'block';
+  document.getElementById('cmSuccessBody').style.display = 'none';
+  document.getElementById('cmFoot').innerHTML = `
+    <button class="cm-btn cm-btn-cancel" onclick="closeCM()">Cancel</button>
+    <button class="cm-btn cm-btn-submit" onclick="submitCM()">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" style="width:14px;height:14px"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>
+      Send to Admin
+    </button>`;
+  document.getElementById('cmOverlay').classList.add('open');
+}
+
+function closeCM() {
+  document.getElementById('cmOverlay').classList.remove('open');
+}
+
+function setCmPrio(p) {
+  cmCurrentPrio = p;
+  document.getElementById('cmPLow').className = 'cm-prio' + (p === 'low' ? ' sel' : '');
+  document.getElementById('cmPNormal').className = 'cm-prio' + (p === 'normal' ? ' sel' : '');
+  document.getElementById('cmPHigh').className = 'cm-prio' + (p === 'high' ? ' sel-red' : '');
+}
+
+function cmCharCount() {
+  const v = document.getElementById('cm_msg').value;
+  if (v.length > 500) document.getElementById('cm_msg').value = v.slice(0, 500);
+  document.getElementById('cmCharVal').textContent = document.getElementById('cm_msg').value.length;
+}
+
+function submitCM() {
+  const name = document.getElementById('cm_name').value.trim();
+  const email = document.getElementById('cm_email').value.trim();
+  const type = document.getElementById('cm_type').value;
+  const msg = document.getElementById('cm_msg').value.trim();
+  let ok = true;
+
+  ['cme_name','cme_email','cme_type','cme_msg'].forEach(id => document.getElementById(id).classList.remove('show'));
+  ['cm_name','cm_email','cm_type','cm_msg'].forEach(id => document.getElementById(id).classList.remove('err'));
+
+  if (!name) { document.getElementById('cme_name').classList.add('show'); document.getElementById('cm_name').classList.add('err'); ok = false; }
+  if (!email || !email.includes('@')) { document.getElementById('cme_email').classList.add('show'); document.getElementById('cm_email').classList.add('err'); ok = false; }
+  if (!type) { document.getElementById('cme_type').classList.add('show'); document.getElementById('cm_type').classList.add('err'); ok = false; }
+  if (!msg || msg.length < 10) { document.getElementById('cme_msg').classList.add('show'); document.getElementById('cm_msg').classList.add('err'); ok = false; }
+  if (!ok) return;
+
+  const ticketId = 'TKT-' + new Date().getFullYear() + String(Math.floor(Math.random()*9000)+1000);
+  const now = new Date().toLocaleString('en-BD', { dateStyle:'medium', timeStyle:'short' });
+
+  document.getElementById('cmTicketId').textContent = ticketId;
+  document.getElementById('cmSumType').textContent = CM_ISSUE_LABELS[type] || type;
+  document.getElementById('cmSumPrio').textContent = CM_PRIO_LABELS[cmCurrentPrio];
+  document.getElementById('cmSumTime').textContent = now;
+
+  document.getElementById('cmFormBody').style.display = 'none';
+  document.getElementById('cmSuccessBody').style.display = 'block';
+  document.getElementById('cmFoot').innerHTML =
+    '<button class="cm-btn cm-btn-submit" onclick="closeCM()"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" style="width:14px;height:14px"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg> Done</button>';
+}
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeCM();
+});
+/* ─────────────────────────────────────────────────── */
+
+</script>
+
+<!-- ══════ LOGOUT MODAL ══════ -->
+<div class="logout-overlay" id="logoutOverlay" onclick="handleLogoutClick(event)">
+  <div class="logout-modal" id="logoutModal">
+    <div class="logout-modal-icon">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+    </div>
+    <h3>Sign Out?</h3>
+    <p>Are you sure you want to sign out?<br>Your current session will be ended.</p>
+    <div class="logout-modal-btns">
+      <button class="logout-btn-cancel" onclick="closeLogoutModal()">Cancel</button>
+      <button class="logout-btn-confirm" onclick="confirmLogout()">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+        Sign Out
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ===== Global Branch/Unit Filter Engine (SARM) =====
+   Keeps the Head Office / Soha Auto Unit 1 / Soha Auto Unit 2 / Vai Vai Auto
+   selection in sync across every page of the app, and (where a page already
+   has its own mill/branch filter) drives that filter automatically. */
+(function () {
+  var STORAGE_KEY = 'sarmSelectedBranch';
+  var CANON = ['Head Office', 'Soha Auto Unit 1', 'Soha Auto Unit 2', 'Vai Vai Auto'];
+  var ALIASES = {
+    'Head Office': ['head office', 'all', 'all mills', 'all mills (consolidated)', ''],
+    'Soha Auto Unit 1': ['soha auto unit 1', 'soha auto', 'soha auto rice mill'],
+    'Soha Auto Unit 2': ['soha auto unit 2', 'soha atob', 'soha auto atob unit', 'dinajpur', 'dinajpur ind.'],
+    'Vai Vai Auto': ['vai vai auto', 'vai vai']
+  };
+
+  function getSavedBranch() {
+    try {
+      var v = localStorage.getItem(STORAGE_KEY);
+      if (v && CANON.indexOf(v) !== -1) return v;
+    } catch (e) {}
+    return 'Head Office';
+  }
+
+  function saveBranch(name) {
+    try { localStorage.setItem(STORAGE_KEY, name); } catch (e) {}
+  }
+
+  // Sync any existing page-level mill/branch filter dropdown (millFilter) with the
+  // globally chosen branch, by matching aliases, then firing its change handler.
+  function applyMillFilterSelect(branch) {
+    var sel = document.getElementById('millFilter');
+    if (!sel) return;
+    var candidates = (ALIASES[branch] || [branch.toLowerCase()]);
+    var matchedOption = null;
+    for (var i = 0; i < sel.options.length; i++) {
+      var opt = sel.options[i];
+      var val = (opt.value || '').trim().toLowerCase();
+      var label = (opt.textContent || '').trim().toLowerCase();
+      if (candidates.indexOf(val) !== -1 || candidates.indexOf(label) !== -1) {
+        matchedOption = opt;
+        break;
+      }
+    }
+    if (matchedOption && sel.value !== matchedOption.value) {
+      sel.value = matchedOption.value;
+      sel.dispatchEvent(new Event('change', { bubbles: true }));
+      sel.dispatchEvent(new Event('input', { bubbles: true }));
+    } else if (matchedOption) {
+      // Already correct, but make sure dependent views are in sync on first load.
+      sel.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+  }
+
+  // Generic show/hide for any element explicitly tagged data-branch="...".
+  // Supports comma separated lists, e.g. data-branch="Soha Auto Unit 1,Vai Vai Auto"
+  function applyDataBranchTags(branch) {
+    var nodes = document.querySelectorAll('[data-branch]');
+    nodes.forEach(function (el) {
+      if (branch === 'Head Office') {
+        el.style.display = '';
+        return;
+      }
+      var tags = el.getAttribute('data-branch').split(',').map(function (s) { return s.trim(); });
+      el.style.display = (tags.indexOf(branch) !== -1) ? '' : 'none';
+    });
+  }
+
+  // Restore the visual state of THIS page's own dropdown (each page uses its
+  // own uniquely-named click handler, so we just reuse it by clicking the
+  // matching option programmatically).
+  function syncDropdownVisual(branch) {
+    var options = document.querySelectorAll('.loc-option');
+    for (var i = 0; i < options.length; i++) {
+      var text = options[i].textContent.replace(/\s+/g, ' ').trim();
+      if (text === branch) {
+        if (!options[i].classList.contains('selected')) {
+          options[i].click();
+        }
+        return;
+      }
+    }
+  }
+
+  window.applyGlobalBranch = function (branch, opts) {
+    opts = opts || {};
+    if (CANON.indexOf(branch) === -1) branch = 'Head Office';
+    saveBranch(branch);
+    if (!opts.skipVisualSync) syncDropdownVisual(branch);
+    applyMillFilterSelect(branch);
+    applyDataBranchTags(branch);
+    document.dispatchEvent(new CustomEvent('branchchange', { detail: { branch: branch } }));
+  };
+
+  // Wire up every loc-option so a real click also persists + filters
+  // (in addition to whatever the page's own onclick already does).
+  document.addEventListener('click', function (e) {
+    var opt = e.target.closest ? e.target.closest('.loc-option') : null;
+    if (!opt) return;
+    var branch = opt.textContent.replace(/\s+/g, ' ').trim();
+    if (CANON.indexOf(branch) === -1) return;
+    saveBranch(branch);
+    applyMillFilterSelect(branch);
+    applyDataBranchTags(branch);
+    document.dispatchEvent(new CustomEvent('branchchange', { detail: { branch: branch } }));
+  });
+
+  // This script runs right before the closing body tag, so the DOM (including any
+  // page-specific renderTable() calls already triggered above it) is ready.
+  // Restore whatever branch was selected elsewhere in the app.
+  window.applyGlobalBranch(getSavedBranch());
+})();
+</script>
+</body>
+</html>
