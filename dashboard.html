@@ -1,0 +1,1398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Soha Food Industries | Dashboard</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/lucide@latest/dist/umd/lucide.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+  :root{
+    --paddy-900:#1F3A2C;
+    --paddy-700:#2F5233;
+    --paddy-500:#4C7A52;
+    --sage-100:#EAF1E7;
+    --gold-500:#D9A441;
+    --gold-300:#F0CE89;
+    --clay-500:#C76F4A;
+    --cream:#FBF9F4;
+    --ink:#262420;
+    --muted:#8C8576;
+    --line:#E8E3D8;
+
+    /* aliases used by the Complaint FAB / Modal so they pick up the real palette */
+    --primary:var(--paddy-700);
+    --primary-dark:var(--paddy-900);
+    --primary-light:var(--sage-100);
+    --text:var(--ink);
+    --text-muted:var(--muted);
+    --border:var(--line);
+    --bg:var(--cream);
+    --danger:#dc2626;
+    --danger-light:#fee2e2;
+  }
+  *{ font-family:'Plus Jakarta Sans', sans-serif; }
+  .font-display{ font-family:'Fraunces', serif; }
+  body{ background:var(--cream); color:var(--ink); }
+
+  /* grain pattern */
+  .grain-pattern{
+    background-image: radial-gradient(var(--gold-300) 1px, transparent 1.4px);
+    background-size: 14px 14px;
+  }
+  .scrollbar-thin::-webkit-scrollbar{ width:6px; }
+  .scrollbar-thin::-webkit-scrollbar-thumb{ background:var(--line); border-radius:10px; }
+
+  .menu-group-title{
+    font-size:10px; letter-spacing:.1em; text-transform:uppercase;
+    color:rgba(255,255,255,.35); font-weight:600;
+  }
+  .menu-item{
+    display:flex; align-items:center; gap:10px;
+    padding:9px 18px;
+    font-size:13px; color:rgba(255,255,255,.65); cursor:pointer;
+    transition: all .18s ease; text-decoration:none;
+    border-right:3px solid transparent;
+  }
+  .menu-item:hover{
+    background:rgba(255,255,255,.08); color:#fff;
+  }
+  .menu-item.active-item{
+    background:rgba(255,255,255,.13); color:#fff;
+    border-right-color:var(--gold-500);
+  }
+  .menu-item i, .menu-item svg{ width:16px; height:16px; flex-shrink:0; }
+  .menu-item .badge{
+    margin-left:auto; background:var(--gold-500); color:#fff;
+    font-size:10px; padding:1px 6px; border-radius:99px; font-weight:600;
+  }
+  .new-pill-sb{
+    font-size:9.5px; font-weight:700; letter-spacing:.06em;
+    color:var(--gold-300); background:rgba(240,206,137,.15); border-radius:999px;
+    padding:1px 8px; margin-left:6px;
+  }
+  .group-card{
+    border:1px solid var(--line); border-radius:14px;
+    background:#fff; padding:14px;
+  }
+  .group-head{
+    display:flex; align-items:center; gap:10px; margin-bottom:8px;
+  }
+  .group-icon{
+    width:34px; height:34px; border-radius:10px;
+    display:flex; align-items:center; justify-content:center;
+    flex-shrink:0;
+  }
+  .new-pill{
+    font-size:9.5px; font-weight:700; letter-spacing:.06em;
+    color:var(--gold-300); background:rgba(240,206,137,.15); border-radius:999px;
+    padding:1px 8px; margin-left:6px;
+  }
+  .stalk-divider{
+    height:1px; background:linear-gradient(90deg, transparent, var(--gold-300), transparent);
+  }
+  .mill-pill{
+    display:flex; align-items:center; gap:8px; padding:8px 14px; border-radius:999px;
+    font-size:13px; font-weight:600; border:1px solid var(--line); color:#6B6658;
+    transition:.15s; cursor:pointer; white-space:nowrap;
+  }
+  .mill-pill:hover{ background:var(--sage-100); color:var(--paddy-700); }
+  .mill-pill.active{
+    background:var(--paddy-700); color:#fff; border-color:var(--paddy-700);
+  }
+  .mill-pill .dot{ width:7px; height:7px; border-radius:999px; background:#C9C2AE; flex-shrink:0; }
+  .mill-pill.active .dot{ background:var(--gold-300); }
+
+  /* Location dropdown trigger */
+  .loc-dropdown{ position:relative; display:block; }
+  .loc-trigger{
+    display:flex; align-items:center; gap:10px;
+    padding:9px 16px 9px 14px; border-radius:10px;
+    background:rgba(255,255,255,.10); border:1px solid rgba(255,255,255,.18);
+    cursor:pointer; transition:.15s; justify-content:space-between;
+  }
+  .loc-trigger:hover{ background:rgba(255,255,255,.16); }
+  .loc-trigger-left{ display:flex; align-items:center; gap:9px; }
+  .loc-trigger-dot{ width:8px; height:8px; border-radius:999px; background:var(--gold-300); flex-shrink:0; }
+  .loc-trigger-name{ font-size:13px; font-weight:600; color:#fff; }
+  .loc-trigger-chevron{ width:14px; height:14px; color:rgba(255,255,255,.55); transition:transform .2s; flex-shrink:0; }
+  .loc-dropdown.open .loc-trigger-chevron{ transform:rotate(180deg); }
+
+  .loc-menu{
+    position:absolute; top:calc(100% + 6px); left:0; right:0;
+    background:#fff; border-radius:10px; border:1px solid var(--line);
+    box-shadow:0 8px 24px rgba(0,0,0,.13);
+    padding:6px; z-index:999;
+    opacity:0; pointer-events:none; transform:translateY(-6px);
+    transition: opacity .18s, transform .18s;
+  }
+  .loc-dropdown.open .loc-menu{ opacity:1; pointer-events:all; transform:translateY(0); }
+  .loc-option{
+    display:flex; align-items:center; gap:10px;
+    padding:9px 12px; border-radius:7px; cursor:pointer;
+    font-size:13px; font-weight:500; color:#4A463E;
+    transition:.13s;
+  }
+  .loc-option:hover{ background:var(--sage-100); color:var(--paddy-700); }
+  .loc-option.selected{ background:var(--paddy-700); color:#fff; font-weight:600; }
+  .loc-option .opt-dot{ width:7px; height:7px; border-radius:999px; background:#C9C2AE; flex-shrink:0; }
+  .loc-option.selected .opt-dot{ background:var(--gold-300); }
+  .loc-option .opt-check{ margin-left:auto; width:14px; height:14px; opacity:0; }
+  .loc-option.selected .opt-check{ opacity:1; }
+
+  /* Quick Add dropdown (topbar) */
+  .qa-dropdown{ position:relative; }
+  .qa-chevron{ transition:transform .2s; }
+  .qa-dropdown.open .qa-chevron{ transform:rotate(180deg); }
+  .qa-menu{
+    position:absolute; top:calc(100% + 8px); right:0; min-width:240px;
+    background:#fff; border-radius:12px; border:1px solid var(--line);
+    box-shadow:0 14px 34px rgba(0,0,0,.16);
+    padding:8px; z-index:999;
+    opacity:0; pointer-events:none; transform:translateY(-6px);
+    transition: opacity .18s, transform .18s;
+  }
+  .qa-dropdown.open .qa-menu{ opacity:1; pointer-events:all; transform:translateY(0); }
+  .qa-group-title{
+    font-size:10px; letter-spacing:.08em; text-transform:uppercase;
+    color:var(--muted); font-weight:700; padding:8px 12px 4px;
+  }
+  .qa-item{
+    display:flex; align-items:center; gap:10px;
+    padding:9px 12px; border-radius:8px; cursor:pointer;
+    font-size:13px; font-weight:500; color:var(--ink); text-decoration:none;
+    transition:.13s;
+  }
+  .qa-item:hover{ background:var(--sage-100); color:var(--paddy-700); }
+  .qa-item i{ width:16px; height:16px; color:var(--muted); flex-shrink:0; }
+  .qa-item:hover i{ color:var(--paddy-700); }
+  .qa-divider{ height:1px; background:var(--line); margin:6px 4px; }
+
+  @keyframes sway{
+    0%,100%{ transform:rotate(0deg); }
+    50%{ transform:rotate(4deg); }
+  }
+  .stalk{ transform-origin:bottom center; animation:sway 6s ease-in-out infinite; }
+  .stalk:nth-child(2){ animation-delay:.6s; }
+  .stalk:nth-child(3){ animation-delay:1.2s; }
+
+  ::-webkit-scrollbar{ width:0px; }
+
+  /* ── Logout Confirmation Modal ── */
+  .logout-overlay{
+    position:fixed; inset:0; background:rgba(0,0,0,.50);
+    z-index:9999; display:flex; align-items:center; justify-content:center;
+    opacity:0; pointer-events:none;
+    transition:opacity .22s ease;
+  }
+  .logout-overlay.open{ opacity:1; pointer-events:all; }
+
+  .logout-modal{
+    background:#fff; border-radius:20px; width:100%; max-width:400px;
+    padding:36px 32px 28px;
+    box-shadow:0 24px 60px rgba(0,0,0,.20);
+    transform:scale(.92) translateY(12px);
+    transition:transform .25s cubic-bezier(.34,1.56,.64,1), opacity .22s ease;
+    opacity:0; text-align:center;
+  }
+  .logout-overlay.open .logout-modal{ transform:scale(1) translateY(0); opacity:1; }
+
+  .logout-modal-icon{
+    width:64px; height:64px; border-radius:50%;
+    background:linear-gradient(135deg,#fee2e2,#fecaca);
+    display:flex; align-items:center; justify-content:center;
+    margin:0 auto 20px; flex-shrink:0;
+  }
+  .logout-modal-icon svg{ width:30px; height:30px; color:#dc2626; }
+
+  .logout-modal h3{
+    font-family:'Fraunces',serif; font-size:22px; font-weight:600;
+    color:var(--ink); margin-bottom:8px;
+  }
+  .logout-modal p{
+    font-size:13.5px; color:var(--muted); line-height:1.6; margin-bottom:28px;
+  }
+
+  .logout-modal-btns{ display:flex; gap:10px; }
+  .logout-btn-cancel{
+    flex:1; padding:11px 0; border-radius:10px;
+    border:1.5px solid var(--line); background:#fff;
+    font-size:13.5px; font-weight:600; color:var(--ink);
+    cursor:pointer; transition:.16s;
+    font-family:'Plus Jakarta Sans',sans-serif;
+  }
+  .logout-btn-cancel:hover{ background:var(--sage-100); border-color:var(--paddy-500); color:var(--paddy-700); }
+
+  .logout-btn-confirm{
+    flex:1; padding:11px 0; border-radius:10px;
+    border:none; background:#dc2626; color:#fff;
+    font-size:13.5px; font-weight:600; cursor:pointer; transition:.16s;
+    font-family:'Plus Jakarta Sans',sans-serif;
+    display:flex; align-items:center; justify-content:center; gap:7px;
+  }
+  .logout-btn-confirm:hover{ background:#b91c1c; }
+  .logout-btn-confirm svg{ width:15px; height:15px; }
+
+  /* ── COMPLAINT FLOATING BTN ── */
+  #complaintFab {
+    position: fixed; bottom: 28px; right: 28px; z-index: 8000;
+    width: 52px; height: 52px; border-radius: 50%;
+    background: var(--primary); color: #fff; border: none; cursor: pointer;
+    box-shadow: 0 6px 24px rgba(26,107,58,.35);
+    display: flex; align-items: center; justify-content: center;
+    transition: all .2s; font-family: 'Plus Jakarta Sans', sans-serif;
+  }
+  #complaintFab:hover { background: var(--primary-dark); transform: scale(1.1); }
+  #complaintFab svg { width: 22px; height: 22px; }
+  #fabTooltip {
+    position: fixed; bottom: 90px; right: 28px; z-index: 8001;
+    background: var(--text); color: #fff; font-size: 12px; font-weight: 600;
+    padding: 5px 12px; border-radius: 8px; white-space: nowrap;
+    opacity: 0; pointer-events: none; transition: opacity .2s;
+  }
+  #complaintFab:hover + #fabTooltip,
+  #fabTooltip:hover { opacity: 1; }
+
+  /* ── COMPLAINT OVERLAY ── */
+  .cm-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,.48);
+    backdrop-filter: blur(3px); z-index: 9000;
+    display: flex; align-items: center; justify-content: center; padding: 20px;
+    opacity: 0; pointer-events: none; transition: opacity .22s;
+  }
+  .cm-overlay.open { opacity: 1; pointer-events: all; }
+  .cm-box {
+    background: #fff; border-radius: 18px; width: 100%; max-width: 540px;
+    max-height: 92vh; display: flex; flex-direction: column;
+    box-shadow: 0 24px 60px rgba(0,0,0,.20);
+    transform: scale(.94) translateY(10px);
+    transition: transform .26s cubic-bezier(.34,1.56,.64,1), opacity .22s;
+    opacity: 0;
+  }
+  .cm-overlay.open .cm-box { transform: scale(1) translateY(0); opacity: 1; }
+  .cm-head {
+    padding: 18px 22px 16px; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .cm-head-left { display: flex; align-items: center; gap: 11px; }
+  .cm-head-icon {
+    width: 36px; height: 36px; border-radius: 10px;
+    background: var(--primary-light); display: flex; align-items: center; justify-content: center;
+  }
+  .cm-head-icon svg { width: 18px; height: 18px; color: var(--primary); }
+  .cm-head-title { font-size: 15px; font-weight: 700; color: var(--text); }
+  .cm-head-sub { font-size: 11.5px; color: var(--text-muted); margin-top: 1px; }
+  .cm-close {
+    width: 30px; height: 30px; border-radius: 50%; border: none;
+    background: var(--bg); cursor: pointer; display: flex; align-items: center; justify-content: center;
+    transition: background .15s;
+  }
+  .cm-close:hover { background: var(--danger-light); }
+  .cm-close svg { width: 14px; height: 14px; color: var(--text-muted); }
+  .cm-body { padding: 20px 22px; overflow-y: auto; flex: 1; }
+  .cm-foot {
+    padding: 14px 22px; border-top: 1px solid var(--border);
+    display: flex; justify-content: flex-end; gap: 10px;
+  }
+  .cm-btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 9px 18px; border-radius: 9px;
+    font-size: 13px; font-weight: 600; cursor: pointer;
+    border: none; transition: all .16s;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+  }
+  .cm-btn svg { width: 14px; height: 14px; }
+  .cm-btn-cancel { background: var(--bg); color: var(--text); border: 1px solid var(--border); }
+  .cm-btn-cancel:hover { background: var(--border); }
+  .cm-btn-submit { background: var(--primary); color: #fff; box-shadow: 0 4px 14px rgba(26,107,58,.22); }
+  .cm-btn-submit:hover { background: var(--primary-dark); }
+  .cm-fg { display: flex; flex-direction: column; gap: 5px; margin-bottom: 14px; }
+  .cm-label { font-size: 12px; font-weight: 600; color: var(--text-muted); }
+  .cm-label .req { color: var(--danger); }
+  .cm-input, .cm-select, .cm-textarea {
+    padding: 9px 12px; border: 1.5px solid var(--border); border-radius: 9px;
+    font-size: 13.5px; outline: none; transition: all .15s;
+    background: #fff; color: var(--text); font-family: 'Plus Jakarta Sans', sans-serif; width: 100%;
+  }
+  .cm-input:focus, .cm-select:focus, .cm-textarea:focus {
+    border-color: var(--primary); box-shadow: 0 0 0 3px rgba(26,107,58,.10);
+  }
+  .cm-input.err, .cm-select.err, .cm-textarea.err { border-color: var(--danger); }
+  .cm-textarea { resize: vertical; min-height: 90px; }
+  .cm-err { font-size: 11.5px; color: var(--danger); display: none; margin-top: 3px; }
+  .cm-err.show { display: block; }
+  .cm-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .cm-full { grid-column: 1 / -1; }
+  .cm-priority-row { display: flex; gap: 8px; }
+  .cm-prio {
+    flex: 1; display: flex; align-items: center; gap: 6px;
+    padding: 8px 12px; border-radius: 9px; border: 1.5px solid var(--border);
+    cursor: pointer; font-size: 12.5px; font-weight: 500; transition: all .15s;
+  }
+  .cm-prio.sel { border-color: var(--primary); background: var(--primary-light); }
+  .cm-prio.sel-red { border-color: var(--danger); background: var(--danger-light); }
+  .cm-char { font-size: 11px; color: var(--text-muted); text-align: right; }
+
+  /* success */
+  .cm-success { text-align: center; padding: 10px 0 4px; }
+  .cm-success-ring {
+    width: 72px; height: 72px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--primary), #4C7A52);
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 18px; box-shadow: 0 10px 30px rgba(26,107,58,.28);
+  }
+  @keyframes cmPop { 0%{transform:scale(.4);opacity:0} 70%{transform:scale(1.08)} 100%{transform:scale(1);opacity:1} }
+  .cm-success-ring { animation: cmPop .45s cubic-bezier(.34,1.56,.64,1); }
+  .cm-success-ring svg { width: 32px; height: 32px; color: #fff; }
+  .cm-ticket-box {
+    background: var(--primary-light); border-radius: 10px;
+    padding: 14px 16px; text-align: left; margin: 16px 0;
+  }
+  .cm-ticket-row { display: flex; justify-content: space-between; font-size: 12.5px; padding: 4px 0; }
+  .cm-ticket-label { color: var(--text-muted); }
+  .cm-ticket-val { font-weight: 600; color: var(--text); }
+
+</style>
+</head>
+<body class="min-h-screen">
+
+<div class="flex min-h-screen">
+
+  <!-- ============ SIDEBAR ============ -->
+  <aside class="w-[300px] shrink-0 flex flex-col h-screen sticky top-0" style="background:var(--paddy-900);box-shadow:4px 0 20px rgba(0,0,0,.18);">
+
+    <!-- Brand -->
+    <div class="px-6 pt-7 pb-5 relative overflow-hidden" style="border-bottom:1px solid rgba(255,255,255,.1)">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-2xl overflow-hidden flex items-center justify-center shrink-0" style="background:rgba(255,255,255,.15);">
+          <img id="brand-logo" src="logo.png" alt="Logo"
+               onerror="this.style.display='none';document.getElementById('brand-logo-fallback').style.display='flex';"
+               class="w-11 h-11 object-cover">
+          <span id="brand-logo-fallback" style="display:none" class="w-full h-full items-center justify-center text-white font-bold text-[15px] flex">SF</span>
+        </div>
+        <div>
+          <p class="font-display text-[16px] font-semibold leading-tight" style="color:#fff">Soha Food <span style="color:var(--gold-300)">Industries</span></p>
+          <p class="text-[11px] tracking-wide" style="color:rgba(255,255,255,.5)">Rice Mill Management</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mill switcher dropdown in sidebar -->
+    <div class="px-4 py-3" style="border-bottom:1px solid rgba(255,255,255,.08)">
+      <div class="loc-dropdown" id="sidebarLocDropdown">
+        <div class="loc-trigger" onclick="toggleLocDropdown()">
+          <div class="loc-trigger-left">
+            <span class="loc-trigger-dot"></span>
+            <span class="loc-trigger-name" id="sidebarLocName">Head Office</span>
+          </div>
+          <svg class="loc-trigger-chevron" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+        </div>
+        <div class="loc-menu" id="locMenu">
+          <div class="loc-option selected" onclick="selectLocation(this,'Head Office')">
+            <span class="opt-dot"></span> Head Office
+            <svg class="opt-check" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+          </div>
+          <div class="loc-option" onclick="selectLocation(this,'Soha Auto Unit 1')">
+            <span class="opt-dot"></span> Soha Auto Unit 1
+            <svg class="opt-check" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+          </div>
+          <div class="loc-option" onclick="selectLocation(this,'Soha Auto Unit 2')">
+            <span class="opt-dot"></span> Soha Auto Unit 2
+            <svg class="opt-check" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+          </div>
+          <div class="loc-option" onclick="selectLocation(this,'Vai Vai Auto')">
+            <span class="opt-dot"></span> Vai Vai Auto
+            <svg class="opt-check" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- Menu -->
+    <nav class="flex-1 overflow-y-auto scrollbar-thin px-0 py-4 space-y-0">
+    <a href="dashboard.html" class="menu-item active-item"><i data-lucide="layout-dashboard"></i> Dashboard</a>
+
+    <p class="menu-group-title" style="padding:20px 18px 4px">Contacts</p>
+    <a href="customer-module.html" class="menu-item"><i data-lucide="users"></i> Customers <span class="badge">248</span></a>
+    <a href="suppliers.html" class="menu-item"><i data-lucide="truck"></i> Suppliers</a>
+    <a href="contact-groups.html" class="menu-item"><i data-lucide="folder-tree"></i> Contact Groups</a>
+
+    <p class="menu-group-title" style="padding:20px 18px 4px">Inventory</p>
+    <a href="item-categories.html" class="menu-item"><i data-lucide="tags"></i> Item Categories</a>
+    <a href="items-module.html" class="menu-item"><i data-lucide="package"></i> Items</a>
+    <a href="units-module.html" class="menu-item"><i data-lucide="ruler"></i> Units</a>
+    <a href="godowns-module.html" class="menu-item"><i data-lucide="warehouse"></i> Godowns</a>
+    <a href="stock-transfer.html" class="menu-item"><i data-lucide="arrow-left-right"></i> Stock Transfer</a>
+    <a href="damage-entry.html" class="menu-item"><i data-lucide="alert-triangle"></i> Damage Entry</a>
+    <a href="stock-adjustment.html" class="menu-item"><i data-lucide="sliders-horizontal"></i> Stock Adjustment</a>
+
+    <p class="menu-group-title" style="padding:20px 18px 4px">Transactions</p>
+    <a href="purchase-module.html" class="menu-item"><i data-lucide="shopping-cart"></i> Purchase</a>
+    <a href="purchase-return.html" class="menu-item"><i data-lucide="undo-2"></i> Purchase Return</a>
+    <a href="sales-module.html" class="menu-item"><i data-lucide="receipt"></i> Sales</a>
+    <a href="sales-orders-module.html" class="menu-item"><i data-lucide="clipboard-list"></i> Sales Orders</a>
+    <a href="sales-return.html" class="menu-item"><i data-lucide="corner-up-left"></i> Sales Return</a>
+    <a href="pos-module.html" class="menu-item"><i data-lucide="store"></i> POS</a>
+    <a href="payments-received-module.html" class="menu-item"><i data-lucide="arrow-down-circle"></i> Payments Received</a>
+    <a href="payments-sent.html" class="menu-item"><i data-lucide="arrow-up-circle"></i> Payments Sent</a>
+    <a href="contra-entry.html" class="menu-item"><i data-lucide="repeat"></i> Contra Entry</a>
+    <a href="journal-entry.html" class="menu-item"><i data-lucide="book-open"></i> Journal Entry</a>
+
+    <p class="menu-group-title" style="padding:20px 18px 4px">Production</p>
+    <a href="working-orders.html" class="menu-item"><i data-lucide="settings-2"></i> Working Orders</a>
+    <a href="finished-product.html" class="menu-item"><i data-lucide="package-check"></i> Finished Products</a>
+    <a href="production-report.html" class="menu-item"><i data-lucide="bar-chart-3"></i> Production Report</a>
+
+    <p class="menu-group-title" style="padding:20px 18px 4px">Rent Milling</p>
+    <a href="rent-purchase.html" class="menu-item"><i data-lucide="log-in"></i> Rent Purchase</a>
+    <a href="rent-sale.html" class="menu-item"><i data-lucide="log-out"></i> Rent Sale</a>
+    <a href="rent-adjustment.html" class="menu-item"><i data-lucide="sliders-horizontal"></i> Rent Adjustment</a>
+    <a href="rent-voucher.html" class="menu-item"><i data-lucide="file-text"></i> Rent Voucher</a>
+    <a href="rent-report.html" class="menu-item"><i data-lucide="bar-chart-2"></i> Rent Report</a>
+
+    <p class="menu-group-title" style="padding:20px 18px 4px">Spare Parts</p>
+    <a href="parts-catalog-module.html" class="menu-item"><i data-lucide="wrench"></i> Parts Catalog</a>
+    <a href="issue-purchase.html" class="menu-item"><i data-lucide="package-plus"></i> Issue / Purchase</a>
+    <a href="maintenance-log.html" class="menu-item"><i data-lucide="wrench"></i> Maintenance Log</a>
+
+    <p class="menu-group-title" style="padding:20px 18px 4px;display:flex;align-items:center">Gate Pass <span class="new-pill-sb">NEW</span></p>
+    <a href="vehicle-entry.html" class="menu-item"><i data-lucide="truck"></i> Vehicle Entry</a>
+    <a href="vehicle-exit.html" class="menu-item"><i data-lucide="log-out"></i> Vehicle Exit</a>
+    <a href="weighbridge.html" class="menu-item"><i data-lucide="scale"></i> Weighbridge</a>
+    <a href="gate-pass-history.html" class="menu-item"><i data-lucide="history"></i> Gate Pass History</a>
+
+    <p class="menu-group-title" style="padding:20px 18px 4px;display:flex;align-items:center">Attendance <span class="new-pill-sb">NEW</span></p>
+    <a href="device-sync.html" class="menu-item"><i data-lucide="fingerprint"></i> Device Sync</a>
+    <a href="daily-attendance-module.html" class="menu-item"><i data-lucide="calendar-check"></i> Daily Attendance</a>
+    <a href="roster.html" class="menu-item"><i data-lucide="calendar-days"></i> Roster</a>
+    <a href="timesheet.html" class="menu-item"><i data-lucide="clock"></i> Timesheet</a>
+
+    <p class="menu-group-title" style="padding:20px 18px 4px">Payroll &amp; HR</p>
+    <a href="departments.html" class="menu-item"><i data-lucide="building-2"></i> Departments</a>
+    <a href="designations.html" class="menu-item"><i data-lucide="id-card"></i> Designations</a>
+    <a href="shifts.html" class="menu-item"><i data-lucide="sun"></i> Shifts</a>
+    <a href="employees.html" class="menu-item"><i data-lucide="user-round"></i> Employees</a>
+    <a href="advance-bonus.html" class="menu-item"><i data-lucide="hand-coins"></i> Advance &amp; Bonus</a>
+    <a href="salary-generation-module.html" class="menu-item"><i data-lucide="wallet"></i> Salary Generation</a>
+    <a href="labour-bills.html" class="menu-item"><i data-lucide="hard-hat"></i> Labour Bills</a>
+
+    <p class="menu-group-title" style="padding:20px 18px 4px">Accounts</p>
+    <a href="chart-of-accounts.html" class="menu-item"><i data-lucide="layers"></i> Chart of Accounts</a>
+    <a href="ledgers.html" class="menu-item"><i data-lucide="book"></i> Ledgers</a>
+    <a href="daybook-module.html" class="menu-item"><i data-lucide="calendar"></i> Day Book</a>
+    <a href="trial-balance.html" class="menu-item"><i data-lucide="scale-3d"></i> Trial Balance</a>
+    <a href="detail-trial-balance.html" class="menu-item"><i data-lucide="file-spreadsheet"></i> Detail Trial Balance</a>
+    <a href="balance-sheet.html" class="menu-item"><i data-lucide="landmark"></i> Balance Sheet</a>
+    <a href="profit-loss-module.html" class="menu-item"><i data-lucide="trending-up"></i> Profit &amp; Loss</a>
+
+    <p class="menu-group-title" style="padding:20px 18px 4px">Reports</p>
+    <a href="stock-report-module.html" class="menu-item"><i data-lucide="boxes"></i> Stock Report</a>
+    <a href="sales-purchase-module.html" class="menu-item"><i data-lucide="line-chart"></i> Sales &amp; Purchase</a>
+    <a href="payroll-report.html" class="menu-item"><i data-lucide="file-bar-chart"></i> Payroll Report</a>
+
+    <p class="menu-group-title" style="padding:20px 18px 4px">Communication</p>
+    <a href="sms-settings.html" class="menu-item"><i data-lucide="message-square"></i> SMS Settings</a>
+    <a href="notifications-module.html" class="menu-item"><i data-lucide="bell"></i> Notifications <span class="badge">12</span></a>
+    <a href="complaint-module.html" class="menu-item"><i data-lucide="ticket"></i> Complaints / Support <span class="badge" id="sidebarOpenCount">3</span></a>
+
+    <p class="menu-group-title" style="padding:20px 18px 4px">Administration</p>
+    <a href="users-roles.html" class="menu-item"><i data-lucide="shield-check"></i> Users &amp; Roles</a>
+    <a href="mills-branches.html" class="menu-item"><i data-lucide="map-pin"></i> Mills &amp; Branches</a>
+    <a href="activity-log.html" class="menu-item"><i data-lucide="activity"></i> Activity Log</a>
+    <a href="system-settings.html" class="menu-item"><i data-lucide="settings"></i> System Settings</a>
+
+    <div style="height:24px"></div>
+  </nav>
+
+    <!-- user -->
+    <div class="px-6 py-4 flex items-center gap-3" style="border-top:1px solid rgba(255,255,255,.1)">
+      <div class="w-9 h-9 rounded-full flex items-center justify-center text-white text-sm font-bold" style="background:rgba(255,255,255,.2)">SF</div>
+      <div class="flex-1 min-w-0">
+        <p class="text-[13px] font-semibold truncate" style="color:#fff">Soha Food Industries</p>
+        <p class="text-[11px]" style="color:rgba(255,255,255,.5)">Super Admin</p>
+      </div>
+      <i data-lucide="log-out" class="w-4 h-4" style="color:rgba(255,255,255,.4);cursor:pointer;" onclick="openLogoutModal()"></i>
+    </div>
+
+    <!-- Copyright footer -->
+    <div class="px-5 py-3" style="border-top:1px solid rgba(255,255,255,.08);background:rgba(0,0,0,.15)">
+      <p class="text-[10px] text-center leading-relaxed" style="color:rgba(255,255,255,.3)">
+        Developed by <span class="font-semibold" style="color:rgba(255,255,255,.6)">Tanjim Patwary</span><br>
+        Software Version <span id="sw-version" class="font-semibold">1.0.0</span>
+        &nbsp;·&nbsp; &copy; <span id="copy-year"></span> All rights reserved
+      </p>
+    </div>
+  </aside>
+
+  <!-- ============ MAIN ============ -->
+  <main class="flex-1 min-w-0">
+
+    <!-- Topbar -->
+    <header class="sticky top-0 z-10 bg-[var(--cream)]/90 backdrop-blur border-b border-[var(--line)] px-10 py-4 flex items-center justify-between">
+      <div>
+        <p class="text-[12px] text-[var(--muted)]">Dashboard</p>
+        <h1 class="font-display text-[26px] font-semibold text-[var(--paddy-900)]" id="greetingText">Good morning, Soha Food Industries</h1>
+      </div>
+      <div class="flex items-center gap-3">
+        <div class="hidden md:flex items-center gap-2 bg-white border border-[var(--line)] rounded-full px-4 py-2 text-[13px] text-[var(--muted)]">
+          <i data-lucide="calendar" class="w-4 h-4"></i> <span id="todayDate">13 June 2026</span>
+        </div>
+        <div class="qa-dropdown" id="quickAddDropdown">
+          <button class="bg-[var(--paddy-700)] text-white text-[13px] font-semibold rounded-full px-5 py-2.5 flex items-center gap-2 hover:bg-[var(--paddy-900)] transition" onclick="toggleQuickAdd(event)">
+            <i data-lucide="plus" class="w-4 h-4"></i> Quick add
+            <svg class="w-3.5 h-3.5 qa-chevron" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+          </button>
+          <div class="qa-menu" id="quickAddMenu">
+            <p class="qa-group-title">Transactions</p>
+            <a href="sales-module.html" class="qa-item"><i data-lucide="receipt"></i> New Sale</a>
+            <a href="purchase-module.html" class="qa-item"><i data-lucide="shopping-cart"></i> New Purchase</a>
+            <a href="payments-received-module.html" class="qa-item"><i data-lucide="arrow-down-circle"></i> Payment Received</a>
+            <a href="payments-sent.html" class="qa-item"><i data-lucide="arrow-up-circle"></i> Payment Sent</a>
+            <div class="qa-divider"></div>
+            <p class="qa-group-title">Contacts &amp; Stock</p>
+            <a href="customer-module.html" class="qa-item"><i data-lucide="user-plus"></i> New Customer</a>
+            <a href="stock-transfer.html" class="qa-item"><i data-lucide="arrow-left-right"></i> Stock Transfer</a>
+            <a href="employees.html" class="qa-item"><i data-lucide="user-round"></i> New Employee</a>
+          </div>
+        </div>
+      </div>
+    </header>
+
+  <!-- ============ DASHBOARD ============ -->
+
+  <!-- ============ DASHBOARD ============ -->
+
+  <!-- Summary banner -->
+  <section class="px-8 pt-8">
+    <div class="relative overflow-hidden rounded-[24px] p-8" style="background:linear-gradient(120deg,var(--paddy-900) 0%,var(--paddy-700) 60%, #3a6b46 100%);">
+      <div class="absolute inset-0 opacity-[0.10] grain-pattern"></div>
+      <svg class="absolute -right-4 -top-6 opacity-20" width="200" height="200" viewBox="0 0 100 100" fill="none">
+        <g stroke="#F0CE89" stroke-width="1">
+          <path class="stalk" d="M50 95V20"/>
+          <path class="stalk" d="M50 35c0-10 -10-14 -18-14 0 10 8 17 18 14Z" fill="#F0CE89" stroke="none"/>
+          <path class="stalk" d="M50 35c0-10 10-14 18-14 0 10 -8 17 -18 14Z" fill="#D9A441" stroke="none"/>
+          <path class="stalk" d="M50 50c0-10 -10-14 -18-14 0 10 8 17 18 14Z" fill="#D9A441" stroke="none"/>
+          <path class="stalk" d="M50 50c0-10 10-14 18-14 0 10 -8 17 -18 14Z" fill="#F0CE89" stroke="none"/>
+        </g>
+      </svg>
+      <div class="relative flex flex-wrap items-center justify-between gap-6">
+        <div>
+          <p class="text-[11px] tracking-[0.2em] uppercase text-[var(--gold-300)] font-semibold mb-1" id="bannerEyebrow">Overall Status — June 2026</p>
+          <h2 class="font-display text-white text-[28px] leading-tight font-semibold" id="bannerHeading">All Three Mills — Combined Overview</h2>
+          <p class="text-white/60 text-[13px] mt-1" id="bannerSub">Soha Auto Unit 1 · Soha Auto Unit 2 · Vai Vai Auto consolidated data</p>
+        </div>
+        <div class="flex flex-wrap gap-3">
+          <div class="bg-white/10 border border-white/15 rounded-2xl px-5 py-3 text-center">
+            <p class="text-white text-[22px] font-semibold font-display" id="bannerSales">৳ 2.04 Cr</p>
+            <p class="text-white/60 text-[11px]">Total Sales (Monthly)</p>
+          </div>
+          <div class="bg-white/10 border border-white/15 rounded-2xl px-5 py-3 text-center">
+            <p class="text-[22px] font-semibold font-display" style="color:var(--gold-300)" id="bannerProfit">৳ 34 L</p>
+            <p class="text-white/60 text-[11px]">Total Net Profit</p>
+          </div>
+          <div class="bg-white/10 border border-white/15 rounded-2xl px-5 py-3 text-center">
+            <p class="text-white text-[22px] font-semibold font-display" id="bannerProduction">1,840 MT</p>
+            <p class="text-white/60 text-[11px]">Total Production</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Period selector -->
+  <div class="px-8 pt-5 flex items-center gap-3">
+    <p class="text-[12px] font-semibold text-[var(--muted)] uppercase tracking-widest">Period:</p>
+    <div class="flex gap-2">
+      <button class="px-4 py-1.5 rounded-full text-[12px] font-semibold text-white" style="background:var(--paddy-700)">This Month</button>
+      <button class="px-4 py-1.5 rounded-full text-[12px] font-semibold border border-[var(--line)] text-[var(--muted)]">Last Month</button>
+      <button class="px-4 py-1.5 rounded-full text-[12px] font-semibold border border-[var(--line)] text-[var(--muted)]">This Year</button>
+    </div>
+  </div>
+
+  <!-- ===== 3 MILL CARDS ===== -->
+  <section class="px-8 pt-5 pb-4">
+    <div class="flex items-center gap-2 mb-4">
+      <p class="text-[12px] tracking-[0.18em] uppercase text-[var(--gold-500)] font-bold" id="millProgressLabel">Mill-wise Progress</p>
+      <div class="h-px flex-1" style="background:linear-gradient(90deg,var(--gold-300),transparent)"></div>
+    </div>
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+
+      <!-- MILL 1 -->
+      <div class="rounded-[20px] border border-[var(--line)] bg-white overflow-hidden" data-branch="Soha Auto Unit 1">
+        <div class="px-5 py-4 flex items-center justify-between" style="background:linear-gradient(90deg,var(--paddy-900),var(--paddy-700))">
+          <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-xl flex items-center justify-center bg-white/15">
+              <i data-lucide="factory" class="w-4 h-4 text-white"></i>
+            </div>
+            <div>
+              <p class="text-white font-semibold text-[14px]">Soha Auto Unit 1</p>
+              <p class="text-white/60 text-[11px]">Tarimpur, Dinajpur</p>
+            </div>
+          </div>
+          <span class="text-[10px] font-bold px-2.5 py-1 rounded-full bg-emerald-400/20 text-emerald-300">Running</span>
+        </div>
+        <div class="px-5 py-4 space-y-4">
+          <!-- Doughnut: P&L -->
+          <div class="flex items-center gap-4">
+            <div style="width:90px;height:90px;flex-shrink:0"><canvas id="plChart1"></canvas></div>
+            <div class="space-y-1.5">
+              <div>
+                <p class="text-[11px] text-[var(--muted)]">Net Profit</p>
+                <p class="text-[16px] font-bold" style="color:var(--paddy-700)">৳ 14.2 L <span class="text-[11px] text-emerald-500 font-semibold">▲ 8.3%</span></p>
+              </div>
+              <div>
+                <p class="text-[11px] text-[var(--muted)]">Total Cost</p>
+                <p class="text-[14px] font-semibold" style="color:var(--clay-500)">৳ 69.8 L</p>
+              </div>
+              <div>
+                <p class="text-[11px] text-[var(--muted)]">Revenue</p>
+                <p class="text-[14px] font-semibold text-[var(--ink)]">৳ 84 L</p>
+              </div>
+            </div>
+          </div>
+          <!-- Production bar chart -->
+          <div>
+            <p class="text-[11px] text-[var(--muted)] font-semibold uppercase tracking-widest mb-2">Production (MT)</p>
+            <canvas id="prodChart1" height="90"></canvas>
+          </div>
+          <!-- Stock row -->
+          <div class="border-t border-[var(--line)] pt-3 grid grid-cols-3 gap-2 text-center">
+            <div><p class="text-[11px] text-[var(--muted)]">Paddy Stock</p><p class="font-bold text-[13px]">620 MT</p></div>
+            <div><p class="text-[11px] text-[var(--muted)]">Receivable</p><p class="font-bold text-[13px]" style="color:var(--clay-500)">৳ 12 L</p></div>
+            <div><p class="text-[11px] text-[var(--muted)]">Payable</p><p class="font-bold text-[13px]" style="color:var(--paddy-700)">৳ 8 L</p></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MILL 2 -->
+      <div class="rounded-[20px] border border-[var(--line)] bg-white overflow-hidden" data-branch="Soha Auto Unit 2">
+        <div class="px-5 py-4 flex items-center justify-between" style="background:linear-gradient(90deg,#5B3E1F,#8B6035)">
+          <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-xl flex items-center justify-center bg-white/15">
+              <i data-lucide="factory" class="w-4 h-4 text-white"></i>
+            </div>
+            <div>
+              <p class="text-white font-semibold text-[14px]">Soha Auto Unit 2</p>
+              <p class="text-white/60 text-[11px]">Laldighi, Tarimpur, Dinajpur</p>
+            </div>
+          </div>
+          <span class="text-[10px] font-bold px-2.5 py-1 rounded-full bg-emerald-400/20 text-emerald-300">Running</span>
+        </div>
+        <div class="px-5 py-4 space-y-4">
+          <div class="flex items-center gap-4">
+            <div style="width:90px;height:90px;flex-shrink:0"><canvas id="plChart2"></canvas></div>
+            <div class="space-y-1.5">
+              <div>
+                <p class="text-[11px] text-[var(--muted)]">Net Profit</p>
+                <p class="text-[16px] font-bold" style="color:var(--paddy-700)">৳ 11.5 L <span class="text-[11px] text-emerald-500 font-semibold">▲ 5.1%</span></p>
+              </div>
+              <div>
+                <p class="text-[11px] text-[var(--muted)]">Total Cost</p>
+                <p class="text-[14px] font-semibold" style="color:var(--clay-500)">৳ 60.5 L</p>
+              </div>
+              <div>
+                <p class="text-[11px] text-[var(--muted)]">Revenue</p>
+                <p class="text-[14px] font-semibold text-[var(--ink)]">৳ 72 L</p>
+              </div>
+            </div>
+          </div>
+          <div>
+            <p class="text-[11px] text-[var(--muted)] font-semibold uppercase tracking-widest mb-2">Production (MT)</p>
+            <canvas id="prodChart2" height="90"></canvas>
+          </div>
+          <div class="border-t border-[var(--line)] pt-3 grid grid-cols-3 gap-2 text-center">
+            <div><p class="text-[11px] text-[var(--muted)]">Paddy Stock</p><p class="font-bold text-[13px]">540 MT</p></div>
+            <div><p class="text-[11px] text-[var(--muted)]">Receivable</p><p class="font-bold text-[13px]" style="color:var(--clay-500)">৳ 18 L</p></div>
+            <div><p class="text-[11px] text-[var(--muted)]">Payable</p><p class="font-bold text-[13px]" style="color:var(--paddy-700)">৳ 11 L</p></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MILL 3 -->
+      <div class="rounded-[20px] border border-[var(--line)] bg-white overflow-hidden" data-branch="Vai Vai Auto">
+        <div class="px-5 py-4 flex items-center justify-between" style="background:linear-gradient(90deg,#2B3A5E,#3D5188)">
+          <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-xl flex items-center justify-center bg-white/15">
+              <i data-lucide="factory" class="w-4 h-4 text-white"></i>
+            </div>
+            <div>
+              <p class="text-white font-semibold text-[14px]">Vai Vai Auto</p>
+              <p class="text-white/60 text-[11px]">Auliapur, Dinajpur</p>
+            </div>
+          </div>
+          <span class="text-[10px] font-bold px-2.5 py-1 rounded-full bg-emerald-400/20 text-emerald-300">Running</span>
+        </div>
+        <div class="px-5 py-4 space-y-4">
+          <div class="flex items-center gap-4">
+            <div style="width:90px;height:90px;flex-shrink:0"><canvas id="plChart3"></canvas></div>
+            <div class="space-y-1.5">
+              <div>
+                <p class="text-[11px] text-[var(--muted)]">Net Profit</p>
+                <p class="text-[16px] font-bold" style="color:var(--paddy-700)">৳ 8.3 L <span class="text-[11px] text-red-500 font-semibold">▼ 12.4%</span></p>
+              </div>
+              <div>
+                <p class="text-[11px] text-[var(--muted)]">Total Cost</p>
+                <p class="text-[14px] font-semibold" style="color:var(--clay-500)">৳ 39.7 L</p>
+              </div>
+              <div>
+                <p class="text-[11px] text-[var(--muted)]">Revenue</p>
+                <p class="text-[14px] font-semibold text-[var(--ink)]">৳ 48 L</p>
+              </div>
+            </div>
+          </div>
+          <div>
+            <p class="text-[11px] text-[var(--muted)] font-semibold uppercase tracking-widest mb-2">Production (MT)</p>
+            <canvas id="prodChart3" height="90"></canvas>
+          </div>
+          <div class="border-t border-[var(--line)] pt-3 grid grid-cols-3 gap-2 text-center">
+            <div><p class="text-[11px] text-[var(--muted)]">Paddy Stock</p><p class="font-bold text-[13px]">380 MT</p></div>
+            <div><p class="text-[11px] text-[var(--muted)]">Receivable</p><p class="font-bold text-[13px]" style="color:var(--clay-500)">৳ 9 L</p></div>
+            <div><p class="text-[11px] text-[var(--muted)]">Payable</p><p class="font-bold text-[13px]" style="color:var(--paddy-700)">৳ 6 L</p></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ===== BOTTOM ROW — Combined chart + Activities ===== -->
+  <section class="px-8 pb-10 grid grid-cols-1 xl:grid-cols-3 gap-5">
+
+    <!-- Combined monthly revenue + profit line chart -->
+    <div class="xl:col-span-2 rounded-[20px] border border-[var(--line)] bg-white p-6" id="comparativeAnalysisCard">
+      <div class="flex items-center justify-between mb-5">
+        <div>
+          <p class="text-[12px] tracking-[0.14em] uppercase text-[var(--gold-500)] font-bold">Comparative Analysis</p>
+          <h3 class="font-display text-[18px] font-semibold text-[var(--paddy-900)] mt-0.5">Monthly Revenue vs Profit — All Mills</h3>
+        </div>
+        <div class="flex gap-3 text-[11px] font-semibold">
+          <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm inline-block" style="background:var(--paddy-500)"></span>Revenue</span>
+          <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm inline-block" style="background:var(--gold-500)"></span>Profit</span>
+          <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm inline-block" style="background:var(--clay-500)"></span>Cost</span>
+        </div>
+      </div>
+      <canvas id="combinedChart" height="160"></canvas>
+    </div>
+
+    <!-- Recent activities -->
+    <div class="rounded-[20px] border border-[var(--line)] bg-white p-6">
+      <p class="text-[12px] tracking-[0.14em] uppercase text-[var(--gold-500)] font-bold mb-1">Recent Activity</p>
+      <h3 class="font-display text-[18px] font-semibold text-[var(--paddy-900)] mb-4">Today's Transactions</h3>
+      <div class="space-y-3">
+        <div class="flex items-start gap-3 pb-3 border-b border-[var(--line)]">
+          <div class="w-8 h-8 rounded-lg flex items-center justify-center shrink-0" style="background:var(--sage-100)">
+            <i data-lucide="arrow-down-circle" class="w-3.5 h-3.5" style="color:var(--paddy-500)"></i>
+          </div>
+          <div class="flex-1 min-w-0">
+            <p class="text-[12px] font-semibold">Paddy Purchase — Mill 1</p>
+            <p class="text-[11px] text-[var(--muted)]">120 MT · Al-Amin Traders</p>
+          </div>
+          <p class="text-[12px] font-bold shrink-0" style="color:var(--clay-500)">৳ 42 L</p>
+        </div>
+        <div class="flex items-start gap-3 pb-3 border-b border-[var(--line)]">
+          <div class="w-8 h-8 rounded-lg flex items-center justify-center shrink-0" style="background:#FBEBE3">
+            <i data-lucide="arrow-up-circle" class="w-3.5 h-3.5" style="color:var(--clay-500)"></i>
+          </div>
+          <div class="flex-1 min-w-0">
+            <p class="text-[12px] font-semibold">Rice Sale — Mill 2</p>
+            <p class="text-[11px] text-[var(--muted)]">80 MT · Messrs Karim</p>
+          </div>
+          <p class="text-[12px] font-bold shrink-0 text-emerald-600">৳ 38 L</p>
+        </div>
+        <div class="flex items-start gap-3 pb-3 border-b border-[var(--line)]">
+          <div class="w-8 h-8 rounded-lg flex items-center justify-center shrink-0 bg-amber-50">
+            <i data-lucide="wrench" class="w-3.5 h-3.5 text-amber-500"></i>
+          </div>
+          <div class="flex-1 min-w-0">
+            <p class="text-[12px] font-semibold">Repair Cost — Mill 3</p>
+            <p class="text-[11px] text-[var(--muted)]">Husking roller replacement</p>
+          </div>
+          <p class="text-[12px] font-bold shrink-0" style="color:var(--clay-500)">৳ 1.8 L</p>
+        </div>
+        <div class="flex items-start gap-3 pb-3 border-b border-[var(--line)]">
+          <div class="w-8 h-8 rounded-lg flex items-center justify-center shrink-0" style="background:var(--sage-100)">
+            <i data-lucide="package-check" class="w-3.5 h-3.5" style="color:var(--paddy-500)"></i>
+          </div>
+          <div class="flex-1 min-w-0">
+            <p class="text-[12px] font-semibold">Production Done — Mill 1</p>
+            <p class="text-[11px] text-[var(--muted)]">Atap Rice Batch #A-221</p>
+          </div>
+          <p class="text-[12px] font-bold shrink-0 text-emerald-600">45 MT</p>
+        </div>
+        <div class="flex items-start gap-3">
+          <div class="w-8 h-8 rounded-lg flex items-center justify-center shrink-0 bg-blue-50">
+            <i data-lucide="truck" class="w-3.5 h-3.5 text-blue-400"></i>
+          </div>
+          <div class="flex-1 min-w-0">
+            <p class="text-[12px] font-semibold">Gate Pass — Mill 2</p>
+            <p class="text-[11px] text-[var(--muted)]">Dhaka Metro Truck · DHA-4421</p>
+          </div>
+          <p class="text-[12px] font-bold shrink-0 text-blue-500">Exit</p>
+        </div>
+      </div>
+    </div>
+
+  </section>
+
+  </main>
+</div>
+
+<!-- ══ LOGOUT CONFIRMATION MODAL ══ -->
+<div class="logout-overlay" id="logoutOverlay" onclick="handleLogoutOverlayClick(event)">
+  <div class="logout-modal" id="logoutModal">
+    <div class="logout-modal-icon">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+          d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
+      </svg>
+    </div>
+    <h3>Sign Out?</h3>
+    <p>Are you sure you want to sign out?<br>Your current session will be ended.</p>
+    <div class="logout-modal-btns">
+      <button class="logout-btn-cancel" onclick="closeLogoutModal()">Cancel</button>
+      <button class="logout-btn-confirm" onclick="confirmLogout()">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+            d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
+        </svg>
+        Sign Out
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+lucide.createIcons();
+
+// ── Logout Modal ─────────────────────────────────────────
+function openLogoutModal() {
+  document.getElementById('logoutOverlay').classList.add('open');
+}
+function closeLogoutModal() {
+  document.getElementById('logoutOverlay').classList.remove('open');
+}
+function handleLogoutOverlayClick(e) {
+  if (e.target === document.getElementById('logoutOverlay')) closeLogoutModal();
+}
+function confirmLogout() {
+  // Replace with actual logout logic: window.location.href = '/logout'
+  closeLogoutModal();
+  alert('You have been signed out.');
+}
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeLogoutModal();
+});
+
+// ── Location Switcher (pills ↔ sidebar dropdown synced) ──────────────────────
+function switchLocation(el) {
+  document.querySelectorAll('#location-pills .mill-pill').forEach(p => p.classList.remove('active'));
+  el.classList.add('active');
+  const loc = el.dataset.loc;
+  // Sync sidebar dropdown
+  document.getElementById('sidebarLocName').textContent = loc;
+  document.querySelectorAll('#locMenu .loc-option').forEach(o => {
+    o.classList.toggle('selected', o.textContent.trim().startsWith(loc));
+  });
+}
+
+function toggleLocDropdown() {
+  const dd = document.getElementById('sidebarLocDropdown');
+  dd.classList.toggle('open');
+}
+
+function selectLocation(el, name) {
+  // Update sidebar dropdown
+  document.querySelectorAll('#locMenu .loc-option').forEach(o => o.classList.remove('selected'));
+  el.classList.add('selected');
+  document.getElementById('sidebarLocName').textContent = name;
+  document.getElementById('sidebarLocDropdown').classList.remove('open');
+  // Sync topbar pills
+  document.querySelectorAll('#location-pills .mill-pill').forEach(p => {
+    p.classList.toggle('active', p.dataset.loc === name);
+  });
+}
+
+// Close dropdown on outside click
+document.addEventListener('click', e => {
+  const dd = document.getElementById('sidebarLocDropdown');
+  if (dd && !dd.contains(e.target)) dd.classList.remove('open');
+
+  const qa = document.getElementById('quickAddDropdown');
+  if (qa && !qa.contains(e.target)) qa.classList.remove('open');
+});
+
+function toggleQuickAdd(e) {
+  e.stopPropagation();
+  document.getElementById('quickAddDropdown').classList.toggle('open');
+}
+
+document.getElementById('copy-year').textContent = new Date().getFullYear();
+
+// ── Dynamic greeting (time-of-day) + live date ───────────────────────
+function updateGreeting() {
+  const now = new Date();
+  const hour = now.getHours();
+  let greeting = 'Good night';
+  if (hour >= 5 && hour < 12) greeting = 'Good morning';
+  else if (hour >= 12 && hour < 17) greeting = 'Good afternoon';
+  else if (hour >= 17 && hour < 21) greeting = 'Good evening';
+
+  const greetEl = document.getElementById('greetingText');
+  if (greetEl) greetEl.textContent = `${greeting}, Soha Food Industries`;
+
+  const dateEl = document.getElementById('todayDate');
+  if (dateEl) {
+    dateEl.textContent = now.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+  }
+}
+updateGreeting();
+setInterval(updateGreeting, 60 * 1000); // keep accurate if the dashboard stays open across a time boundary
+
+// Production bar charts per mill
+function makeProdChart(id, data) {
+  new Chart(document.getElementById(id), {
+    type: 'bar',
+    data: {
+      labels: ['Atap Rice', 'Boiled Rice', 'Bran'],
+      datasets: [{ data, backgroundColor: ['#D9A441','#4C7A52','#C9C2AE'], borderRadius: 6, borderSkipped: false }]
+    },
+    options: {
+      plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => c.parsed.y + ' MT' } } },
+      scales: {
+        x: { grid: { display: false }, ticks: { font: { size: 10, family: 'Plus Jakarta Sans' }, color: '#8C8576' } },
+        y: { grid: { color: '#F0EDE5' }, ticks: { font: { size: 10 }, color: '#8C8576' } }
+      },
+      animation: { duration: 700 }
+    }
+  });
+}
+makeProdChart('prodChart1', [380, 240, 95]);
+makeProdChart('prodChart2', [320, 360, 110]);
+makeProdChart('prodChart3', [180, 270, 85]);
+
+// P&L doughnut charts per mill
+function makePLChart(id, profit, cost) {
+  new Chart(document.getElementById(id), {
+    type: 'doughnut',
+    data: {
+      labels: ['Profit','Cost'],
+      datasets: [{ data: [profit, cost], backgroundColor: ['#4C7A52','#C76F4A'], borderWidth: 0, hoverOffset: 4 }]
+    },
+    options: {
+      cutout: '68%',
+      plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => '৳ ' + c.parsed + ' L' } } },
+      animation: { duration: 700 }
+    }
+  });
+}
+makePLChart('plChart1', 14.2, 69.8);
+makePLChart('plChart2', 11.5, 60.5);
+makePLChart('plChart3', 8.3, 39.7);
+
+// Combined grouped bar chart
+new Chart(document.getElementById('combinedChart'), {
+  type: 'bar',
+  data: {
+    labels: ['Soha Auto Unit 1', 'Soha Auto Unit 2', 'Vai Vai Auto'],
+    datasets: [
+      { label: 'Revenue (L)', data: [84, 72, 48], backgroundColor: '#4C7A52', borderRadius: 6, borderSkipped: false },
+      { label: 'Net Profit (L)', data: [14.2, 11.5, 8.3], backgroundColor: '#D9A441', borderRadius: 6, borderSkipped: false },
+      { label: 'Total Cost (L)', data: [69.8, 60.5, 39.7], backgroundColor: '#C76F4A', borderRadius: 6, borderSkipped: false }
+    ]
+  },
+  options: {
+    plugins: {
+      legend: { display: true, position: 'bottom', labels: { font: { size: 11, family: 'Plus Jakarta Sans' }, boxWidth: 12, padding: 16 } },
+      tooltip: { callbacks: { label: c => c.dataset.label + ': ৳ ' + c.parsed.y + ' L' } }
+    },
+    scales: {
+      x: { grid: { display: false }, ticks: { font: { size: 11, family: 'Plus Jakarta Sans' }, color: '#4A463E' } },
+      y: { grid: { color: '#F0EDE5' }, ticks: { font: { size: 11 }, color: '#8C8576', callback: v => '৳ ' + v + ' L' } }
+    },
+    animation: { duration: 800, easing: 'easeOutQuart' }
+  }
+});
+
+/* ── Complaint Modal ───────────────────────────────── */
+const CM_ISSUE_LABELS = {
+  login:'Can\'t Login / Password', access:'Permission Denied',
+  account:'Account Locked', '2fa':'2FA Issue',
+  data:'Data / Report Error', module:'Module Not Working',
+  bug:'Software Bug', other:'Other'
+};
+const CM_PRIO_LABELS = { low:'🟢 Low', normal:'🟡 Normal', high:'🔴 Urgent' };
+let cmCurrentPrio = 'normal';
+
+function openCM() {
+  // reset form
+  ['cm_name','cm_empid','cm_email','cm_phone','cm_msg'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) { el.value = ''; el.classList.remove('err'); }
+  });
+  const sel = document.getElementById('cm_type');
+  if (sel) { sel.value = ''; sel.classList.remove('err'); }
+  document.querySelectorAll('.cm-err').forEach(e => e.classList.remove('show'));
+  document.getElementById('cmCharVal').textContent = '0';
+  setCmPrio('normal');
+  document.getElementById('cmFormBody').style.display = 'block';
+  document.getElementById('cmSuccessBody').style.display = 'none';
+  document.getElementById('cmFoot').innerHTML = `
+    <button class="cm-btn cm-btn-cancel" onclick="closeCM()">Cancel</button>
+    <button class="cm-btn cm-btn-submit" onclick="submitCM()">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" style="width:14px;height:14px"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>
+      Send to Admin
+    </button>`;
+  document.getElementById('cmOverlay').classList.add('open');
+}
+
+function closeCM() {
+  document.getElementById('cmOverlay').classList.remove('open');
+}
+
+function setCmPrio(p) {
+  cmCurrentPrio = p;
+  document.getElementById('cmPLow').className = 'cm-prio' + (p === 'low' ? ' sel' : '');
+  document.getElementById('cmPNormal').className = 'cm-prio' + (p === 'normal' ? ' sel' : '');
+  document.getElementById('cmPHigh').className = 'cm-prio' + (p === 'high' ? ' sel-red' : '');
+}
+
+function cmCharCount() {
+  const v = document.getElementById('cm_msg').value;
+  if (v.length > 500) document.getElementById('cm_msg').value = v.slice(0, 500);
+  document.getElementById('cmCharVal').textContent = document.getElementById('cm_msg').value.length;
+}
+
+function submitCM() {
+  const name = document.getElementById('cm_name').value.trim();
+  const email = document.getElementById('cm_email').value.trim();
+  const type = document.getElementById('cm_type').value;
+  const msg = document.getElementById('cm_msg').value.trim();
+  let ok = true;
+
+  ['cme_name','cme_email','cme_type','cme_msg'].forEach(id => document.getElementById(id).classList.remove('show'));
+  ['cm_name','cm_email','cm_type','cm_msg'].forEach(id => document.getElementById(id).classList.remove('err'));
+
+  if (!name) { document.getElementById('cme_name').classList.add('show'); document.getElementById('cm_name').classList.add('err'); ok = false; }
+  if (!email || !email.includes('@')) { document.getElementById('cme_email').classList.add('show'); document.getElementById('cm_email').classList.add('err'); ok = false; }
+  if (!type) { document.getElementById('cme_type').classList.add('show'); document.getElementById('cm_type').classList.add('err'); ok = false; }
+  if (!msg || msg.length < 10) { document.getElementById('cme_msg').classList.add('show'); document.getElementById('cm_msg').classList.add('err'); ok = false; }
+  if (!ok) return;
+
+  const ticketId = 'TKT-' + new Date().getFullYear() + String(Math.floor(Math.random()*9000)+1000);
+  const now = new Date().toLocaleString('en-BD', { dateStyle:'medium', timeStyle:'short' });
+
+  document.getElementById('cmTicketId').textContent = ticketId;
+  document.getElementById('cmSumType').textContent = CM_ISSUE_LABELS[type] || type;
+  document.getElementById('cmSumPrio').textContent = CM_PRIO_LABELS[cmCurrentPrio];
+  document.getElementById('cmSumTime').textContent = now;
+
+  document.getElementById('cmFormBody').style.display = 'none';
+  document.getElementById('cmSuccessBody').style.display = 'block';
+  document.getElementById('cmFoot').innerHTML =
+    '<button class="cm-btn cm-btn-submit" onclick="closeCM()"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" style="width:14px;height:14px"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg> Done</button>';
+}
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeCM();
+});
+/* ─────────────────────────────────────────────────── */
+
+/* ===== Branch-aware dashboard summary (Head Office vs single unit) ===== */
+const UNIT_SUMMARY = {
+  'Soha Auto Unit 1': {
+    eyebrow: 'Overall Status — June 2026',
+    heading: 'Soha Auto Unit 1 — Overview',
+    sub: 'Tarimpur, Dinajpur',
+    sales: '৳ 84 L', profit: '৳ 14.2 L', production: '715 MT'
+  },
+  'Soha Auto Unit 2': {
+    eyebrow: 'Overall Status — June 2026',
+    heading: 'Soha Auto Unit 2 — Overview',
+    sub: 'Laldighi, Tarimpur, Dinajpur',
+    sales: '৳ 72 L', profit: '৳ 11.5 L', production: '790 MT'
+  },
+  'Vai Vai Auto': {
+    eyebrow: 'Overall Status — June 2026',
+    heading: 'Vai Vai Auto — Overview',
+    sub: 'Auliapur, Dinajpur',
+    sales: '৳ 48 L', profit: '৳ 8.3 L', production: '535 MT'
+  },
+  'Head Office': {
+    eyebrow: 'Overall Status — June 2026',
+    heading: 'All Three Mills — Combined Overview',
+    sub: 'Soha Auto Unit 1 · Soha Auto Unit 2 · Vai Vai Auto consolidated data',
+    sales: '৳ 2.04 Cr', profit: '৳ 34 L', production: '1,840 MT'
+  }
+};
+
+document.addEventListener('branchchange', e => {
+  const branch = e.detail.branch;
+  const d = UNIT_SUMMARY[branch] || UNIT_SUMMARY['Head Office'];
+
+  const eyebrowEl = document.getElementById('bannerEyebrow');
+  const headingEl = document.getElementById('bannerHeading');
+  const subEl = document.getElementById('bannerSub');
+  const salesEl = document.getElementById('bannerSales');
+  const profitEl = document.getElementById('bannerProfit');
+  const productionEl = document.getElementById('bannerProduction');
+  if (eyebrowEl) eyebrowEl.textContent = d.eyebrow;
+  if (headingEl) headingEl.textContent = d.heading;
+  if (subEl) subEl.textContent = d.sub;
+  if (salesEl) salesEl.textContent = d.sales;
+  if (profitEl) profitEl.textContent = d.profit;
+  if (productionEl) productionEl.textContent = d.production;
+
+  // The cross-mill comparison chart only makes sense when viewing all mills.
+  const comparativeCard = document.getElementById('comparativeAnalysisCard');
+  if (comparativeCard) comparativeCard.style.display = (branch === 'Head Office') ? '' : 'none';
+
+  // "Mill-wise Progress" section label reflects the current scope.
+  const progressLabel = document.getElementById('millProgressLabel');
+  if (progressLabel) progressLabel.textContent = (branch === 'Head Office') ? 'Mill-wise Progress' : 'Unit Overview';
+});
+
+</script>
+
+<!-- ══ COMPLAINT FAB ══ -->
+<button id="complaintFab" onclick="openCM()" title="Submit a Complaint">
+  <svg fill="none" viewBox="0 0 24 24" stroke="currentColor">
+    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+      d="M18.364 5.636l-3.536 3.536m0 5.656l3.536 3.536M9.172 9.172L5.636 5.636m3.536 9.192l-3.536 3.536M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-5 0a4 4 0 11-8 0 4 4 0 018 0z"/>
+  </svg>
+</button>
+<div id="fabTooltip">Submit a Complaint</div>
+
+<!-- ══ COMPLAINT MODAL ══ -->
+<div class="cm-overlay" id="cmOverlay" onclick="if(event.target===this)closeCM()">
+  <div class="cm-box">
+    <div class="cm-head">
+      <div class="cm-head-left">
+        <div class="cm-head-icon">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M18.364 5.636l-3.536 3.536m0 5.656l3.536 3.536M9.172 9.172L5.636 5.636m3.536 9.192l-3.536 3.536M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-5 0a4 4 0 11-8 0 4 4 0 018 0z"/>
+          </svg>
+        </div>
+        <div>
+          <div class="cm-head-title">Complaints &amp; Support</div>
+          <div class="cm-head-sub">Your message goes directly to the Super Admin</div>
+        </div>
+      </div>
+      <button class="cm-close" onclick="closeCM()">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+        </svg>
+      </button>
+    </div>
+
+    <!-- FORM BODY -->
+    <div class="cm-body" id="cmFormBody">
+      <div class="cm-grid2">
+
+        <div class="cm-fg">
+          <label class="cm-label">Full Name <span class="req">*</span></label>
+          <input type="text" class="cm-input" id="cm_name" placeholder="Your full name">
+          <span class="cm-err" id="cme_name">Name is required</span>
+        </div>
+
+        <div class="cm-fg">
+          <label class="cm-label">Employee / User ID</label>
+          <input type="text" class="cm-input" id="cm_empid" placeholder="EMP-1042 or USR-005">
+        </div>
+
+        <div class="cm-fg">
+          <label class="cm-label">Email <span class="req">*</span></label>
+          <input type="email" class="cm-input" id="cm_email" placeholder="you@sohafood.com">
+          <span class="cm-err" id="cme_email">Valid email required</span>
+        </div>
+
+        <div class="cm-fg">
+          <label class="cm-label">Phone</label>
+          <input type="text" class="cm-input" id="cm_phone" placeholder="01XXXXXXXXX">
+        </div>
+
+        <div class="cm-fg cm-full">
+          <label class="cm-label">Issue Type <span class="req">*</span></label>
+          <select class="cm-select" id="cm_type">
+            <option value="">— Select issue type —</option>
+            <option value="login">Can't Login / Password Problem</option>
+            <option value="access">Permission / Access Denied</option>
+            <option value="account">Account Locked / Inactive</option>
+            <option value="2fa">Two-Factor Authentication Issue</option>
+            <option value="data">Data Entry or Report Error</option>
+            <option value="module">Module / Feature Not Working</option>
+            <option value="bug">Software Bug / System Error</option>
+            <option value="other">Other</option>
+          </select>
+          <span class="cm-err" id="cme_type">Please select an issue type</span>
+        </div>
+
+        <div class="cm-fg cm-full">
+          <label class="cm-label">Priority</label>
+          <div class="cm-priority-row">
+            <div class="cm-prio" id="cmPLow" onclick="setCmPrio('low')">🟢 Low</div>
+            <div class="cm-prio sel" id="cmPNormal" onclick="setCmPrio('normal')">🟡 Normal</div>
+            <div class="cm-prio" id="cmPHigh" onclick="setCmPrio('high')">🔴 Urgent</div>
+          </div>
+        </div>
+
+        <div class="cm-fg cm-full">
+          <label class="cm-label">Message / Details <span class="req">*</span></label>
+          <textarea class="cm-textarea" id="cm_msg" placeholder="Describe the issue in detail — what happened, what page, and when…" oninput="cmCharCount()"></textarea>
+          <div class="cm-char"><span id="cmCharVal">0</span>/500 characters</div>
+          <span class="cm-err" id="cme_msg">Please describe the issue (min 10 chars)</span>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- SUCCESS BODY -->
+    <div class="cm-body cm-success" id="cmSuccessBody" style="display:none">
+      <div class="cm-success-ring">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+      </div>
+      <h3 style="font-size:19px;font-weight:700;color:var(--text);margin-bottom:6px">Complaint Submitted!</h3>
+      <p style="font-size:13px;color:var(--text-muted);line-height:1.7;margin-bottom:16px">
+        Your message has been delivered to the <strong style="color:var(--text)">Super Admin</strong>.<br>
+        Expected response within <strong style="color:var(--primary)">24 hours</strong> via email.
+      </p>
+      <div class="cm-ticket-box">
+        <p style="font-size:11.5px;font-weight:700;color:var(--primary);margin-bottom:8px;text-transform:uppercase;letter-spacing:.05em">Ticket Summary</p>
+        <div class="cm-ticket-row"><span class="cm-ticket-label">Ticket ID</span><span class="cm-ticket-val" id="cmTicketId" style="font-family:monospace;color:var(--primary)">—</span></div>
+        <div class="cm-ticket-row"><span class="cm-ticket-label">Issue</span><span class="cm-ticket-val" id="cmSumType">—</span></div>
+        <div class="cm-ticket-row"><span class="cm-ticket-label">Priority</span><span class="cm-ticket-val" id="cmSumPrio">—</span></div>
+        <div class="cm-ticket-row"><span class="cm-ticket-label">Submitted</span><span class="cm-ticket-val" id="cmSumTime">—</span></div>
+      </div>
+      <p style="font-size:12px;color:var(--text-muted)">
+        Need urgent help?<br>
+        <strong style="color:var(--primary)">admin@sohafood.com</strong>
+      </p>
+    </div>
+
+    <div class="cm-foot" id="cmFoot">
+      <button class="cm-btn cm-btn-cancel" onclick="closeCM()">Cancel</button>
+      <button class="cm-btn cm-btn-submit" onclick="submitCM()">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>
+        Send to Admin
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ===== Global Branch/Unit Filter Engine (SARM) =====
+   Keeps the Head Office / Soha Auto Unit 1 / Soha Auto Unit 2 / Vai Vai Auto
+   selection in sync across every page of the app, and (where a page already
+   has its own mill/branch filter) drives that filter automatically. */
+(function () {
+  var STORAGE_KEY = 'sarmSelectedBranch';
+  var CANON = ['Head Office', 'Soha Auto Unit 1', 'Soha Auto Unit 2', 'Vai Vai Auto'];
+  var ALIASES = {
+    'Head Office': ['head office', 'all', 'all mills', 'all mills (consolidated)', ''],
+    'Soha Auto Unit 1': ['soha auto unit 1', 'soha auto', 'soha auto rice mill'],
+    'Soha Auto Unit 2': ['soha auto unit 2', 'soha atob', 'soha auto atob unit', 'dinajpur', 'dinajpur ind.'],
+    'Vai Vai Auto': ['vai vai auto', 'vai vai']
+  };
+
+  function getSavedBranch() {
+    try {
+      var v = localStorage.getItem(STORAGE_KEY);
+      if (v && CANON.indexOf(v) !== -1) return v;
+    } catch (e) {}
+    return 'Head Office';
+  }
+
+  function saveBranch(name) {
+    try { localStorage.setItem(STORAGE_KEY, name); } catch (e) {}
+  }
+
+  // Sync any existing page-level mill/branch filter dropdown (millFilter) with the
+  // globally chosen branch, by matching aliases, then firing its change handler.
+  function applyMillFilterSelect(branch) {
+    var sel = document.getElementById('millFilter');
+    if (!sel) return;
+    var candidates = (ALIASES[branch] || [branch.toLowerCase()]);
+    var matchedOption = null;
+    for (var i = 0; i < sel.options.length; i++) {
+      var opt = sel.options[i];
+      var val = (opt.value || '').trim().toLowerCase();
+      var label = (opt.textContent || '').trim().toLowerCase();
+      if (candidates.indexOf(val) !== -1 || candidates.indexOf(label) !== -1) {
+        matchedOption = opt;
+        break;
+      }
+    }
+    if (matchedOption && sel.value !== matchedOption.value) {
+      sel.value = matchedOption.value;
+      sel.dispatchEvent(new Event('change', { bubbles: true }));
+      sel.dispatchEvent(new Event('input', { bubbles: true }));
+    } else if (matchedOption) {
+      // Already correct, but make sure dependent views are in sync on first load.
+      sel.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+  }
+
+  // Generic show/hide for any element explicitly tagged data-branch="...".
+  // Supports comma separated lists, e.g. data-branch="Soha Auto Unit 1,Vai Vai Auto"
+  function applyDataBranchTags(branch) {
+    var nodes = document.querySelectorAll('[data-branch]');
+    nodes.forEach(function (el) {
+      if (branch === 'Head Office') {
+        el.style.display = '';
+        return;
+      }
+      var tags = el.getAttribute('data-branch').split(',').map(function (s) { return s.trim(); });
+      el.style.display = (tags.indexOf(branch) !== -1) ? '' : 'none';
+    });
+  }
+
+  // Restore the visual state of THIS page's own dropdown (each page uses its
+  // own uniquely-named click handler, so we just reuse it by clicking the
+  // matching option programmatically).
+  function syncDropdownVisual(branch) {
+    var options = document.querySelectorAll('.loc-option');
+    for (var i = 0; i < options.length; i++) {
+      var text = options[i].textContent.replace(/\s+/g, ' ').trim();
+      if (text === branch) {
+        if (!options[i].classList.contains('selected')) {
+          options[i].click();
+        }
+        return;
+      }
+    }
+  }
+
+  window.applyGlobalBranch = function (branch, opts) {
+    opts = opts || {};
+    if (CANON.indexOf(branch) === -1) branch = 'Head Office';
+    saveBranch(branch);
+    if (!opts.skipVisualSync) syncDropdownVisual(branch);
+    applyMillFilterSelect(branch);
+    applyDataBranchTags(branch);
+    document.dispatchEvent(new CustomEvent('branchchange', { detail: { branch: branch } }));
+  };
+
+  // Wire up every loc-option so a real click also persists + filters
+  // (in addition to whatever the page's own onclick already does).
+  document.addEventListener('click', function (e) {
+    var opt = e.target.closest ? e.target.closest('.loc-option') : null;
+    if (!opt) return;
+    var branch = opt.textContent.replace(/\s+/g, ' ').trim();
+    if (CANON.indexOf(branch) === -1) return;
+    saveBranch(branch);
+    applyMillFilterSelect(branch);
+    applyDataBranchTags(branch);
+    document.dispatchEvent(new CustomEvent('branchchange', { detail: { branch: branch } }));
+  });
+
+  // This script runs right before the closing body tag, so the DOM (including any
+  // page-specific renderTable() calls already triggered above it) is ready.
+  // Restore whatever branch was selected elsewhere in the app.
+  window.applyGlobalBranch(getSavedBranch());
+})();
+</script>
+</body>
+</html>
